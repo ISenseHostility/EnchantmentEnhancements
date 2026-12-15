@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "isensehostility.enchantment_enhancements.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "enchantment_enhancements.refmap.json",
+  "mixins": [
+    "AbstractArrowMixin",
+    "EnchantmentHelperMixin",
+    "ItemEntityMixin",
+    "LivingEntityMixin",
+    "PlayerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

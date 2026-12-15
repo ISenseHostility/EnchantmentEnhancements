@@ -1,0 +1,27 @@
+package isensehostility.enchantment_enhancements.enchantment;
+
+import isensehostility.enchantment_enhancements.registry.ModTags;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+
+/**
+ * Magic Protection: reduces damage from sources tagged {@code #enchantment_enhancements:is_magic}
+ * (harming potions, evoker fangs, dragon's breath and other magic by default).
+ * <p>
+ * Uses the vanilla protection system, so it stacks with other protection enchantments across all
+ * armor pieces up to the vanilla 80% cap. Each level is worth 2.5 protection points (10%).
+ */
+public class MagicProtectionEnchantment extends ModEnchantment {
+    public MagicProtectionEnchantment(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    public int getDamageProtection(int level, DamageSource source) {
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !source.is(ModTags.IS_MAGIC)) {
+            return 0;
+        }
+        // Protection points must be whole numbers here: 2, 5, 7, 10 (= 8%, 20%, 28%, 40%).
+        return level * 5 / 2;
+    }
+}
