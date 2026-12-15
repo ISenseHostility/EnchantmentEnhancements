@@ -1,0 +1,50 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.minecraftforge.gradle' version '6.0.54'
+}
+
+// Forge for 1.21 runs on Mojang mappings, so jars need no reobfuscation.
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+    reobf = false
+    copyIdeResources = true
+
+    runs {
+        configureEach {
+            workingDirectory project.file("runs/${it.name}")
+            args '--mixin.config', "${mod_id}.mixins.json"
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+        client {
+        }
+        server {
+            args '--nogui'
+        }
+    }
+}
+
+// Forge wants each mod's classes and resources in one directory.
+sourceSets.each {
+    def dir = layout.buildDirectory.dir("sourcesSets/${it.name}")
+    it.output.resourcesDir = dir
+    it.java.destinationDirectory = dir
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    // Balm's POM lists internal build dependencies, so only take the mod itself.
+    implementation("net.blay09.mods:balm-forge:${balm_version}") { transitive = false }
+}
+
+// Forge reads mixin configs from the jar manifest.
+tasks.named('jar', Jar) {
+    manifest.attributes('MixinConfigs': "${mod_id}.mixins.json")
+}
+
+publishMods {
+    file = tasks.named('jar').flatMap { it.archiveFile }
+}

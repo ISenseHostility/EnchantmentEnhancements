@@ -1,0 +1,34 @@
+name: Update Modrinth description
+
+# Replaces the Modrinth project description with docs/modrinth.md. Run it by hand from the
+# Actions tab after changing that file. MODRINTH_TOKEN needs the "Write projects" scope.
+# CurseForge has no API for descriptions: paste docs/curseforge.html into its editor instead.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Upload docs/modrinth.md
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: |
+          if [ -z "$MODRINTH_TOKEN" ]; then
+            echo "::error::The MODRINTH_TOKEN secret is not set"
+            exit 1
+          fi
+          project_id=$(grep '^modrinth_project_id=' 1.21.1/gradle.properties | cut -d= -f2 | tr -d '[:space:]')
+          jq -n --rawfile body docs/modrinth.md '{body: $body}' > payload.json
+          curl --fail-with-body --silent --show-error -X PATCH "https://api.modrinth.com/v2/project/$project_id" \
+            -H "Authorization: $MODRINTH_TOKEN" \
+            -H "Content-Type: application/json" \
+            -H "User-Agent: $GITHUB_REPOSITORY (GitHub Actions)" \
+            --data @payload.json
+          echo "Updated the description of Modrinth project $project_id"

@@ -1,25 +1,32 @@
-# eclipse
-bin
-*.launch
-.settings
-.metadata
-.classpath
-.project
+# Gradle
+build/
+.gradle/
+!gradle/wrapper/gradle-wrapper.jar
 
-# idea
-out
+# Run directories
+run/
+runs/
+
+# IntelliJ IDEA
+.idea/
+out/
+*.iml
 *.ipr
 *.iws
-*.iml
-.idea
 
-# gradle
-build
-.gradle
+# Eclipse / VS Code
+bin/
+.classpath
+.project
+.settings/
+.metadata/
+*.launch
+.vscode/
 
-# other
-eclipse
-run
+# OS
+.DS_Store
+Thumbs.db
 
-# Files from Forge MDK
-forge*changelog.txt
+# Python (docs/art generator)
+__pycache__/
+*.pyc

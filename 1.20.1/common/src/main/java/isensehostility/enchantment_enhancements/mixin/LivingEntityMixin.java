@@ -1,0 +1,57 @@
+package isensehostility.enchantment_enhancements.mixin;
+
+import isensehostility.enchantment_enhancements.handler.CombatHandler;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Mixin(LivingEntity.class)
+public abstract class LivingEntityMixin {
+    @Inject(method = "hurt", at = @At("HEAD"), cancellable = true)
+    private void enchantmentEnhancements$dodge(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+        if (CombatHandler.tryDodge((LivingEntity) (Object) this, source)) {
+            cir.setReturnValue(false);
+        }
+    }
+
+    @ModifyVariable(method = "hurt", at = @At("HEAD"), argsOnly = true)
+    private float enchantmentEnhancements$modifyDamage(float amount, DamageSource source) {
+        return CombatHandler.modifyIncomingDamage((LivingEntity) (Object) this, source, amount);
+    }
+
+    /** Damage after armor and enchantments but before absorption hearts, for the current actuallyHurt call. */
+    @Unique
+    private float enchantmentEnhancements$damageTaken;
+
+    @Inject(method = "actuallyHurt", at = @At("HEAD"))
+    private void enchantmentEnhancements$resetDamage(DamageSource source, float amount, CallbackInfo ci) {
+        enchantmentEnhancements$damageTaken = 0;
+    }
+
+    // Vanilla reassigns the damage parameter after absorption and Forge does not, so read it
+    // right before absorption is applied to get the same value everywhere.
+    @ModifyVariable(method = "actuallyHurt", argsOnly = true,
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getAbsorptionAmount()F", ordinal = 0))
+    private float enchantmentEnhancements$captureDamage(float amount) {
+        enchantmentEnhancements$damageTaken = amount;
+        return amount;
+    }
+
+    // Every return, so hits fully soaked by absorption hearts still count; returns taken before
+    // the capture point (invulnerable, cancelled by the loader) see 0 and are ignored.
+    @Inject(method = "actuallyHurt", at = @At("RETURN"))
+    private void enchantmentEnhancements$afterDamage(DamageSource source, float amount, CallbackInfo ci) {
+        CombatHandler.afterDamageTaken((LivingEntity) (Object) this, source, enchantmentEnhancements$damageTaken);
+    }
+
+    @Inject(method = "dropAllDeathLoot", at = @At("HEAD"))
+    private void enchantmentEnhancements$dropDeathLoot(DamageSource source, CallbackInfo ci) {
+        CombatHandler.onDropDeathLoot((LivingEntity) (Object) this, source);
+    }
+}

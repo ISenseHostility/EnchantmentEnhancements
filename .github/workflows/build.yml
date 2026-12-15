@@ -1,0 +1,53 @@
+name: Build
+
+on:
+  push:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Minecraft ${{ matrix.minecraft }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        minecraft: ['1.20.1', '1.21.1']
+    defaults:
+      run:
+        working-directory: ${{ matrix.minecraft }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: gradle/actions/wrapper-validation@v4
+
+      # Gradle itself runs on the last JDK listed. 1.20.1 also needs 17 for its toolchain.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        run: ./gradlew build
+
+      - name: Run the Fabric game tests
+        run: ./gradlew :fabric:runGametest
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: enchantment_enhancements-${{ matrix.minecraft }}
+          path: |
+            ${{ matrix.minecraft }}/*/build/libs/*.jar
+            !${{ matrix.minecraft }}/*/build/libs/*-sources.jar
+            !${{ matrix.minecraft }}/common/build/libs/*.jar
+          if-no-files-found: error
