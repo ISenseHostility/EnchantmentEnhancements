@@ -1,0 +1,32 @@
+// Loader-independent code, compiled against vanilla Minecraft (Mojang mappings).
+plugins {
+    id 'multiloader-common'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+
+neoForge {
+    // Vanilla mode: no NeoForge classes on the classpath, only Minecraft itself.
+    neoFormVersion = neo_form_version
+}
+
+dependencies {
+    compileOnly 'org.spongepowered:mixin:0.8.5'
+    compileOnly("net.blay09.mods:balm-common:${balm_version}") { transitive = false }
+}
+
+// Expose the raw sources/resources so each loader project can compile them itself.
+configurations {
+    commonJava {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+    commonResources {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+}
+
+artifacts {
+    commonJava sourceSets.main.java.sourceDirectories.singleFile
+    commonResources sourceSets.main.resources.sourceDirectories.singleFile
+}
