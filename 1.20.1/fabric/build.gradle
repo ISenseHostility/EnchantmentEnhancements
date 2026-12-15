@@ -65,10 +65,4 @@ loom {
 
 publishMods {
     file = tasks.named('remapJar').flatMap { it.archiveFile }
-    modrinth {
-        requires 'fabric-api'
-    }
-    curseforge {
-        requires 'fabric-api'
-    }
 }
