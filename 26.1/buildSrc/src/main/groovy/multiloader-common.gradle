@@ -59,8 +59,9 @@ def expandProps = [
         'java_version'              : java_version,
         'balm_min_version'          : balm_min_version,
         'fabric_loader_min_version' : fabric_loader_min_version,
-        'forge_loader_version_range': forge_loader_version_range,
-        'forge_version_range'       : forge_version_range,
+        // Forge entries are optional: not every Minecraft version has a Forge build of Balm.
+        'forge_loader_version_range': findProperty('forge_loader_version_range') ?: '',
+        'forge_version_range'       : findProperty('forge_version_range') ?: '',
         'forge_minecraft_version_range': findProperty('forge_minecraft_version_range') ?: minecraft_version_range,
         'forge_balm_min_version'    : findProperty('forge_balm_min_version') ?: balm_min_version,
         'neoforge_loader_version_range': neoforge_loader_version_range,

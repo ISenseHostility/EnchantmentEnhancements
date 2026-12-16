@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#minecraft:axes",
+    "#minecraft:pickaxes",
+    "#minecraft:shovels",
+    "#minecraft:hoes",
+    "#enchantment_enhancements:enchantable/melee_weapon"
+  ]
+}
