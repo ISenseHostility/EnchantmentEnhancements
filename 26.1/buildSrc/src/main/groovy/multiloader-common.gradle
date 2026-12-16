@@ -1,0 +1,92 @@
+// Shared setup for every subproject (common + loaders).
+plugins {
+    id 'java-library'
+}
+
+version = mod_version
+group = mod_group
+
+base {
+    archivesName = "${mod_id}-${project.name}-${minecraft_version}"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(java_version)
+    withSourcesJar()
+}
+
+repositories {
+    mavenCentral()
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'TwelveIterations (Balm)'
+                url = 'https://maven.twelveiterations.com/repository/maven-public/'
+            }
+        }
+        filter { includeGroup 'net.blay09.mods' }
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Sponge (Mixin)'
+                url = 'https://repo.spongepowered.org/repository/maven-public/'
+            }
+        }
+        filter { includeGroup 'org.spongepowered' }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = Integer.parseInt(java_version)
+}
+
+// Values substituted into fabric.mod.json, (neoforge.)mods.toml and pack.mcmeta.
+def expandProps = [
+        'version'                   : mod_version,
+        'mod_id'                    : mod_id,
+        'mod_name'                  : mod_name,
+        'mod_author'                : mod_author,
+        'mod_license'               : mod_license,
+        'mod_description'           : mod_description,
+        'mod_homepage'              : mod_homepage,
+        'mod_sources'               : mod_sources,
+        'mod_issues'                : mod_issues,
+        'minecraft_version'         : minecraft_version,
+        'minecraft_version_range'   : minecraft_version_range,
+        'fabric_minecraft_version_range': fabric_minecraft_version_range,
+        'java_version'              : java_version,
+        'balm_min_version'          : balm_min_version,
+        'fabric_loader_min_version' : fabric_loader_min_version,
+        'forge_loader_version_range': forge_loader_version_range,
+        'forge_version_range'       : forge_version_range,
+        'forge_minecraft_version_range': findProperty('forge_minecraft_version_range') ?: minecraft_version_range,
+        'forge_balm_min_version'    : findProperty('forge_balm_min_version') ?: balm_min_version,
+        'neoforge_loader_version_range': neoforge_loader_version_range,
+        'neoforge_version_range'    : neoforge_version_range,
+]
+
+tasks.withType(ProcessResources).configureEach {
+    inputs.properties(expandProps)
+    filesMatching(['META-INF/mods.toml', 'META-INF/neoforge.mods.toml', 'fabric.mod.json', 'pack.mcmeta']) {
+        expand expandProps
+    }
+}
+
+tasks.withType(Jar).configureEach {
+    from(rootProject.file('../LICENSE')) {
+        rename { "LICENSE_${mod_id}" }
+    }
+    manifest {
+        attributes([
+                'Specification-Title'   : mod_name,
+                'Specification-Vendor'  : mod_author,
+                'Specification-Version' : mod_version,
+                'Implementation-Title'  : "${mod_name} (${project.name})",
+                'Implementation-Version': mod_version,
+                'Implementation-Vendor' : mod_author,
+                'Built-On-Minecraft'    : (project.name == 'forge' ? findProperty('forge_minecraft_version') : null) ?: minecraft_version,
+        ])
+    }
+}
