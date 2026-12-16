@@ -14,7 +14,7 @@
 </p>
 
 <p>
-<img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/pill_minecraft.png" alt="Minecraft 1.20.1 and 1.21.1" height="30">
+<img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/pill_minecraft.png" alt="Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4" height="30">
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/pill_loaders.png" alt="Loaders: Fabric, Forge, NeoForge" height="30">
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/pill_side.png" alt="Install on client and server" height="30">
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/pill_license.png" alt="License: GPL-3.0" height="30">
@@ -39,8 +39,8 @@ before you pick that third option.
 - **Plays like vanilla**: enchanting table, anvil, villager trades and loot all work as you'd expect,
   and each enchantment only goes on the items it makes sense for.
 - **Fabric, Forge and NeoForge** from a single codebase, built on [Balm](https://modrinth.com/mod/balm).
-- **Data-driven on 1.21.1**: levels, costs, weights and items live in JSON, so a data pack can
-  rebalance anything.
+- **Data-driven on 1.21.1 and 26.x**: levels, costs, weights and items live in JSON, so a data pack
+  can rebalance anything.
 - **No config, no new blocks or items**: drop it in and play. Install it on both the client and the
   server.
 
@@ -72,9 +72,14 @@ before you pick that third option.
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/rusting.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Rusting** | I | Anything with durability | While equipped, the item loses durability every 10 seconds. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/weighing.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Weighing** | I | Boots | You move 15% slower while wearing them. |
 
+On Minecraft 26.1 and newer, everything that goes on swords also goes on spears.
+
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/headers/whats_new.png" alt="What's new" width="100%">
 
-**1.7.0** brings the mod to Minecraft 1.20.1 and 1.21.1 on Fabric, Forge and NeoForge, and fixes a
+**1.8.0** brings the mod to Minecraft 26.1, 26.1.1, 26.1.2, 26.2, 26.3 and 26.4, where the sword
+enchantments also go on the new spears.
+
+**1.7.0** brought the mod to Minecraft 1.20.1 and 1.21.1 on Fabric, Forge and NeoForge, and fixed a
 long list of bugs from 1.6.1. Beheading and Curse of Weighing finally work, Reflection no longer
 stacks to 200%, Dodge only dodges real attacks, and Explosive Tip and Freeze work with every arrow.
 The full list is in the changelog of each version.
@@ -92,10 +97,17 @@ Install the mod on the server **and** on every client that joins it.
 
 | Minecraft | Fabric | Forge | NeoForge |
 |---|:-:|:-:|:-:|
+| 26.4 | ✅ | ✅ | ✅ |
+| 26.3 | ✅ | ✅ | ✅ |
+| 26.2 | ✅ | ❌ | ✅ |
+| 26.1.1, 26.1.2 | ✅ | ✅ | ✅ |
+| 26.1 | ✅ | ❌ | ✅ |
 | 1.21.1 | ✅ | ✅ | ✅ |
 | 1.20.1 | ✅ | ✅ | ❌ |
 | 1.19.4 | ❌ | 1.6.1 (no longer updated) | ❌ |
 
-NeoForge for 1.20.1 isn't supported because Balm has no NeoForge build for that version.
+NeoForge for 1.20.1 and Forge for 26.2 aren't supported because Balm has no build for them. Forge
+for 26.1 isn't supported either: Balm's last build for it fails to start, and later ones need
+26.1.1.
 
 Found a bug or have an idea? Open an issue on [GitHub](https://github.com/ISenseHostility/EnchantmentEnhancements/issues).

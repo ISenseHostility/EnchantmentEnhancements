@@ -1,0 +1,21 @@
+{
+  "description": {
+    "translate": "enchantment.enchantment_enhancements.explosive_tip"
+  },
+  "supported_items": "#enchantment_enhancements:enchantable/ranged_weapon",
+  "primary_items": "#minecraft:enchantable/bow",
+  "weight": 2,
+  "max_level": 1,
+  "min_cost": {
+    "base": 25,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "mainhand"
+  ]
+}
