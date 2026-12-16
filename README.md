@@ -18,7 +18,7 @@
 </p>
 
 <p>
-<img src="docs/images/badges/pill_minecraft.png" alt="Minecraft 1.20.1 and 1.21.1" height="30">
+<img src="docs/images/badges/pill_minecraft.png" alt="Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4" height="30">
 <img src="docs/images/badges/pill_loaders.png" alt="Loaders: Fabric, Forge, NeoForge" height="30">
 <img src="docs/images/badges/pill_side.png" alt="Install on client and server" height="30">
 <img src="docs/images/badges/pill_license.png" alt="License: GPL-3.0" height="30">
@@ -43,8 +43,8 @@ before you pick that third option.
 - **Plays like vanilla**: enchanting table, anvil, villager trades and loot all work as you'd expect,
   and each enchantment only goes on the items it makes sense for.
 - **Fabric, Forge and NeoForge** from a single codebase, built on [Balm](https://modrinth.com/mod/balm).
-- **Data-driven on 1.21.1**: levels, costs, weights and items live in JSON, so a data pack can
-  rebalance anything.
+- **Data-driven on 1.21.1 and 26.x**: levels, costs, weights and items live in JSON, so a data pack
+  can rebalance anything.
 - **No config, no new blocks or items**: drop it in and play. Install it on both the client and the
   server.
 
@@ -76,9 +76,14 @@ before you pick that third option.
 | <img src="docs/images/enchantments/rusting.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Rusting** | I | Anything with durability | While equipped, the item loses durability every 10 seconds. |
 | <img src="docs/images/enchantments/weighing.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Weighing** | I | Boots | You move 15% slower while wearing them. |
 
+On Minecraft 26.1 and newer, everything that goes on swords also goes on spears.
+
 <img src="docs/images/headers/whats_new.png" alt="What's new" width="100%">
 
-**1.7.0** brings the mod to Minecraft 1.20.1 and 1.21.1 on Fabric, Forge and NeoForge, and fixes a
+**1.8.0** brings the mod to Minecraft 26.1, 26.1.1, 26.1.2, 26.2, 26.3 and 26.4, where the sword
+enchantments also go on the new spears.
+
+**1.7.0** brought the mod to Minecraft 1.20.1 and 1.21.1 on Fabric, Forge and NeoForge, and fixed a
 long list of bugs from 1.6.1. Beheading and Curse of Weighing finally work, Reflection no longer
 stacks to 200%, Dodge only dodges real attacks, and Explosive Tip and Freeze work with every arrow.
 See the [changelog](CHANGELOG.md) for everything.
@@ -98,11 +103,18 @@ Install the mod on the server **and** on every client that joins it.
 
 | Minecraft | Fabric | Forge | NeoForge | Java |
 |---|:-:|:-:|:-:|:-:|
+| 26.4 | ✅ | ✅ | ✅ | 25 |
+| 26.3 | ✅ | ✅ | ✅ | 25 |
+| 26.2 | ✅ | ❌ | ✅ | 25 |
+| 26.1.1, 26.1.2 | ✅ | ✅ | ✅ | 25 |
+| 26.1 | ✅ | ❌ | ✅ | 25 |
 | 1.21.1 | ✅ | ✅ | ✅ | 21 |
 | 1.20.1 | ✅ | ✅ | ❌ | 17 |
 | 1.19.4 | ❌ | 1.6.1 (no longer updated) | ❌ | 17 |
 
-NeoForge for 1.20.1 isn't supported because Balm has no NeoForge build for that version.
+NeoForge for 1.20.1 and Forge for 26.2 aren't supported because Balm has no build for them. Forge
+for 26.1 isn't supported either: Balm's last build for it fails to start, and later ones need
+26.1.1. The 26.1 files work on 26.1, 26.1.1 and 26.1.2 (on Forge, 26.1.1 and 26.1.2).
 
 <img src="docs/images/headers/building.png" alt="Building" width="100%">
 
@@ -112,14 +124,18 @@ Each Minecraft version is its own Gradle build using the MultiLoader layout: sha
 ```text
 1.20.1/   common · fabric · forge              Java 17
 1.21.1/   common · fabric · forge · neoforge   Java 21
+26.1/     common · fabric · forge · neoforge   Java 25   (26.1, 26.1.1, 26.1.2)
+26.2/     common · fabric · neoforge           Java 25
+26.3/     common · fabric · forge · neoforge   Java 25
+26.4/     common · fabric · forge · neoforge   Java 25
 docs/     page sources (Modrinth, CurseForge) and the pixel-art generator
 ```
 
-Building needs a JDK 21 to run Gradle, plus a JDK 17 installed for the 1.20.1 build. To build all
-loaders for one version:
+The 1.20.1 and 1.21.1 builds need a JDK 21 to run Gradle, plus a JDK 17 installed for 1.20.1. The
+26.x builds need a JDK 25. To build all loaders for one version:
 
 ```bash
-cd 1.21.1
+cd 26.4
 ./gradlew build
 ```
 
@@ -143,8 +159,8 @@ release.
 1. Add the repository secrets `MODRINTH_TOKEN` (a Modrinth personal access token with the
    *Create versions* scope) and `CURSEFORGE_TOKEN` (a CurseForge API token). A platform without a
    token is skipped; with neither, the workflow only does a dry run.
-2. Bump `mod_version` in both `gradle.properties` files and add a section for it to `CHANGELOG.md`.
-3. Publish a GitHub release whose tag is the new version (`1.7.0` or `v1.7.0`), or run the workflow
+2. Bump `mod_version` in every version's `gradle.properties` and add a section for it to `CHANGELOG.md`.
+3. Publish a GitHub release whose tag is the new version (`1.8.0` or `v1.8.0`), or run the workflow
    by hand from the Actions tab.
 
 The mod page texts live in [`docs/modrinth.md`](docs/modrinth.md) and

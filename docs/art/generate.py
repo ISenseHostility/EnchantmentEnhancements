@@ -21,7 +21,7 @@ import sprites
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'docs' / 'images'
 ICON_TARGETS = [ROOT / v / 'common' / 'src' / 'main' / 'resources' / 'enchantment_enhancements.png'
-                for v in ('1.20.1', '1.21.1')]
+                for v in ('1.20.1', '1.21.1', '26.1', '26.2', '26.3', '26.4')]
 
 SCALE = 4
 
@@ -428,7 +428,7 @@ def make_banner() -> Image.Image:
     for text, fill, text_color, dark in chips:
         x += chip(c, x, 66, text, fill, text_color, dark) + 4
 
-    version = 'MINECRAFT 1.20.1 * 1.21.1'
+    version = 'MINECRAFT 1.20.1 * 1.21.1 * 26.1-26.4'
     draw_text(c, version, (w - SMALL.width(version)) // 2, 82, font=SMALL, fill=hex_color('e4d4ff'),
               outline=INK)
 
@@ -558,7 +558,7 @@ BADGES = {
 }
 
 PILLS = {
-    'minecraft': ('MINECRAFT', '1.20.1 * 1.21.1', '5ab552', '2c6a28', 'ffffff'),
+    'minecraft': ('MINECRAFT', '1.20.1 * 1.21.1 * 26.1-26.4', '5ab552', '2c6a28', 'ffffff'),
     'loaders': ('LOADERS', 'FABRIC * FORGE * NEOFORGE', 'f0c040', '9a7414', '2a1f08'),
     'license': ('LICENSE', 'GPL-3.0', 'a070e8', '5a2fa0', 'ffffff'),
     'side': ('SIDE', 'CLIENT & SERVER', '45a8d0', '1f5f7f', 'ffffff'),

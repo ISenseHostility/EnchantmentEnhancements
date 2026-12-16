@@ -3,6 +3,22 @@
 All notable changes to Enchantment Enhancements. When a version is published, the publishing
 workflow copies its section from this file into the Modrinth and CurseForge changelog.
 
+## [1.8.0]
+
+The mod now runs on the Minecraft 26 releases. Nothing changes on 1.20.1 and 1.21.1.
+
+### Added
+
+- Minecraft 26.1, 26.1.1 and 26.1.2 support for Fabric and NeoForge, and for Forge on 26.1.1 and
+  26.1.2. Balm does not run on Forge for 26.1 itself.
+- Minecraft 26.2 support for Fabric and NeoForge. Balm has no Forge build for 26.2.
+- Minecraft 26.3 and 26.4 support for Fabric, Forge and NeoForge.
+
+### Changed
+
+- On 26.1 and newer, every enchantment that goes on swords also goes on spears, both at the
+  enchanting table and in the anvil. Paralysis still goes on tridents but not on axes.
+
 ## [1.7.0]
 
 The mod has been rebuilt for Minecraft 1.20.1 and 1.21.1 on top of Balm, so one codebase now runs
