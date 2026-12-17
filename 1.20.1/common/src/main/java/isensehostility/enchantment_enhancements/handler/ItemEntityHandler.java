@@ -1,6 +1,8 @@
 package isensehostility.enchantment_enhancements.handler;
 
 import isensehostility.enchantment_enhancements.registry.ModEnchantments;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -24,15 +26,20 @@ public final class ItemEntityHandler {
 
     /** Curse of Detonation: called right before a dropped item despawns. */
     public static void beforeDespawn(ItemEntity itemEntity) {
-        Level level = itemEntity.level();
+        if (!(itemEntity.level() instanceof ServerLevel level)) {
+            return;
+        }
         ItemStack stack = itemEntity.getItem();
-        if (level.isClientSide || stack.isEmpty()) {
+        if (stack.isEmpty()) {
             return;
         }
         int detonation = ModEnchantments.level(ModEnchantments.DETONATION, stack);
         if (detonation > 0) {
             float power = DETONATION_BASE_POWER + DETONATION_POWER_PER_LEVEL * detonation;
-            level.explode(itemEntity, itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), power, Level.ExplosionInteraction.TNT);
+            // The player who dropped the item is the explosion's attacker, so protection mods can
+            // tell whose explosion it is. Like a creeper, it only breaks blocks while mobGriefing is on.
+            DamageSource source = level.damageSources().explosion(itemEntity, itemEntity.getOwner());
+            level.explode(itemEntity, source, null, itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), power, false, Level.ExplosionInteraction.MOB);
         }
     }
 }

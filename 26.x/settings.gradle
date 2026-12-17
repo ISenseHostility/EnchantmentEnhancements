@@ -1,0 +1,43 @@
+pluginManagement {
+    repositories {
+        // Loader mavens first, so their plugins never fall through to the Plugin Portal.
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+        }
+        maven {
+            name = 'NeoForged'
+            url = 'https://maven.neoforged.net/releases/'
+        }
+        maven {
+            name = 'MinecraftForge'
+            url = 'https://maven.minecraftforge.net/'
+        }
+        gradlePluginPortal()
+    }
+}
+
+plugins {
+    // Lets Gradle download missing JDKs: Java 25 to build, and the older JDK ForgeGradle's run tasks ask for.
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+    // One source tree for every 26.x version: code that differs is switched with comments.
+    id 'dev.kikugie.stonecutter' version '0.10.1'
+}
+
+rootProject.name = 'EnchantmentEnhancements-26.x'
+
+stonecutter {
+    kotlinController = false
+    centralScript = 'build.gradle'
+
+    create(rootProject) {
+        // Each loader folder (and common) is a branch with one Gradle project per Minecraft version,
+        // e.g. :fabric:26.1. The versions' dependencies are in minecraft/<version>.properties.
+        branch('common') { versions '26.1', '26.4' }
+        branch('fabric') { inherit 'common' }
+        branch('forge') { inherit 'common' }
+        branch('neoforge') { inherit 'common' }
+        // The version the sources in git are written for.
+        vcsVersion = '26.4'
+    }
+}

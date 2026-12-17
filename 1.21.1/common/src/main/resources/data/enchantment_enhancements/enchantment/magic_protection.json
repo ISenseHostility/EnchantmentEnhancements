@@ -39,6 +39,10 @@
               {
                 "id": "minecraft:bypasses_invulnerability",
                 "expected": false
+              },
+              {
+                "id": "enchantment_enhancements:bypasses_magic_protection",
+                "expected": false
               }
             ]
           }

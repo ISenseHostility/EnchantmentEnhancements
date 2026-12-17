@@ -18,24 +18,45 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # dir: the Gradle build. 26.1 and 26.4 share the Stonecutter build in 26.x, with one
+        # project per loader and version (:fabric:26.4), so their tasks name the version.
         # java: the JDKs to install. Gradle runs on the last one listed, the others serve toolchains.
-        # Gradle 8 (1.20.1, 1.21.1) cannot run on Java 25, so the 26.x projects get their own entry.
+        # Gradle 8 (1.20.1, 1.21.1) cannot run on Java 25, so the 26.x builds get their own entries.
+        # servers: start a game test server on each Forge-like loader. It fails if the mod or one of
+        # its mixins does not load there. On 1.20.1 and 1.21.1 it also runs a short test of the mod
+        # (forge/.../gametest), on 26.x Minecraft's built-in one. The full game tests run on Fabric.
         include:
           - minecraft: '1.20.1'
+            dir: '1.20.1'
             java: "17\n21"
+            build: 'build'
+            gametests: ':fabric:runGametest'
+            servers: ':forge:runGameTestServer'
+            libs: '*/build/libs'
           - minecraft: '1.21.1'
+            dir: '1.21.1'
             java: "17\n21"
+            build: 'build'
+            gametests: ':fabric:runGametest'
+            servers: ':forge:runGameTestServer :neoforge:runGameTestServer'
+            libs: '*/build/libs'
           - minecraft: '26.1'
+            dir: '26.x'
             java: '25'
-          - minecraft: '26.2'
-            java: '25'
-          - minecraft: '26.3'
-            java: '25'
+            build: ':common:26.1:build :fabric:26.1:build :forge:26.1:build :neoforge:26.1:build'
+            gametests: ':fabric:26.1:runGametest'
+            servers: ':forge:26.1:runGameTestServer :neoforge:26.1:runGameTestServer'
+            libs: '*/versions/26.1/build/libs'
           - minecraft: '26.4'
+            dir: '26.x'
             java: '25'
+            build: ':common:26.4:build :fabric:26.4:build :forge:26.4:build :neoforge:26.4:build'
+            gametests: ':fabric:26.4:runGametest'
+            servers: ':forge:26.4:runGameTestServer :neoforge:26.4:runGameTestServer'
+            libs: '*/versions/26.4/build/libs'
     defaults:
       run:
-        working-directory: ${{ matrix.minecraft }}
+        working-directory: ${{ matrix.dir }}
     steps:
       - uses: actions/checkout@v4
 
@@ -49,16 +70,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Build
-        run: ./gradlew build
+        run: ./gradlew ${{ matrix.build }}
 
       - name: Run the Fabric game tests
-        run: ./gradlew :fabric:runGametest
+        run: ./gradlew ${{ matrix.gametests }}
+        timeout-minutes: 20
+
+      - name: Start a server on Forge and NeoForge
+        run: ./gradlew ${{ matrix.servers }}
+        timeout-minutes: 20
 
       - uses: actions/upload-artifact@v4
         with:
           name: enchantment_enhancements-${{ matrix.minecraft }}
           path: |
-            ${{ matrix.minecraft }}/*/build/libs/*.jar
-            !${{ matrix.minecraft }}/*/build/libs/*-sources.jar
-            !${{ matrix.minecraft }}/common/build/libs/*.jar
+            ${{ matrix.dir }}/${{ matrix.libs }}/*.jar
+            !${{ matrix.dir }}/${{ matrix.libs }}/*-sources.jar
+            !${{ matrix.dir }}/common/**/*.jar
           if-no-files-found: error

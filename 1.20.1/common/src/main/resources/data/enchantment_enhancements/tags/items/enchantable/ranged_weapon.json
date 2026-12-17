@@ -1,0 +1,18 @@
+{
+  "values": [
+    "minecraft:bow",
+    "minecraft:crossbow",
+    {
+      "id": "#c:bows",
+      "required": false
+    },
+    {
+      "id": "#forge:tools/bows",
+      "required": false
+    },
+    {
+      "id": "#forge:tools/crossbows",
+      "required": false
+    }
+  ]
+}

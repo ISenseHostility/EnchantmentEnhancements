@@ -6,7 +6,9 @@ import net.minecraft.world.damagesource.DamageSource;
 
 /**
  * Magic Protection: reduces damage from sources tagged {@code #enchantment_enhancements:is_magic}
- * (harming potions, evoker fangs, dragon's breath and other magic by default).
+ * (harming potions, evoker fangs, dragon's breath and other magic by default), except those in
+ * {@code #enchantment_enhancements:bypasses_magic_protection} (thorns and wither, which some
+ * loaders count as magic).
  * <p>
  * Uses the vanilla protection system, so it stacks with other protection enchantments across all
  * armor pieces up to the vanilla 80% cap. Each level is worth 2.5 protection points (10%).
@@ -18,7 +20,8 @@ public class MagicProtectionEnchantment extends ModEnchantment {
 
     @Override
     public int getDamageProtection(int level, DamageSource source) {
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !source.is(ModTags.IS_MAGIC)) {
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !source.is(ModTags.IS_MAGIC)
+                || source.is(ModTags.BYPASSES_MAGIC_PROTECTION)) {
             return 0;
         }
         // Protection points must be whole numbers here: 2, 5, 7, 10 (= 8%, 20%, 28%, 40%).

@@ -1,6 +1,7 @@
 package isensehostility.enchantment_enhancements.handler;
 
 import isensehostility.enchantment_enhancements.EnchantmentEnhancements;
+import isensehostility.enchantment_enhancements.registry.ItemPredicates;
 import isensehostility.enchantment_enhancements.registry.ModEnchantments;
 import net.blay09.mods.balm.api.Balm;
 import net.minecraft.nbt.CompoundTag;
@@ -45,21 +46,38 @@ public final class ProjectileHandler {
     }
 
     /**
-     * Explosive Tip: called when an arrow hits a block or an entity.
+     * Explosive Tip, arrow hits an entity: called after the normal hit, so the arrow's damage and
+     * the bow's other enchantments (Power, Punch, Flame, Freeze) apply before it explodes.
+     */
+    public static void afterArrowHitEntity(AbstractArrow arrow) {
+        if (hasExplosiveTip(arrow)) {
+            explode(arrow);
+        }
+    }
+
+    /**
+     * Explosive Tip, arrow hits a block: explodes instead of sticking in the block.
      *
      * @return {@code true} if the arrow exploded and the rest of the hit should be skipped.
      */
-    public static boolean onArrowImpact(AbstractArrow arrow) {
-        Level level = arrow.level();
-        if (level.isClientSide || arrow.isRemoved() || !Balm.getHooks().getPersistentData(arrow).getBoolean(EXPLOSIVE_TIP_KEY)) {
+    public static boolean onArrowHitBlock(AbstractArrow arrow) {
+        if (arrow.isRemoved() || !hasExplosiveTip(arrow)) {
             return false;
         }
+        explode(arrow);
+        return true;
+    }
+
+    private static boolean hasExplosiveTip(AbstractArrow arrow) {
+        return !arrow.level().isClientSide && Balm.getHooks().getPersistentData(arrow).getBoolean(EXPLOSIVE_TIP_KEY);
+    }
+
+    private static void explode(AbstractArrow arrow) {
         // Only players break blocks; mobs that spawn with the enchantment respect mobGriefing.
         Entity owner = arrow.getOwner();
         Level.ExplosionInteraction interaction = owner instanceof Player ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.MOB;
-        level.explode(arrow, arrow.getX(), arrow.getY(), arrow.getZ(), EXPLOSIVE_TIP_POWER, interaction);
+        arrow.level().explode(arrow, arrow.getX(), arrow.getY(), arrow.getZ(), EXPLOSIVE_TIP_POWER, interaction);
         arrow.discard();
-        return true;
     }
 
     public static boolean isFreezeArrow(AbstractArrow arrow) {
@@ -68,15 +86,20 @@ public final class ProjectileHandler {
 
     /** The bow or crossbow that is firing right now: the one being drawn, else the one in hand. */
     private static ItemStack findFiringWeapon(LivingEntity shooter) {
-        if (shooter.isUsingItem() && shooter.getUseItem().getItem() instanceof ProjectileWeaponItem) {
+        if (shooter.isUsingItem() && firesArrows(shooter.getUseItem())) {
             return shooter.getUseItem();
         }
-        if (shooter.getMainHandItem().getItem() instanceof ProjectileWeaponItem) {
+        if (firesArrows(shooter.getMainHandItem())) {
             return shooter.getMainHandItem();
         }
-        if (shooter.getOffhandItem().getItem() instanceof ProjectileWeaponItem) {
+        if (firesArrows(shooter.getOffhandItem())) {
             return shooter.getOffhandItem();
         }
         return ItemStack.EMPTY;
+    }
+
+    /** Any projectile weapon, plus modded launchers in {@code #enchantment_enhancements:enchantable/ranged_weapon}. */
+    private static boolean firesArrows(ItemStack stack) {
+        return stack.getItem() instanceof ProjectileWeaponItem || ItemPredicates.isRangedWeapon(stack);
     }
 }

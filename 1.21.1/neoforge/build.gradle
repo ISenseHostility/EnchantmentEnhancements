@@ -35,6 +35,11 @@ dependencies {
     implementation("net.blay09.mods:balm-neoforge:${balm_version}") { transitive = false }
 }
 
+// The start-up game test and its structure are only for runGameTestServer, so they stay out of the jar.
+tasks.named('jar', Jar) {
+    exclude 'isensehostility/enchantment_enhancements/neoforge/gametest/**', 'data/enchantment_enhancements/structure/**'
+}
+
 publishMods {
     file = tasks.named('jar').flatMap { it.archiveFile }
 }

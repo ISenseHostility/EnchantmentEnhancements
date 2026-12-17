@@ -21,7 +21,7 @@ import sprites
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'docs' / 'images'
 ICON_TARGETS = [ROOT / v / 'common' / 'src' / 'main' / 'resources' / 'enchantment_enhancements.png'
-                for v in ('1.20.1', '1.21.1', '26.1', '26.2', '26.3', '26.4')]
+                for v in ('1.20.1', '1.21.1', '26.x')]
 
 SCALE = 4
 
@@ -562,6 +562,7 @@ PILLS = {
     'loaders': ('LOADERS', 'FABRIC * FORGE * NEOFORGE', 'f0c040', '9a7414', '2a1f08'),
     'license': ('LICENSE', 'GPL-3.0', 'a070e8', '5a2fa0', 'ffffff'),
     'side': ('SIDE', 'CLIENT & SERVER', '45a8d0', '1f5f7f', 'ffffff'),
+    'lts': ('LTS', '1.20.1 * 1.21.1 * 26.1 * 26.4', 'f39a2b', '8f4f10', 'ffffff'),
 }
 
 HEADERS = {
@@ -574,6 +575,8 @@ HEADERS = {
     'versions': ('SUPPORTED VERSIONS', 'puzzle'),
     'building': ('BUILDING', 'code'),
     'license': ('LICENSE', 'scroll'),
+    # New headers go last: each header's pattern is seeded by its position.
+    'data_packs': ('DATA PACKS & MODS', 'puzzle'),
 }
 
 

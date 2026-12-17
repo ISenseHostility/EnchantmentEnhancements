@@ -14,7 +14,7 @@ import java.util.List;
 @Mixin(EnchantmentHelper.class)
 public abstract class EnchantmentHelperMixin {
     @Inject(method = "getAvailableEnchantmentResults", at = @At("RETURN"))
-    private static void enchantmentEnhancements$filterTableResults(int power, ItemStack stack, boolean allowTreasure, CallbackInfoReturnable<List<EnchantmentInstance>> cir) {
-        EnchantingTableHandler.filterTableResults(stack, cir.getReturnValue());
+    private static void enchantmentEnhancements$adjustTableResults(int power, ItemStack stack, boolean allowTreasure, CallbackInfoReturnable<List<EnchantmentInstance>> cir) {
+        EnchantingTableHandler.adjustTableResults(power, stack, allowTreasure, cir.getReturnValue());
     }
 }
