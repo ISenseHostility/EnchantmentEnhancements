@@ -1,0 +1,111 @@
+import me.modmuss50.mpp.ReleaseType
+
+// Shared setup for loader subprojects (fabric, forge, neoforge).
+// Loader projects compile the common sources themselves, so each loader jar is self-contained and
+// the common code is checked against every loader's classpath.
+plugins {
+    id 'multiloader-common'
+    id 'me.modmuss50.mod-publish-plugin'
+}
+
+configurations {
+    commonJava {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    commonResources {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+}
+
+dependencies {
+    // The common project for the same Minecraft version.
+    commonJava project(path: ":common:${mcVersion}", configuration: 'commonJava')
+    commonResources project(path: ":common:${mcVersion}", configuration: 'commonResources')
+}
+
+tasks.named('compileJava', JavaCompile) {
+    dependsOn(configurations.commonJava)
+    source(configurations.commonJava)
+}
+
+tasks.named('processResources', ProcessResources) {
+    dependsOn(configurations.commonResources)
+    from(configurations.commonResources)
+}
+
+tasks.named('sourcesJar', Jar) {
+    dependsOn(configurations.commonJava)
+    from(configurations.commonJava)
+    dependsOn(configurations.commonResources)
+    from(configurations.commonResources)
+}
+
+// ---------------------------------------------------------------------------
+// Publishing to Modrinth and CurseForge (./gradlew publishMods)
+// Tokens come from the MODRINTH_TOKEN and CURSEFORGE_TOKEN environment variables (blank counts as unset).
+// Without them the task runs as a dry run, which is handy for checking output.
+// ---------------------------------------------------------------------------
+
+/** Returns the CHANGELOG.md section for the given version, without its heading. */
+static String changelogSection(File file, String version) {
+    if (!file.exists()) {
+        return "Version ${version}"
+    }
+    def lines = file.readLines('UTF-8')
+    def start = lines.findIndexOf { it.startsWith("## [${version}]") || it.startsWith("## ${version}") }
+    if (start < 0) {
+        return "Version ${version}"
+    }
+    def body = []
+    for (int i = start + 1; i < lines.size(); i++) {
+        if (lines[i].startsWith('## ')) {
+            break
+        }
+        body << lines[i]
+    }
+    return body.join('\n').trim()
+}
+
+def loaderDisplayNames = [fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge']
+def loaderDisplay = loaderDisplayNames.getOrDefault(platform, platform.capitalize())
+def gameVersionList = (platform == 'forge' ? findProperty('forge_publish_game_versions') : null) ?: publish_game_versions
+def gameVersions = gameVersionList.split(',').collect { it.trim() }.findAll { !it.isEmpty() }
+def modrinthToken = providers.environmentVariable('MODRINTH_TOKEN').filter { !it.isBlank() }
+def curseforgeToken = providers.environmentVariable('CURSEFORGE_TOKEN').filter { !it.isBlank() }
+// Publish to every platform that has a token. With no token at all, dry run both.
+def dryRunAll = !modrinthToken.isPresent() && !curseforgeToken.isPresent()
+def requiredMods = platform == 'fabric' ? ['balm', 'fabric-api'] : ['balm']
+
+publishMods {
+    changelog = changelogSection(rootProject.file('../CHANGELOG.md'), mod_version)
+    type = ReleaseType.valueOf(publish_release_type.toUpperCase())
+    version = "${mod_version}+${platform}-${minecraft_version}"
+    displayName = "${mod_name} ${mod_version} (${loaderDisplay} ${minecraft_version})"
+    modLoaders.add(platform)
+    dryRun = dryRunAll
+
+    if (dryRunAll || modrinthToken.isPresent()) {
+        modrinth {
+            accessToken = modrinthToken
+            projectId = modrinth_project_id
+            minecraftVersions.addAll(gameVersions)
+            requiredMods.each { requires it }
+        }
+    }
+
+    if (dryRunAll || curseforgeToken.isPresent()) {
+        curseforge {
+            accessToken = curseforgeToken
+            projectId = curseforge_project_id
+            projectSlug = curseforge_project_slug
+            minecraftVersions.addAll(gameVersions)
+            javaVersions.add(JavaVersion.toVersion(java_version))
+            clientRequired = true
+            serverRequired = true
+            changelogType = 'markdown'
+            requiredMods.each { requires it }
+        }
+    }
+}

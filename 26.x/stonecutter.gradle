@@ -1,0 +1,17 @@
+plugins {
+    id 'dev.kikugie.stonecutter'
+}
+
+// The version the shared sources are currently switched to. Change it with the "Set active project"
+// tasks (or the Stonecutter IntelliJ plugin), not by hand, so the comments in the code are updated too.
+stonecutter.active '26.4'
+
+stonecutter.parameters {
+    // Renames that would need a condition on almost every line of the game tests. Only files with a
+    // "//~ game_test_names" header use them.
+    replacements.string(current.parsed.matches('>=26.4'), 'game_test_names') {
+        replace 'EntityType.', 'EntityTypes.'
+        replace 'world.entity.EntityType;', 'world.entity.EntityTypes;'
+        replace 'invulnerableTime', 'damageCooldownTime'
+    }
+}

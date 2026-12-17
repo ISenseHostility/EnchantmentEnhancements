@@ -31,24 +31,38 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # dir: the Gradle build. 26.1 and 26.4 share the Stonecutter build in 26.x, with one
+        # project per loader and version (:fabric:26.4), so their tasks name the version.
         # java: the JDKs to install. Gradle runs on the last one listed, the others serve toolchains.
-        # Gradle 8 (1.20.1, 1.21.1) cannot run on Java 25, so the 26.x projects get their own entry.
+        # Gradle 8 (1.20.1, 1.21.1) cannot run on Java 25, so the 26.x builds get their own entries.
         include:
           - minecraft: '1.20.1'
+            dir: '1.20.1'
             java: "17\n21"
+            build: 'build'
+            publish: 'publishMods'
+            libs: '*/build/libs'
           - minecraft: '1.21.1'
+            dir: '1.21.1'
             java: "17\n21"
+            build: 'build'
+            publish: 'publishMods'
+            libs: '*/build/libs'
           - minecraft: '26.1'
+            dir: '26.x'
             java: '25'
-          - minecraft: '26.2'
-            java: '25'
-          - minecraft: '26.3'
-            java: '25'
+            build: ':common:26.1:build :fabric:26.1:build :forge:26.1:build :neoforge:26.1:build'
+            publish: ':fabric:26.1:publishMods :forge:26.1:publishMods :neoforge:26.1:publishMods'
+            libs: '*/versions/26.1/build/libs'
           - minecraft: '26.4'
+            dir: '26.x'
             java: '25'
+            build: ':common:26.4:build :fabric:26.4:build :forge:26.4:build :neoforge:26.4:build'
+            publish: ':fabric:26.4:publishMods :forge:26.4:publishMods :neoforge:26.4:publishMods'
+            libs: '*/versions/26.4/build/libs'
     defaults:
       run:
-        working-directory: ${{ matrix.minecraft }}
+        working-directory: ${{ matrix.dir }}
     steps:
       - uses: actions/checkout@v4
 
@@ -68,18 +82,18 @@ jobs:
         run: |
           version=$(grep '^mod_version=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')
           if [ "${TAG#v}" != "$version" ]; then
-            echo "::error::Release tag $TAG does not match mod_version=$version in ${{ matrix.minecraft }}/gradle.properties"
+            echo "::error::Release tag $TAG does not match mod_version=$version in ${{ matrix.dir }}/gradle.properties"
             exit 1
           fi
 
       - name: Build
-        run: ./gradlew build
+        run: ./gradlew ${{ matrix.build }}
 
       - name: Publish to Modrinth and CurseForge
         env:
           MODRINTH_TOKEN: ${{ inputs.dry_run != true && secrets.MODRINTH_TOKEN || '' }}
           CURSEFORGE_TOKEN: ${{ inputs.dry_run != true && secrets.CURSEFORGE_TOKEN || '' }}
-        run: ./gradlew publishMods
+        run: ./gradlew ${{ matrix.publish }}
 
       - name: Attach the jars to the GitHub release
         if: github.event_name == 'release'
@@ -88,13 +102,10 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
         run: |
           jars=()
-          for loader in fabric forge neoforge; do
-            [ -d "$loader/build/libs" ] || continue
-            for jar in "$loader"/build/libs/*.jar; do
-              case "$jar" in
-                *-sources.jar) ;;
-                *) jars+=("$jar") ;;
-              esac
-            done
+          for jar in ${{ matrix.libs }}/*.jar; do
+            case "$jar" in
+              common/*|*-sources.jar) ;;
+              *) jars+=("$jar") ;;
+            esac
           done
           gh release upload "$TAG" "${jars[@]}" --clobber --repo "$GITHUB_REPOSITORY"

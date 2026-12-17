@@ -1,0 +1,42 @@
+// Loader-independent code, compiled against vanilla Minecraft (which ships unobfuscated from 26.1 on).
+plugins {
+    id 'multiloader-common'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+
+neoForge {
+    // Vanilla mode: no NeoForge classes on the classpath, only Minecraft itself.
+    neoFormVersion = neo_form_version
+}
+
+dependencies {
+    compileOnly 'org.spongepowered:mixin:0.8.7'
+    compileOnly("net.blay09.mods:balm-common:${balm_version}") { transitive = false }
+}
+
+// Expose the raw sources/resources so each loader project can compile them itself.
+configurations {
+    commonJava {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+    commonResources {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+}
+
+// Stonecutter gives each version two folders: the shared src/ (switched to this version, or a
+// generated copy of it) and versions/<version>/src/ for files that only this version has.
+// Stonecutter adds them once the build script has run, hence afterEvaluate.
+afterEvaluate {
+    artifacts {
+        sourceSets.main.java.srcDirs.each { dir ->
+            commonJava(dir) { builtBy 'stonecutterGenerate' }
+        }
+        sourceSets.main.resources.srcDirs.each { dir ->
+            commonResources(dir) { builtBy 'stonecutterGenerate' }
+        }
+    }
+}
+

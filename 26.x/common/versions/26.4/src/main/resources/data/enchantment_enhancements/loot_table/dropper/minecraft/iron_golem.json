@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:shearing",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:poppy"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_ingot"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:table_bonus",
+        "enchantment": "enchantment_enhancements:dropper",
+        "chances": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    }
+  ]
+}

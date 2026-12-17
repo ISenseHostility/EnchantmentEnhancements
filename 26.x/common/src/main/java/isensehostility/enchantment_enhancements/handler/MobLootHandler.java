@@ -1,0 +1,146 @@
+package isensehostility.enchantment_enhancements.handler;
+
+import isensehostility.enchantment_enhancements.EnchantmentEnhancements;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.animal.polarbear.PolarBear;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Phantom;
+import net.minecraft.world.entity.monster.Zoglin;
+import net.minecraft.world.entity.monster.hoglin.Hoglin;
+import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
+import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
+import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
+import net.minecraft.world.entity.monster.spider.Spider;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
+import net.minecraft.world.entity.player.Player;
+//? if >=26.4 {
+import net.minecraft.world.entity.monster.Enderman;
+import net.minecraft.world.entity.monster.cubemob.MagmaCube;
+import net.minecraft.world.entity.monster.cubemob.Slime;
+//?} else {
+/*import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.MagmaCube;
+import net.minecraft.world.entity.monster.Slime;
+*///?}
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Beheading and Dropper loot. Each mob has its own loot table, named after the mob:
+ * {@code enchantment_enhancements:beheading/<namespace>/<mob>} and
+ * {@code enchantment_enhancements:dropper/<namespace>/<mob>}. A datapack or another mod adds a
+ * table to give its mobs a head or Dropper loot, or replaces one of ours to change it.
+ * <p>
+ * A mob without a table of its own that extends a vanilla mob (a modded zombie, say) uses the
+ * table of that vanilla mob, so mods that reuse the vanilla classes keep working without data.
+ */
+public final class MobLootHandler {
+    public static final String BEHEADING = "beheading";
+    public static final String DROPPER = "dropper";
+
+    /** Checked in order, first match wins, so subclasses come before their parents. */
+    private static final List<Fallback> BEHEADING_FALLBACKS = List.of(
+            new Fallback(Player.class, "player"),
+            new Fallback(WitherSkeleton.class, "wither_skeleton"),
+            new Fallback(AbstractSkeleton.class, "skeleton"),
+            new Fallback(ZombifiedPiglin.class, "zombified_piglin"),
+            new Fallback(AbstractPiglin.class, "piglin"),
+            new Fallback(Zombie.class, "zombie"),
+            new Fallback(Creeper.class, "creeper"),
+            new Fallback(EnderDragon.class, "ender_dragon")
+    );
+
+    private static final List<Fallback> DROPPER_FALLBACKS = List.of(
+            new Fallback(ZombifiedPiglin.class, "zombified_piglin"),
+            new Fallback(Zombie.class, "zombie"),
+            new Fallback(Zoglin.class, "zoglin"),
+            new Fallback(Spider.class, "spider"),
+            new Fallback(WitherSkeleton.class, "wither_skeleton"),
+            new Fallback(AbstractSkeleton.class, "skeleton"),
+            //? if >=26.4 {
+            new Fallback(Enderman.class, "enderman"),
+            //?} else {
+            /*new Fallback(EnderMan.class, "enderman"),
+            *///?}
+            new Fallback(MagmaCube.class, "magma_cube"),
+            new Fallback(Slime.class, "slime"),
+            new Fallback(IronGolem.class, "iron_golem"),
+            new Fallback(PolarBear.class, "polar_bear"),
+            new Fallback(Hoglin.class, "hoglin"),
+            new Fallback(Phantom.class, "phantom")
+    );
+
+    private MobLootHandler() {
+    }
+
+    /**
+     * Beheading: rolls the victim's Beheading table. The table's chance reads the level of Beheading
+     * on the killer's weapon ({@code random_chance_with_enchanted_bonus}).
+     */
+    public static void dropBeheadingLoot(LivingEntity victim, ServerLevel level, DamageSource source) {
+        table(level, victim, BEHEADING, BEHEADING_FALLBACKS)
+                .ifPresent(key -> victim.dropFromLootTable(level, source, true, key));
+    }
+
+    /**
+     * Dropper: rolls the attacker's Dropper table. The chestplate is the loot context's tool, so a
+     * {@code table_bonus} condition can read the level of Dropper on it.
+     */
+    public static void dropDropperLoot(ServerLevel level, LivingEntity attacker, ItemStack chestplate) {
+        table(level, attacker, DROPPER, DROPPER_FALLBACKS).ifPresent(key -> {
+            LootParams params = new LootParams.Builder(level)
+                    .withParameter(LootContextParams.THIS_ENTITY, attacker)
+                    .withParameter(LootContextParams.ORIGIN, attacker.position())
+                    .withParameter(LootContextParams.TOOL, chestplate)
+                    .create(LootContextParamSets.SHEARING);
+            lootTable(level, key).getRandomItems(params, stack -> attacker.spawnAtLocation(level, stack));
+        });
+    }
+
+    /** The loot table for this entity, its own or the one of the vanilla mob it extends. */
+    private static Optional<ResourceKey<LootTable>> table(ServerLevel level, Entity entity, String kind, List<Fallback> fallbacks) {
+        ResourceKey<LootTable> own = key(kind, EntityType.getKey(entity.getType()));
+        if (exists(level, own)) {
+            return Optional.of(own);
+        }
+        for (Fallback fallback : fallbacks) {
+            if (fallback.type().isInstance(entity)) {
+                ResourceKey<LootTable> vanilla = key(kind, Identifier.withDefaultNamespace(fallback.mob()));
+                return exists(level, vanilla) ? Optional.of(vanilla) : Optional.empty();
+            }
+        }
+        return Optional.empty();
+    }
+
+    public static ResourceKey<LootTable> key(String kind, Identifier entityType) {
+        return ResourceKey.create(Registries.LOOT_TABLE,
+                EnchantmentEnhancements.id(kind + "/" + entityType.getNamespace() + "/" + entityType.getPath()));
+    }
+
+    private static LootTable lootTable(ServerLevel level, ResourceKey<LootTable> key) {
+        return level.getServer().reloadableRegistries().getLootTable(key);
+    }
+
+    private static boolean exists(ServerLevel level, ResourceKey<LootTable> key) {
+        return lootTable(level, key) != LootTable.EMPTY;
+    }
+
+    private record Fallback(Class<? extends Entity> type, String mob) {
+    }
+}
