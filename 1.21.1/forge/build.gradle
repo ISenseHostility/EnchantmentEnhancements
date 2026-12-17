@@ -24,6 +24,11 @@ minecraft {
         server {
             args '--nogui'
         }
+        // Starts a dedicated server with the mod, runs Minecraft's built-in game test and stops.
+        // CI uses it to check that the mod (and every mixin) loads on Forge.
+        gameTestServer {
+            property 'forge.enabledGameTestNamespaces', mod_id
+        }
     }
 }
 
@@ -40,9 +45,11 @@ dependencies {
     implementation("net.blay09.mods:balm-forge:${balm_version}") { transitive = false }
 }
 
-// Forge reads mixin configs from the jar manifest.
+// Forge reads mixin configs from the jar manifest. The start-up game test and its structure are
+// only for runGameTestServer, so they stay out of the jar.
 tasks.named('jar', Jar) {
     manifest.attributes('MixinConfigs': "${mod_id}.mixins.json")
+    exclude 'isensehostility/enchantment_enhancements/forge/gametest/**', 'data/enchantment_enhancements/structure/**'
 }
 
 publishMods {

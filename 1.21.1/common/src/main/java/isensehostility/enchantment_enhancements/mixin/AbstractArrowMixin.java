@@ -11,16 +11,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(AbstractArrow.class)
 public abstract class AbstractArrowMixin {
-    @Inject(method = "onHitEntity", at = @At("HEAD"), cancellable = true)
-    private void enchantmentEnhancements$onHitEntity(EntityHitResult result, CallbackInfo ci) {
-        if (ProjectileHandler.onArrowImpact((AbstractArrow) (Object) this)) {
-            ci.cancel();
-        }
+    // After the hit, so the arrow deals its damage and Power, Punch, Flame and Freeze apply first.
+    @Inject(method = "onHitEntity", at = @At("RETURN"))
+    private void enchantmentEnhancements$afterHitEntity(EntityHitResult result, CallbackInfo ci) {
+        ProjectileHandler.afterArrowHitEntity((AbstractArrow) (Object) this);
     }
 
     @Inject(method = "onHitBlock", at = @At("HEAD"), cancellable = true)
     private void enchantmentEnhancements$onHitBlock(BlockHitResult result, CallbackInfo ci) {
-        if (ProjectileHandler.onArrowImpact((AbstractArrow) (Object) this)) {
+        if (ProjectileHandler.onArrowHitBlock((AbstractArrow) (Object) this)) {
             ci.cancel();
         }
     }

@@ -78,11 +78,15 @@ def curseforgeToken = providers.environmentVariable('CURSEFORGE_TOKEN').filter {
 def dryRunAll = !modrinthToken.isPresent() && !curseforgeToken.isPresent()
 def requiredMods = platform == 'fabric' ? ['balm', 'fabric-api'] : ['balm']
 
+// release_label (e.g. LTS) goes into the release name: "Enchantment Enhancements 1.9.0 LTS (Fabric 1.21.1)".
+def releaseLabelText = findProperty('release_label')?.toString()?.trim()
+def releaseLabel = releaseLabelText ? " ${releaseLabelText}" : ''
+
 publishMods {
     changelog = changelogSection(rootProject.file('../CHANGELOG.md'), mod_version)
     type = ReleaseType.valueOf(publish_release_type.toUpperCase())
     version = "${mod_version}+${platform}-${minecraft_version}"
-    displayName = "${mod_name} ${mod_version} (${loaderDisplay} ${minecraft_version})"
+    displayName = "${mod_name} ${mod_version}${releaseLabel} (${loaderDisplay} ${minecraft_version})"
     modLoaders.add(platform)
     dryRun = dryRunAll
 

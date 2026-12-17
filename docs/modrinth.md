@@ -15,6 +15,7 @@
 
 <p>
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/pill_minecraft.png" alt="Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4" height="30">
+<img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/pill_lts.png" alt="LTS: 1.20.1, 1.21.1, 26.1 and 26.4" height="30">
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/pill_loaders.png" alt="Loaders: Fabric, Forge, NeoForge" height="30">
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/pill_side.png" alt="Install on client and server" height="30">
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/pill_license.png" alt="License: GPL-3.0" height="30">
@@ -41,6 +42,9 @@ before you pick that third option.
 - **Fabric, Forge and NeoForge** from a single codebase, built on [Balm](https://modrinth.com/mod/balm).
 - **Data-driven on 1.21.1 and 26.x**: levels, costs, weights and items live in JSON, so a data pack
   can rebalance anything.
+- **Works with other mods**: heads and drops for modded mobs, modded crops, bosses and magic damage
+  are all set through loot tables and tags.
+- **Long-term support** for Minecraft 1.20.1, 1.21.1, 26.1 and 26.4.
 - **No config, no new blocks or items**: drop it in and play. Install it on both the client and the
   server.
 
@@ -50,25 +54,25 @@ before you pick that third option.
 |---|:-:|---|---|
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/beheading.png" alt="" width="32" height="32" align="absmiddle"> **Beheading** | III | Swords, axes, tridents | Mobs and players you kill have a 20% chance per level to drop their head. Wither skeletons get +3% per level on top of the normal skull chance, and the Ender Dragon drops its head 50% / 75% / 100% of the time. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/berserker.png" alt="" width="32" height="32" align="absmiddle"> **Berserker** | III | Swords, axes, tridents | While you are at half health or less, your melee hits deal ×1.2 / ×1.5 / ×1.8 damage. |
-| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/dodge.png" alt="" width="32" height="32" align="absmiddle"> **Dodge** | II | Leggings | 15% chance per level to dodge an attack completely: no damage and no knockback. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/dodge.png" alt="" width="32" height="32" align="absmiddle"> **Dodge** | II | Leggings | 15% chance per level to dodge an attack completely: no damage and no knockback. Never more than 60%, even at levels raised by commands or other mods. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/dropper.png" alt="" width="32" height="32" align="absmiddle"> **Dropper** | II | Chestplates | Mobs that hit you drop some of their loot: string from spiders, bones from skeletons, ender pearls from endermen and more. Level II drops extra items. Can't be combined with Thorns. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/enduring.png" alt="" width="32" height="32" align="absmiddle"> **Enduring** | I | Tools, weapons, armor | The item never despawns when dropped. |
-| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/explosive_tip.png" alt="" width="32" height="32" align="absmiddle"> **Explosive&nbsp;Tip** | I | Bows, crossbows | Arrows explode where they land. |
-| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/freeze.png" alt="" width="32" height="32" align="absmiddle"> **Freeze** | I | Bows, crossbows | Arrows freeze their target in place for 5 seconds. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/explosive_tip.png" alt="" width="32" height="32" align="absmiddle"> **Explosive&nbsp;Tip** | I | Bows, crossbows | Arrows explode where they land, after their normal hit, so Power, Punch, Flame and Freeze still work. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/freeze.png" alt="" width="32" height="32" align="absmiddle"> **Freeze** | I | Bows, crossbows | Arrows freeze their target in place for 5 seconds. Bosses are immune. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/magic_protection.png" alt="" width="32" height="32" align="absmiddle"> **Magic&nbsp;Protection** | IV | Armor | Reduces magic damage (potions, poison, evoker fangs, guardian beams, dragon's breath) by 10% per level, adding up across pieces to the vanilla 80% cap. |
-| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/paralysis.png" alt="" width="32" height="32" align="absmiddle"> **Paralysis** | I | Swords, tridents | Melee hits stop the target in its tracks for 1.5 seconds. |
-| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/reflection.png" alt="" width="32" height="32" align="absmiddle"> **Reflection** | II | Armor | Sends 25% of the damage you take per level back at the attacker and heals you for the same amount. Uses your highest level; pieces don't stack. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/paralysis.png" alt="" width="32" height="32" align="absmiddle"> **Paralysis** | I | Swords, tridents | Melee hits stop the target in its tracks for 1.5 seconds. Bosses are immune. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/reflection.png" alt="" width="32" height="32" align="absmiddle"> **Reflection** | II | Armor | Sends 25% of the damage you take per level back at the attacker and heals you for the same amount. Uses your highest level; pieces don't stack. Never more than 75%. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/scared.png" alt="" width="32" height="32" align="absmiddle"> **Scared** | II | Leggings | Getting attacked gives you Speed I / II for 8 seconds. |
-| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/sickle.png" alt="" width="32" height="32" align="absmiddle"> **Sickle** | I | Hoes | Harvesting a crop also harvests every fully grown crop around it (3×3). Unripe crops are left alone and Fortune applies to all of them. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/sickle.png" alt="" width="32" height="32" align="absmiddle"> **Sickle** | I | Hoes | Harvesting a crop also harvests every fully grown crop around it (3×3), nether wart and cocoa included. Unripe crops are left alone and Fortune applies to all of them. |
 
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/headers/curses.png" alt="Curses" width="100%">
 
 | Curse | Max | Goes on | What it does |
 |---|:-:|---|---|
-| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/detonation.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Detonation** | III | Tools, swords, tridents | When the item despawns on the ground, it explodes. Higher levels make a bigger blast. Can't be combined with Enduring. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/detonation.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Detonation** | III | Tools, swords, tridents | When the item despawns on the ground, it explodes. Higher levels make a bigger blast, which only breaks blocks when `mobGriefing` is on. Can't be combined with Enduring. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/fading.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Fading** | II | Swords, axes, tridents | Whatever you hit turns invisible for 2 / 4 seconds. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/ignition.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Ignition** | III | Armor | When you are attacked, you and the attacker both catch fire for 2 / 3 / 4 seconds. Can't be combined with Fire Protection. |
-| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/midas.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Midas** | I | Pickaxes | Every block you mine drops a single gold nugget instead of its normal drops. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/midas.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Midas** | I | Pickaxes | Every block you mine drops a single gold nugget instead of its normal drops. Shulker boxes and other blocks that keep their items drop normally. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/rusting.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Rusting** | I | Anything with durability | While equipped, the item loses durability every 10 seconds. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/weighing.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Weighing** | I | Boots | You move 15% slower while wearing them. |
 
@@ -76,13 +80,38 @@ On Minecraft 26.1 and newer, everything that goes on swords also goes on spears.
 
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/headers/whats_new.png" alt="What's new" width="100%">
 
-**1.8.0** brings the mod to Minecraft 26.1, 26.1.1, 26.1.2, 26.2, 26.3 and 26.4, where the sword
+**1.9.0** is a long-term support release for Minecraft 1.20.1, 1.21.1, 26.1 and 26.4. It opens
+the mod up to data packs and other mods: Beheading and Dropper read their drops from one loot table
+per mob, Sickle harvests a tag of crops, modded bosses (`#c:bosses`) shrug off Freeze and
+Paralysis, and Magic Protection covers spells from magic mods. Curse of Midas no longer deletes
+shulker box contents, Explosive Tip arrows hit before they explode, Beheading follows the
+`doMobLoot` game rule, Beheading and Berserker work with spears and the mace's smash attack on 26.x,
+and Dodge and Reflection are capped. Sickle now breaks crops as the player, so land-claim mods can
+protect fields.
+
+**1.8.0** brought the mod to Minecraft 26.1, 26.1.1, 26.1.2, 26.2, 26.3 and 26.4, where the sword
 enchantments also go on the new spears.
 
 **1.7.0** brought the mod to Minecraft 1.20.1 and 1.21.1 on Fabric, Forge and NeoForge, and fixed a
 long list of bugs from 1.6.1. Beheading and Curse of Weighing finally work, Reflection no longer
 stacks to 200%, Dodge only dodges real attacks, and Explosive Tip and Freeze work with every arrow.
 The full list is in the changelog of each version.
+
+<img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/headers/data_packs.png" alt="Data packs and mods" width="100%">
+
+- **Heads and drops for any mob.** Beheading and Dropper roll one loot table per mob,
+  `enchantment_enhancements:beheading/<namespace>/<mob>` and `enchantment_enhancements:dropper/<namespace>/<mob>`.
+  A data pack can add them for modded mobs; a mob without one uses the table of the vanilla mob it
+  is built on.
+- **Tags** in the `enchantment_enhancements` namespace: `sickle_crops` (extra crops for Sickle),
+  `midas_immune` (blocks Curse of Midas leaves alone), `immune_to_rooting` (mobs Freeze and
+  Paralysis can't hold; includes `#c:bosses`), `is_magic` and `bypasses_magic_protection` (damage
+  for Magic Protection; includes `#neoforge:is_magic`), and `enchantable/...` item tags. On 1.20.1
+  the item tags let modded weapons take the enchantments too.
+- **Protection mods**: Sickle breaks crops as the player, so land claims stop it, and Curse of
+  Detonation follows `mobGriefing`.
+
+Examples and the full list are in the [README on GitHub](https://github.com/ISenseHostility/EnchantmentEnhancements#data-packs-and-mods).
 
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/headers/download.png" alt="Download" width="100%">
 
@@ -95,16 +124,20 @@ Install the mod on the server **and** on every client that joins it.
 
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/headers/versions.png" alt="Supported versions" width="100%">
 
-| Minecraft | Fabric | Forge | NeoForge |
-|---|:-:|:-:|:-:|
-| 26.4 | ✅ | ✅ | ✅ |
-| 26.3 | ✅ | ✅ | ✅ |
-| 26.2 | ✅ | ❌ | ✅ |
-| 26.1.1, 26.1.2 | ✅ | ✅ | ✅ |
-| 26.1 | ✅ | ❌ | ✅ |
-| 1.21.1 | ✅ | ✅ | ✅ |
-| 1.20.1 | ✅ | ✅ | ❌ |
-| 1.19.4 | ❌ | 1.6.1 (no longer updated) | ❌ |
+| Minecraft | Mod version | Fabric | Forge | NeoForge |
+|---|---|:-:|:-:|:-:|
+| 26.4 | **1.9.0 (LTS)** | ✅ | ✅ | ✅ |
+| 26.3 | 1.8.0 (no longer updated) | ✅ | ✅ | ✅ |
+| 26.2 | 1.8.0 (no longer updated) | ✅ | ❌ | ✅ |
+| 26.1.1, 26.1.2 | **1.9.0 (LTS)** | ✅ | ✅ | ✅ |
+| 26.1 | **1.9.0 (LTS)** | ✅ | ❌ | ✅ |
+| 1.21.1 | **1.9.0 (LTS)** | ✅ | ✅ | ✅ |
+| 1.20.1 | **1.9.0 (LTS)** | ✅ | ✅ | ❌ |
+| 1.19.4 | 1.6.1 (no longer updated) | ❌ | ✅ | ❌ |
+
+**LTS** (long-term support) versions get every new release: features, fixes and compatibility
+work. They are 1.20.1, 1.21.1, 26.1 (with 26.1.1 and 26.1.2) and 26.4. On 26.2 or 26.3, 1.8.0
+keeps working, but move to 26.4 for anything newer.
 
 NeoForge for 1.20.1 and Forge for 26.2 aren't supported because Balm has no build for them. Forge
 for 26.1 isn't supported either: Balm's last build for it fails to start, and later ones need

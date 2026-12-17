@@ -3,6 +3,61 @@
 All notable changes to Enchantment Enhancements. When a version is published, the publishing
 workflow copies its section from this file into the Modrinth and CurseForge changelog.
 
+## [1.9.0]
+
+A long-term support (LTS) release for Minecraft **1.20.1, 1.21.1, 26.1 (26.1 to 26.1.2) and 26.4**.
+These four versions keep getting updates. 26.2 and 26.3 stay on 1.8.0 and are no longer updated;
+the 26.4 files are the ones to move to.
+
+### Added
+
+- Beheading heads and Dropper drops come from one loot table per mob, so data packs and other mods
+  can add them for modded mobs or change the vanilla ones:
+  `data/enchantment_enhancements/loot_table/beheading/<namespace>/<mob>.json` and
+  `data/enchantment_enhancements/loot_table/dropper/<namespace>/<mob>.json` (`loot_tables` on
+  1.20.1). A modded mob without a table of its own uses the table of the vanilla mob it is built on,
+  so a modded zombie still drops zombie heads.
+- Tags for data packs and mod compatibility:
+  - `enchantment_enhancements:sickle_crops` (blocks): extra crops Sickle harvests, at the highest
+    value of their `age` property. Holds nether wart and cocoa. Crops that extend vanilla's crop
+    block were already harvested and still are.
+  - `enchantment_enhancements:midas_immune` (blocks): blocks Curse of Midas leaves alone. Holds all
+    shulker boxes.
+  - `enchantment_enhancements:immune_to_rooting` (entity types): mobs Freeze and Paralysis can't
+    hold in place. Holds the Ender Dragon, the Wither, `#c:bosses` and `#forge:bosses`.
+  - `enchantment_enhancements:bypasses_magic_protection` (damage types): magic damage Magic
+    Protection does not reduce. Holds Thorns and the Wither's damage.
+- Magic Protection also covers the damage types in NeoForge's `#neoforge:is_magic` tag (where magic
+  mods put their spells) and in `#c:is_magic` if a mod adds it.
+- On 1.20.1, item tags decide which items take the mod's enchantments, at the anvil and the
+  enchanting table: `enchantment_enhancements:enchantable/melee_weapon`, `sword_or_trident`,
+  `tool_or_melee`, `ranged_weapon`, `gear`, `pickaxe` and `hoe`. Besides vanilla's tags they hold
+  Fabric's `c:` tags (swords, axes, spears, pickaxes, shovels, hoes, bows) and Forge's
+  `forge:tools/` tags (bows, crossbows, tridents), so most modded weapons work without a data pack.
+  1.21.1 and 26.x already used item tags.
+
+### Changed
+
+- Dodge's chance is capped at 60% and Reflection at 75% of the damage, even when a data pack,
+  command or other mod raises their level.
+- Sickle harvests each extra crop as the player, as if they broke it by hand. Land-claim and
+  protection mods can now stop it, and the loaders' block break events fire for every crop.
+- Curse of Detonation follows the `mobGriefing` game rule: when it is off, the blast no longer
+  breaks blocks. The blast counts as caused by whoever dropped the item.
+- On 1.21.1 and 26.x, Beheading and Berserker trigger on every damage type in
+  `#minecraft:is_player_attack`, which mods can add to.
+
+### Fixed
+
+- **Curse of Midas** deleted the contents of shulker boxes and of any other block that keeps its
+  items when broken. Such blocks now drop normally.
+- **Explosive Tip** cancelled the arrow's hit, so the arrow dealt no damage and Power, Punch, Flame
+  and Freeze did nothing. The arrow now hits first and explodes afterwards.
+- **Beheading** ignored the `doMobLoot` game rule. It now only drops heads when the mob drops loot.
+- **Beheading** and **Berserker** did nothing with spear attacks and the mace's smash attack on
+  26.1 and 26.4.
+- **Freeze** and **Paralysis** held bosses in place.
+
 ## [1.8.0]
 
 The mod now runs on the Minecraft 26 releases. Nothing changes on 1.20.1 and 1.21.1.

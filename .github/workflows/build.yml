@@ -22,8 +22,9 @@ jobs:
         # project per loader and version (:fabric:26.4), so their tasks name the version.
         # java: the JDKs to install. Gradle runs on the last one listed, the others serve toolchains.
         # Gradle 8 (1.20.1, 1.21.1) cannot run on Java 25, so the 26.x builds get their own entries.
-        # servers: start a dedicated server on each Forge-like loader, which fails if the mod or one
-        # of its mixins does not load there (the game tests only run on Fabric).
+        # servers: start a game test server on each Forge-like loader. It fails if the mod or one of
+        # its mixins does not load there. On 1.20.1 and 1.21.1 it also runs a short test of the mod
+        # (forge/.../gametest), on 26.x Minecraft's built-in one. The full game tests run on Fabric.
         include:
           - minecraft: '1.20.1'
             dir: '1.20.1'
@@ -73,9 +74,11 @@ jobs:
 
       - name: Run the Fabric game tests
         run: ./gradlew ${{ matrix.gametests }}
+        timeout-minutes: 20
 
       - name: Start a server on Forge and NeoForge
         run: ./gradlew ${{ matrix.servers }}
+        timeout-minutes: 20
 
       - uses: actions/upload-artifact@v4
         with:

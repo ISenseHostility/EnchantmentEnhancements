@@ -1,8 +1,15 @@
 {
-  "replace": false,
   "values": [
     "minecraft:magic",
     "minecraft:indirect_magic",
-    "minecraft:dragon_breath"
+    "minecraft:dragon_breath",
+    {
+      "id": "#forge:is_magic",
+      "required": false
+    },
+    {
+      "id": "#c:is_magic",
+      "required": false
+    }
   ]
 }

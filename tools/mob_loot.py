@@ -63,11 +63,17 @@ DROPS = [
 # format: "26.4" (single "condition" objects and "modifier" lists), "1.21" (the "conditions" and
 # "functions" lists, plus random_chance_with_enchanted_bonus) or "1.20" (no enchanted bonus
 # condition, so table_bonus on the "tool", which the mod sets to the weapon).
+# dropper_type: the Dropper tables' parameter set. It must allow the "tool" (the chestplate), which
+# "minecraft:shearing" only does from 26.1 on.
 VERSIONS = {
-    "1.20.1": {"resources": "1.20.1/common/src/main/resources", "folder": "loot_tables", "format": "1.20"},
-    "1.21.1": {"resources": "1.21.1/common/src/main/resources", "folder": "loot_table", "format": "1.21"},
-    "26.1": {"resources": "26.x/common/versions/26.1/src/main/resources", "folder": "loot_table", "format": "1.21"},
-    "26.4": {"resources": "26.x/common/versions/26.4/src/main/resources", "folder": "loot_table", "format": "26.4"},
+    "1.20.1": {"resources": "1.20.1/common/src/main/resources", "folder": "loot_tables", "format": "1.20",
+               "dropper_type": "minecraft:generic"},
+    "1.21.1": {"resources": "1.21.1/common/src/main/resources", "folder": "loot_table", "format": "1.21",
+               "dropper_type": "minecraft:generic"},
+    "26.1": {"resources": "26.x/common/versions/26.1/src/main/resources", "folder": "loot_table", "format": "1.21",
+             "dropper_type": "minecraft:shearing"},
+    "26.4": {"resources": "26.x/common/versions/26.4/src/main/resources", "folder": "loot_table", "format": "26.4",
+             "dropper_type": "minecraft:shearing"},
 }
 
 
@@ -123,12 +129,12 @@ def beheading_table(fmt, head, base, per_level):
     return {"type": table_type, "pools": [pool]}
 
 
-def dropper_table(fmt, always, level_two):
+def dropper_table(fmt, table_type, always, level_two):
     pools = [{"rolls": 1, "entries": [item(fmt, name)]} for name in always]
     for name in level_two:
         pool = {"rolls": 1, "entries": [item(fmt, name)]}
         pools.append(with_conditions(fmt, pool, [table_bonus(fmt, DROPPER, [0.0, 0.0, 1.0])]))
-    return {"type": "minecraft:generic" if fmt == "1.20" else "minecraft:shearing", "pools": pools}
+    return {"type": table_type, "pools": pools}
 
 
 def write(path, data):
@@ -151,7 +157,7 @@ def main():
         for mobs, always, level_two in DROPS:
             for mob in mobs:
                 if exists_in(mob, version):
-                    write(base / "dropper" / "minecraft" / f"{mob}.json", dropper_table(fmt, always, level_two))
+                    write(base / "dropper" / "minecraft" / f"{mob}.json", dropper_table(fmt, config["dropper_type"], always, level_two))
                     count += 1
         print(f"{version}: {count} tables in {base.relative_to(ROOT)}")
 

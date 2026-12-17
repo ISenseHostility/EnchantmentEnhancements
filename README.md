@@ -19,6 +19,7 @@
 
 <p>
 <img src="docs/images/badges/pill_minecraft.png" alt="Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4" height="30">
+<img src="docs/images/badges/pill_lts.png" alt="LTS: 1.20.1, 1.21.1, 26.1 and 26.4" height="30">
 <img src="docs/images/badges/pill_loaders.png" alt="Loaders: Fabric, Forge, NeoForge" height="30">
 <img src="docs/images/badges/pill_side.png" alt="Install on client and server" height="30">
 <img src="docs/images/badges/pill_license.png" alt="License: GPL-3.0" height="30">
@@ -45,6 +46,9 @@ before you pick that third option.
 - **Fabric, Forge and NeoForge** from a single codebase, built on [Balm](https://modrinth.com/mod/balm).
 - **Data-driven on 1.21.1 and 26.x**: levels, costs, weights and items live in JSON, so a data pack
   can rebalance anything.
+- **Works with other mods**: heads and drops for modded mobs, modded crops, bosses and magic damage
+  are all set through loot tables and tags. See [Data packs and mods](#data-packs-and-mods).
+- **Long-term support** for Minecraft 1.20.1, 1.21.1, 26.1 and 26.4.
 - **No config, no new blocks or items**: drop it in and play. Install it on both the client and the
   server.
 
@@ -54,25 +58,25 @@ before you pick that third option.
 |---|:-:|---|---|
 | <img src="docs/images/enchantments/beheading.png" alt="" width="32" height="32" align="absmiddle"> **Beheading** | III | Swords, axes, tridents | Mobs and players you kill have a 20% chance per level to drop their head. Wither skeletons get +3% per level on top of the normal skull chance, and the Ender Dragon drops its head 50% / 75% / 100% of the time. |
 | <img src="docs/images/enchantments/berserker.png" alt="" width="32" height="32" align="absmiddle"> **Berserker** | III | Swords, axes, tridents | While you are at half health or less, your melee hits deal ×1.2 / ×1.5 / ×1.8 damage. |
-| <img src="docs/images/enchantments/dodge.png" alt="" width="32" height="32" align="absmiddle"> **Dodge** | II | Leggings | 15% chance per level to dodge an attack completely: no damage and no knockback. |
+| <img src="docs/images/enchantments/dodge.png" alt="" width="32" height="32" align="absmiddle"> **Dodge** | II | Leggings | 15% chance per level to dodge an attack completely: no damage and no knockback. Never more than 60%, even at levels raised by commands or other mods. |
 | <img src="docs/images/enchantments/dropper.png" alt="" width="32" height="32" align="absmiddle"> **Dropper** | II | Chestplates | Mobs that hit you drop some of their loot: string from spiders, bones from skeletons, ender pearls from endermen and more. Level II drops extra items. Can't be combined with Thorns. |
 | <img src="docs/images/enchantments/enduring.png" alt="" width="32" height="32" align="absmiddle"> **Enduring** | I | Tools, weapons, armor | The item never despawns when dropped. |
-| <img src="docs/images/enchantments/explosive_tip.png" alt="" width="32" height="32" align="absmiddle"> **Explosive&nbsp;Tip** | I | Bows, crossbows | Arrows explode where they land. |
-| <img src="docs/images/enchantments/freeze.png" alt="" width="32" height="32" align="absmiddle"> **Freeze** | I | Bows, crossbows | Arrows freeze their target in place for 5 seconds. |
+| <img src="docs/images/enchantments/explosive_tip.png" alt="" width="32" height="32" align="absmiddle"> **Explosive&nbsp;Tip** | I | Bows, crossbows | Arrows explode where they land, after their normal hit, so Power, Punch, Flame and Freeze still work. |
+| <img src="docs/images/enchantments/freeze.png" alt="" width="32" height="32" align="absmiddle"> **Freeze** | I | Bows, crossbows | Arrows freeze their target in place for 5 seconds. Bosses are immune. |
 | <img src="docs/images/enchantments/magic_protection.png" alt="" width="32" height="32" align="absmiddle"> **Magic&nbsp;Protection** | IV | Armor | Reduces magic damage (potions, poison, evoker fangs, guardian beams, dragon's breath) by 10% per level, adding up across pieces to the vanilla 80% cap. |
-| <img src="docs/images/enchantments/paralysis.png" alt="" width="32" height="32" align="absmiddle"> **Paralysis** | I | Swords, tridents | Melee hits stop the target in its tracks for 1.5 seconds. |
-| <img src="docs/images/enchantments/reflection.png" alt="" width="32" height="32" align="absmiddle"> **Reflection** | II | Armor | Sends 25% of the damage you take per level back at the attacker and heals you for the same amount. Uses your highest level; pieces don't stack. |
+| <img src="docs/images/enchantments/paralysis.png" alt="" width="32" height="32" align="absmiddle"> **Paralysis** | I | Swords, tridents | Melee hits stop the target in its tracks for 1.5 seconds. Bosses are immune. |
+| <img src="docs/images/enchantments/reflection.png" alt="" width="32" height="32" align="absmiddle"> **Reflection** | II | Armor | Sends 25% of the damage you take per level back at the attacker and heals you for the same amount. Uses your highest level; pieces don't stack. Never more than 75%. |
 | <img src="docs/images/enchantments/scared.png" alt="" width="32" height="32" align="absmiddle"> **Scared** | II | Leggings | Getting attacked gives you Speed I / II for 8 seconds. |
-| <img src="docs/images/enchantments/sickle.png" alt="" width="32" height="32" align="absmiddle"> **Sickle** | I | Hoes | Harvesting a crop also harvests every fully grown crop around it (3×3). Unripe crops are left alone and Fortune applies to all of them. |
+| <img src="docs/images/enchantments/sickle.png" alt="" width="32" height="32" align="absmiddle"> **Sickle** | I | Hoes | Harvesting a crop also harvests every fully grown crop around it (3×3), nether wart and cocoa included. Unripe crops are left alone and Fortune applies to all of them. |
 
 <img src="docs/images/headers/curses.png" alt="Curses" width="100%">
 
 | Curse | Max | Goes on | What it does |
 |---|:-:|---|---|
-| <img src="docs/images/enchantments/detonation.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Detonation** | III | Tools, swords, tridents | When the item despawns on the ground, it explodes. Higher levels make a bigger blast. Can't be combined with Enduring. |
+| <img src="docs/images/enchantments/detonation.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Detonation** | III | Tools, swords, tridents | When the item despawns on the ground, it explodes. Higher levels make a bigger blast, which only breaks blocks when `mobGriefing` is on. Can't be combined with Enduring. |
 | <img src="docs/images/enchantments/fading.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Fading** | II | Swords, axes, tridents | Whatever you hit turns invisible for 2 / 4 seconds. |
 | <img src="docs/images/enchantments/ignition.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Ignition** | III | Armor | When you are attacked, you and the attacker both catch fire for 2 / 3 / 4 seconds. Can't be combined with Fire Protection. |
-| <img src="docs/images/enchantments/midas.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Midas** | I | Pickaxes | Every block you mine drops a single gold nugget instead of its normal drops. |
+| <img src="docs/images/enchantments/midas.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Midas** | I | Pickaxes | Every block you mine drops a single gold nugget instead of its normal drops. Shulker boxes and other blocks that keep their items drop normally. |
 | <img src="docs/images/enchantments/rusting.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Rusting** | I | Anything with durability | While equipped, the item loses durability every 10 seconds. |
 | <img src="docs/images/enchantments/weighing.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Weighing** | I | Boots | You move 15% slower while wearing them. |
 
@@ -80,7 +84,16 @@ On Minecraft 26.1 and newer, everything that goes on swords also goes on spears.
 
 <img src="docs/images/headers/whats_new.png" alt="What's new" width="100%">
 
-**1.8.0** brings the mod to Minecraft 26.1, 26.1.1, 26.1.2, 26.2, 26.3 and 26.4, where the sword
+**1.9.0** is a long-term support release for Minecraft 1.20.1, 1.21.1, 26.1 and 26.4. It opens
+the mod up to data packs and other mods: Beheading and Dropper read their drops from one loot table
+per mob, Sickle harvests a tag of crops, modded bosses (`#c:bosses`) shrug off Freeze and
+Paralysis, and Magic Protection covers spells from magic mods. Curse of Midas no longer deletes
+shulker box contents, Explosive Tip arrows hit before they explode, Beheading follows the
+`doMobLoot` game rule, Beheading and Berserker work with spears and the mace's smash attack on 26.x,
+and Dodge and Reflection are capped. Sickle now breaks crops as the player, so land-claim mods can
+protect fields. See the [changelog](CHANGELOG.md#190) for the full list.
+
+**1.8.0** brought the mod to Minecraft 26.1, 26.1.1, 26.1.2, 26.2, 26.3 and 26.4, where the sword
 enchantments also go on the new spears.
 
 **1.7.0** brought the mod to Minecraft 1.20.1 and 1.21.1 on Fabric, Forge and NeoForge, and fixed a
@@ -101,50 +114,134 @@ Install the mod on the server **and** on every client that joins it.
 
 <img src="docs/images/headers/versions.png" alt="Supported versions" width="100%">
 
-| Minecraft | Fabric | Forge | NeoForge | Java |
-|---|:-:|:-:|:-:|:-:|
-| 26.4 | ✅ | ✅ | ✅ | 25 |
-| 26.3 | ✅ | ✅ | ✅ | 25 |
-| 26.2 | ✅ | ❌ | ✅ | 25 |
-| 26.1.1, 26.1.2 | ✅ | ✅ | ✅ | 25 |
-| 26.1 | ✅ | ❌ | ✅ | 25 |
-| 1.21.1 | ✅ | ✅ | ✅ | 21 |
-| 1.20.1 | ✅ | ✅ | ❌ | 17 |
-| 1.19.4 | ❌ | 1.6.1 (no longer updated) | ❌ | 17 |
+| Minecraft | Mod version | Fabric | Forge | NeoForge | Java |
+|---|---|:-:|:-:|:-:|:-:|
+| 26.4 | **1.9.0 (LTS)** | ✅ | ✅ | ✅ | 25 |
+| 26.3 | 1.8.0 (no longer updated) | ✅ | ✅ | ✅ | 25 |
+| 26.2 | 1.8.0 (no longer updated) | ✅ | ❌ | ✅ | 25 |
+| 26.1.1, 26.1.2 | **1.9.0 (LTS)** | ✅ | ✅ | ✅ | 25 |
+| 26.1 | **1.9.0 (LTS)** | ✅ | ❌ | ✅ | 25 |
+| 1.21.1 | **1.9.0 (LTS)** | ✅ | ✅ | ✅ | 21 |
+| 1.20.1 | **1.9.0 (LTS)** | ✅ | ✅ | ❌ | 17 |
+| 1.19.4 | 1.6.1 (no longer updated) | ❌ | ✅ | ❌ | 17 |
+
+**LTS** (long-term support) versions get every new release: features, fixes and compatibility
+work. They are 1.20.1, 1.21.1, 26.1 (with 26.1.1 and 26.1.2) and 26.4. On 26.2 or 26.3, 1.8.0
+keeps working, but move to 26.4 for anything newer.
 
 NeoForge for 1.20.1 and Forge for 26.2 aren't supported because Balm has no build for them. Forge
 for 26.1 isn't supported either: Balm's last build for it fails to start, and later ones need
 26.1.1. The 26.1 files work on 26.1, 26.1.1 and 26.1.2 (on Forge, 26.1.1 and 26.1.2).
 
+<img src="docs/images/headers/data_packs.png" alt="Data packs and mods" width="100%">
+
+<a id="data-packs-and-mods"></a>
+Everything the mod decides about other mods' content comes from loot tables and tags, so a data pack
+(or a mod's own data) can change it. Paths below use the 1.21.1 and 26.x folder names; on 1.20.1
+they are plural (`loot_tables`, `tags/blocks`, `tags/entity_types`, `tags/items`).
+
+**Beheading and Dropper loot tables.** Each mob has its own table:
+
+```text
+data/enchantment_enhancements/loot_table/beheading/<namespace>/<mob>.json   rolled when a Beheading weapon kills the mob
+data/enchantment_enhancements/loot_table/dropper/<namespace>/<mob>.json     rolled when the mob hits a Dropper chestplate
+```
+
+A mob without a table of its own uses the one of the vanilla mob it is built on, so a modded
+zombie drops zombie heads. To give a modded mob a head, add a table like this
+(`beheading/examplemod/ghoul.json`):
+
+```json
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [{ "type": "minecraft:item", "name": "examplemod:ghoul_head" }],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance_with_enchanted_bonus",
+          "enchantment": "enchantment_enhancements:beheading",
+          "unenchanted_chance": 0.0,
+          "enchanted_chance": { "type": "minecraft:linear", "base": 0.2, "per_level_above_first": 0.2 }
+        }
+      ]
+    }
+  ]
+}
+```
+
+That is the 1.21.1 and 26.1 format. 26.4 writes conditions as `"condition": { "type": ... }`, and
+1.20.1 uses a `minecraft:generic` table with a `minecraft:table_bonus` condition
+(`"chances": [0.0, 0.2, 0.4, 0.6]`). [`tools/mob_loot.py`](tools/mob_loot.py) writes the vanilla
+mobs' tables in each version's format, so the mod's own tables are the easiest place to copy from.
+Heads only drop when the `doMobLoot` game rule is on.
+
+**Tags** (all in the `enchantment_enhancements` namespace):
+
+| Tag | Type | What it does | Holds by default |
+|---|---|---|---|
+| `sickle_crops` | Blocks | Extra crops Sickle harvests, once their `age` property is at its highest. Crops built on vanilla's crop block are harvested anyway. | Nether wart, cocoa |
+| `midas_immune` | Blocks | Blocks Curse of Midas leaves alone. A block whose drop keeps items inside it, such as a filled shulker box, is always left alone. | All shulker boxes |
+| `immune_to_rooting` | Entity types | Mobs Freeze and Paralysis can't hold in place. | Ender Dragon, Wither, `#c:bosses`, `#forge:bosses` |
+| `is_magic` | Damage types | Damage Magic Protection reduces. | Magic, indirect magic, dragon's breath, `#neoforge:is_magic`, `#c:is_magic` |
+| `bypasses_magic_protection` | Damage types | Damage Magic Protection never reduces, even when it is in `is_magic`. | Thorns, Wither effect, wither skulls |
+| `enchantable/...` | Items | Which items take which enchantments. | Vanilla's item tags, plus `c:` and `forge:` weapon tags on 1.20.1 |
+
+`#neoforge:is_magic` is where magic mods on NeoForge put their spells. It also holds Thorns, poison
+and the Wither effect, which is why `bypasses_magic_protection` exists.
+
+**Item tags.** On 1.21.1 and 26.x each enchantment's `supported_items` is an item tag, as in
+vanilla. On 1.20.1 the mod checks these item tags too: `enchantable/melee_weapon`,
+`sword_or_trident`, `tool_or_melee`, `ranged_weapon`, `gear`, `pickaxe` and `hoe`. Put a modded item
+in one and it takes the matching enchantments in the anvil and at the enchanting table.
+
+**Protection mods.** Sickle breaks each extra crop as the player, through the same code as
+breaking it by hand, so land-claim and protection mods that stop players from breaking blocks also
+stop Sickle. Curse of Detonation, and Explosive Tip arrows shot by mobs, follow the `mobGriefing`
+rule. A Detonation blast counts as caused by the player who dropped the item.
+
 <img src="docs/images/headers/building.png" alt="Building" width="100%">
 
-Each Minecraft version is its own Gradle build using the MultiLoader layout: shared code lives in
-`common`, and `fabric`, `forge` and `neoforge` add the loader entry points.
+Each build uses the MultiLoader layout: shared code lives in `common`, and `fabric`, `forge` and
+`neoforge` add the loader entry points.
 
 ```text
 1.20.1/   common · fabric · forge              Java 17
 1.21.1/   common · fabric · forge · neoforge   Java 21
-26.1/     common · fabric · forge · neoforge   Java 25   (26.1, 26.1.1, 26.1.2)
-26.2/     common · fabric · neoforge           Java 25
-26.3/     common · fabric · forge · neoforge   Java 25
-26.4/     common · fabric · forge · neoforge   Java 25
+26.x/     common · fabric · forge · neoforge   Java 25   (26.1 to 26.1.2, and 26.4)
+tools/    generator for the Beheading and Dropper loot tables
 docs/     page sources (Modrinth, CurseForge) and the pixel-art generator
 ```
 
-The 1.20.1 and 1.21.1 builds need a JDK 21 to run Gradle, plus a JDK 17 installed for 1.20.1. The
-26.x builds need a JDK 25. To build all loaders for one version:
+The 1.20.1 and 1.21.1 builds need a JDK 21 to run Gradle, plus a JDK 17 installed for 1.20.1. To
+build all loaders for one of them and run the Fabric game tests, which cover every enchantment:
 
 ```bash
-cd 26.4
-./gradlew build
+cd 1.21.1
+./gradlew build :fabric:runGametest
 ```
 
-The jars end up in `<loader>/build/libs/`. The Fabric projects include a gametest suite that covers
-every enchantment:
+The jars end up in `<loader>/build/libs/`.
+
+`26.x` builds 26.1 and 26.4 from one source tree with [Stonecutter](https://stonecutter.kikugie.dev/).
+It needs a JDK 25. Every loader has a Gradle project per Minecraft version, so tasks name both:
 
 ```bash
-./gradlew :fabric:runGametest
+cd 26.x
+./gradlew :fabric:26.4:build :forge:26.4:build :neoforge:26.4:build :fabric:26.4:runGametest
 ```
+
+The jars end up in `<loader>/versions/<minecraft>/build/libs/`. Code that differs between versions
+sits behind comments such as `//? if >=26.4 {`. The sources in git are switched to 26.4; to work on
+26.1 in an IDE, run `./gradlew "Set active project to 26.1"`, and switch back to 26.4 before you
+commit. The dependencies of each version are in `26.x/minecraft/<version>.properties`.
+
+The Beheading and Dropper loot tables are generated: change `tools/mob_loot.py` and run
+`python3 tools/mob_loot.py` from the repository root.
+
+CI builds every version, runs the Fabric game tests and starts a game test server on Forge and
+NeoForge, which fails if a mixin no longer applies there.
 
 All artwork is drawn by `docs/art/generate.py` (needs Pillow). Run `python3 docs/art/generate.py`
 after changing it to refresh `docs/images/` and the in-game mod icon.
@@ -160,7 +257,7 @@ release.
    *Create versions* scope) and `CURSEFORGE_TOKEN` (a CurseForge API token). A platform without a
    token is skipped; with neither, the workflow only does a dry run.
 2. Bump `mod_version` in every version's `gradle.properties` and add a section for it to `CHANGELOG.md`.
-3. Publish a GitHub release whose tag is the new version (`1.8.0` or `v1.8.0`), or run the workflow
+3. Publish a GitHub release whose tag is the new version (`1.9.0` or `v1.9.0`), or run the workflow
    by hand from the Actions tab.
 
 The mod page texts live in [`docs/modrinth.md`](docs/modrinth.md) and

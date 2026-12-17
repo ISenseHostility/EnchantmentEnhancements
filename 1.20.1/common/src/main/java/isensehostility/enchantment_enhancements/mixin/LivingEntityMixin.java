@@ -50,7 +50,10 @@ public abstract class LivingEntityMixin {
         CombatHandler.afterDamageTaken((LivingEntity) (Object) this, source, enchantmentEnhancements$damageTaken);
     }
 
-    @Inject(method = "dropAllDeathLoot", at = @At("HEAD"))
+    // Next to the normal loot table, so Beheading follows the same rules: the mob drops game rule,
+    // mobs that never drop loot, and Forge's drop event.
+    @Inject(method = "dropAllDeathLoot", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/LivingEntity;dropFromLootTable(Lnet/minecraft/world/damagesource/DamageSource;Z)V"))
     private void enchantmentEnhancements$dropDeathLoot(DamageSource source, CallbackInfo ci) {
         CombatHandler.onDropDeathLoot((LivingEntity) (Object) this, source);
     }

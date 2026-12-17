@@ -2,17 +2,25 @@ package isensehostility.enchantment_enhancements.gametest;
 
 import com.mojang.authlib.GameProfile;
 import isensehostility.enchantment_enhancements.EnchantmentEnhancements;
+import isensehostility.enchantment_enhancements.handler.CombatHandler;
+import isensehostility.enchantment_enhancements.handler.ItemEntityHandler;
+import isensehostility.enchantment_enhancements.handler.MobLootHandler;
+import isensehostility.enchantment_enhancements.handler.ToolHandler;
 import isensehostility.enchantment_enhancements.registry.ModEnchantments;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
@@ -20,29 +28,42 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Spider;
+import net.minecraft.world.entity.monster.Vindicator;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.NetherWartBlock;
+import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -75,6 +96,21 @@ public class EnchantmentGameTests implements FabricGameTest {
 
     private static DamageSource playerAttack(GameTestHelper helper, Player player) {
         return helper.getLevel().damageSources().playerAttack(player);
+    }
+
+    /**
+     * Runs the action with a game rule switched off. 1.21.1 game tests have no test environments,
+     * so the rule is set and restored around code that runs within this tick.
+     */
+    private static void withRuleOff(GameTestHelper helper, GameRules.Key<GameRules.BooleanValue> rule, Runnable action) {
+        GameRules.BooleanValue value = helper.getLevel().getGameRules().getRule(rule);
+        boolean before = value.get();
+        value.set(false, helper.getLevel().getServer());
+        try {
+            action.run();
+        } finally {
+            value.set(before, helper.getLevel().getServer());
+        }
     }
 
     private static boolean near(float actual, float expected) {
@@ -391,19 +427,34 @@ public class EnchantmentGameTests implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
-    public void detonationExplodesOnDespawn(GameTestHelper helper) {
+    /** An item entity a few ticks away from despawning, above a dirt block. */
+    private static ItemEntity despawningItem(GameTestHelper helper, ItemStack stack) {
         helper.setBlock(3, 1, 3, Blocks.DIRT);
         Vec3 pos = helper.absoluteVec(new Vec3(3.5, 2, 3.5));
-        ItemEntity item = new ItemEntity(helper.getLevel(), pos.x, pos.y, pos.z, enchanted(helper, Items.IRON_PICKAXE, ModEnchantments.DETONATION, 2));
+        ItemEntity item = new ItemEntity(helper.getLevel(), pos.x, pos.y, pos.z, stack);
         CompoundTag tag = item.saveWithoutId(new CompoundTag());
         tag.putShort("Age", (short) 5995);
         item.load(tag);
+        return item;
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void detonationExplodesOnDespawn(GameTestHelper helper) {
+        ItemEntity item = despawningItem(helper, enchanted(helper, Items.IRON_PICKAXE, ModEnchantments.DETONATION, 2));
         helper.getLevel().addFreshEntity(item);
         helper.succeedWhen(() -> {
             helper.assertTrue(item.isRemoved(), "Item should have despawned");
             helper.assertBlockNotPresent(Blocks.DIRT, 3, 1, 3);
         });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void detonationFollowsMobGriefing(GameTestHelper helper) {
+        ItemEntity item = despawningItem(helper, enchanted(helper, Items.IRON_PICKAXE, ModEnchantments.DETONATION, 2));
+        // The despawn hook itself is covered above; here the explosion runs at once, while the rule is off.
+        withRuleOff(helper, GameRules.RULE_MOBGRIEFING, () -> ItemEntityHandler.beforeDespawn(item));
+        helper.assertBlockPresent(Blocks.DIRT, 3, 1, 3);
+        helper.succeed();
     }
 
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 300)
@@ -418,5 +469,194 @@ public class EnchantmentGameTests implements FabricGameTest {
             helper.assertTrue(stand.getAttributeValue(Attributes.MOVEMENT_SPEED) < base, "Curse of Weighing should slow the wearer");
             helper.assertTrue(stand.getItemBySlot(EquipmentSlot.CHEST).getDamageValue() == 1, "Curse of Rusting should have damaged the chestplate once");
         });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void mobLootTablesLoad(GameTestHelper helper) {
+        var registries = helper.getLevel().getServer().reloadableRegistries();
+        for (String mob : List.of("player", "zombie", "husk", "drowned", "skeleton", "bogged", "wither_skeleton",
+                "piglin", "piglin_brute", "zombified_piglin", "creeper", "ender_dragon")) {
+            ResourceKey<LootTable> key = MobLootHandler.key(MobLootHandler.BEHEADING, ResourceLocation.withDefaultNamespace(mob));
+            helper.assertTrue(registries.getLootTable(key) != LootTable.EMPTY, "Missing loot table " + key.location());
+        }
+        for (String mob : List.of("zombie", "zombified_piglin", "zoglin", "spider", "cave_spider", "skeleton", "wither_skeleton",
+                "enderman", "slime", "magma_cube", "iron_golem", "polar_bear", "hoglin", "phantom")) {
+            ResourceKey<LootTable> key = MobLootHandler.key(MobLootHandler.DROPPER, ResourceLocation.withDefaultNamespace(mob));
+            helper.assertTrue(registries.getLootTable(key) != LootTable.EMPTY, "Missing loot table " + key.location());
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void beheadingAndBerserkerCoverMaces(GameTestHelper helper) {
+        // 1.21.1 has no spears, and a mace smash is a normal player attack; both enchantments read
+        // #minecraft:is_player_attack, so mods that add their own melee damage types are covered.
+        DamageSource smash = playerAttack(helper, mockPlayer(helper));
+        helper.assertTrue(smash.is(DamageTypeTags.IS_PLAYER_ATTACK), "Player attacks should be in #minecraft:is_player_attack");
+
+        Player player = mockPlayer(helper);
+        player.setItemInHand(InteractionHand.MAIN_HAND, enchanted(helper, Items.MACE, ModEnchantments.BEHEADING, 3));
+        BlockPos pos = new BlockPos(3, 1, 3);
+        for (int i = 0; i < 30; i++) {
+            helper.spawn(EntityType.ZOMBIE, pos).hurt(playerAttack(helper, player), 1000);
+        }
+        helper.assertItemEntityPresent(Items.ZOMBIE_HEAD, pos, 3);
+
+        player.setHealth(5);
+        player.setItemInHand(InteractionHand.MAIN_HAND, enchanted(helper, Items.MACE, ModEnchantments.BERSERKER, 3));
+        Pig smashed = helper.spawn(EntityType.PIG, 6, 1, 6);
+        smashed.hurt(playerAttack(helper, player), 4);
+        helper.assertTrue(near(smashed.getHealth(), 10 - 4 * 1.8F), "Berserker should boost mace hits, pig at " + smashed.getHealth());
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void beheadingFollowsTheMobDropsGameRule(GameTestHelper helper) {
+        Player player = mockPlayer(helper);
+        player.setItemInHand(InteractionHand.MAIN_HAND, enchanted(helper, Items.DIAMOND_SWORD, ModEnchantments.BEHEADING, 3));
+        BlockPos pos = new BlockPos(3, 1, 3);
+        withRuleOff(helper, GameRules.RULE_DOMOBLOOT, () -> {
+            for (int i = 0; i < 30; i++) {
+                helper.spawn(EntityType.ZOMBIE, pos).hurt(playerAttack(helper, player), 1000);
+            }
+        });
+        helper.assertItemEntityCountIs(Items.ZOMBIE_HEAD, pos, 3, 0);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void beheadingReadsDataDrivenTables(GameTestHelper helper) {
+        // The game tests add beheading/minecraft/cow.json, which always drops a bone block.
+        Player player = mockPlayer(helper);
+        player.setItemInHand(InteractionHand.MAIN_HAND, enchanted(helper, Items.DIAMOND_SWORD, ModEnchantments.BEHEADING, 1));
+        BlockPos pos = new BlockPos(2, 1, 2);
+        helper.spawn(EntityType.COW, pos).hurt(playerAttack(helper, player), 1000);
+        helper.assertItemEntityPresent(Items.BONE_BLOCK, pos, 2);
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_SWORD));
+        BlockPos other = new BlockPos(6, 1, 6);
+        helper.spawn(EntityType.COW, other).hurt(playerAttack(helper, player), 1000);
+        helper.assertItemEntityCountIs(Items.BONE_BLOCK, other, 2, 0);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void dodgeAndReflectionAreCapped(GameTestHelper helper) {
+        helper.assertTrue(CombatHandler.dodgeChance(10) == CombatHandler.DODGE_MAX_CHANCE, "Dodge should be capped");
+        Zombie zombie = helper.spawn(EntityType.ZOMBIE, 3, 1, 3);
+        zombie.setNoAi(true);
+        zombie.setItemSlot(EquipmentSlot.LEGS, enchanted(helper, Items.IRON_LEGGINGS, ModEnchantments.DODGE, 10));
+        Player player = mockPlayer(helper);
+        int dodged = 0;
+        for (int i = 0; i < 400; i++) {
+            zombie.invulnerableTime = 0;
+            zombie.setHealth(zombie.getMaxHealth());
+            if (!zombie.hurt(playerAttack(helper, player), 1)) {
+                dodged++;
+            }
+        }
+        // Capped at 60%: expect ~240 of 400, never all of them.
+        helper.assertTrue(dodged > 190 && dodged < 290, "Dodge X should avoid about 60% of attacks, avoided " + dodged + "/400");
+
+        Player reflecting = mockPlayer(helper);
+        reflecting.setItemSlot(EquipmentSlot.CHEST, enchanted(helper, Items.LEATHER_CHESTPLATE, ModEnchantments.REFLECTION, 10));
+        Player attacker = mockPlayer(helper);
+        float before = reflecting.getHealth();
+        reflecting.hurt(playerAttack(helper, attacker), 4);
+        float reflected = 4 * CombatHandler.REFLECTION_MAX;
+        helper.assertTrue(near(reflecting.getHealth(), before - 4 + reflected), "Reflection X should heal 75%, health " + reflecting.getHealth());
+        helper.assertTrue(near(attacker.getMaxHealth() - attacker.getHealth(), reflected), "Reflection X should send back 75%");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void paralysisSkipsBosses(GameTestHelper helper) {
+        ItemStack sword = enchanted(helper, Items.IRON_SWORD, ModEnchantments.PARALYSIS, 1);
+        Vindicator attacker = helper.spawn(EntityType.VINDICATOR, 1, 1, 1);
+        attacker.setNoAi(true);
+        attacker.setItemInHand(InteractionHand.MAIN_HAND, sword);
+
+        Pig pig = helper.spawn(EntityType.PIG, 1, 1, 2);
+        helper.assertTrue(attacker.doHurtTarget(pig), "Attack should land");
+        helper.assertTrue(pig.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "Paralysis should root a pig");
+
+        WitherBoss wither = helper.spawn(EntityType.WITHER, 4, 1, 4);
+        wither.setNoAi(true);
+        helper.assertTrue(attacker.doHurtTarget(wither), "Attack should land");
+        helper.assertTrue(!wither.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "Paralysis must not root bosses");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void explosiveTipKeepsTheBowsOtherEnchantments(GameTestHelper helper) {
+        IronGolem golem = helper.spawn(EntityType.IRON_GOLEM, 3, 1, 3);
+        golem.setNoAi(true);
+        ItemStack bow = enchanted(helper, Items.BOW, ModEnchantments.EXPLOSIVE_TIP, 1);
+        bow.enchant(holder(helper, ModEnchantments.FREEZE), 1);
+        Arrow arrow = fireDown(helper, mockPlayer(helper), bow, new Vec3(3.5, 6, 3.5));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(arrow.isRemoved(), "Arrow should be consumed by the explosion");
+            helper.assertTrue(golem.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) && golem.getEffect(MobEffects.MOVEMENT_SLOWDOWN).getAmplifier() == 30,
+                    "Freeze should apply before the arrow explodes");
+        });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void midasKeepsContainerContents(GameTestHelper helper) {
+        ItemStack midas = enchanted(helper, Items.DIAMOND_PICKAXE, ModEnchantments.MIDAS, 1);
+        ServerLevel level = helper.getLevel();
+
+        // Shulker boxes are in #enchantment_enhancements:midas_immune.
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
+        helper.setBlock(new BlockPos(2, 1, 2), Blocks.SHULKER_BOX);
+        ShulkerBoxBlockEntity box = (ShulkerBoxBlockEntity) level.getBlockEntity(pos);
+        box.setItem(0, new ItemStack(Items.DIAMOND, 5));
+        List<ItemStack> boxDrops = Block.getDrops(level.getBlockState(pos), level, pos, box, null, midas);
+        helper.assertTrue(boxDrops.size() == 1 && boxDrops.get(0).is(Items.SHULKER_BOX)
+                && boxDrops.get(0).getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItems().iterator().hasNext(),
+                "A shulker box mined with Midas should keep its contents, got " + boxDrops);
+
+        // Any other drop that holds items is left alone too.
+        ItemStack backpack = new ItemStack(Items.CHEST);
+        backpack.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIAMOND))));
+        LootParams params = new LootParams.Builder(level)
+                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
+                .withParameter(LootContextParams.TOOL, midas)
+                .withParameter(LootContextParams.BLOCK_STATE, Blocks.STONE.defaultBlockState())
+                .create(LootContextParamSets.BLOCK);
+        LootContext context = new LootContext.Builder(params).create(Optional.empty());
+        List<ItemStack> drops = new ArrayList<>(List.of(backpack));
+        ToolHandler.applyMidas(context, drops);
+        helper.assertTrue(drops.size() == 1 && drops.get(0) == backpack, "Drops holding items should be left alone, got " + drops);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void sickleHarvestsTaggedCrops(GameTestHelper helper) {
+        BlockState ripe = Blocks.NETHER_WART.defaultBlockState().setValue(NetherWartBlock.AGE, NetherWartBlock.MAX_AGE);
+        for (int x = 1; x <= 3; x++) {
+            for (int z = 1; z <= 3; z++) {
+                helper.setBlock(x, 1, z, Blocks.SOUL_SAND);
+                helper.setBlock(x, 2, z, ripe);
+            }
+        }
+        helper.setBlock(1, 2, 1, Blocks.NETHER_WART.defaultBlockState());
+
+        FakePlayer player = fakePlayer(helper, "ee-sickle-wart");
+        player.setItemInHand(InteractionHand.MAIN_HAND, enchanted(helper, Items.IRON_HOE, ModEnchantments.SICKLE, 1));
+        player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(2, 2, 2)));
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+
+        for (int x = 1; x <= 3; x++) {
+            for (int z = 1; z <= 3; z++) {
+                if (x == 1 && z == 1) {
+                    helper.assertBlockPresent(Blocks.NETHER_WART, x, 2, z);
+                } else {
+                    helper.assertBlockNotPresent(Blocks.NETHER_WART, x, 2, z);
+                }
+            }
+        }
+        helper.assertItemEntityPresent(Items.NETHER_WART, new BlockPos(2, 2, 2), 3);
+        helper.succeed();
     }
 }

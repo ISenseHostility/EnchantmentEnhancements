@@ -6,6 +6,7 @@
 <a href="https://www.curseforge.com/minecraft/mc-mods/fabric-api"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/requires_fabric_api.png" alt="Requires Fabric API on Fabric" height="44"></a>
 <a href="https://github.com/ISenseHostility/EnchantmentEnhancements"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/source_github.png" alt="Source on GitHub" height="44"></a></p>
 <p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/pill_minecraft.png" alt="Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4" height="30">
+<img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/pill_lts.png" alt="LTS: 1.20.1, 1.21.1, 26.1 and 26.4" height="30">
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/pill_loaders.png" alt="Loaders: Fabric, Forge, NeoForge" height="30">
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/pill_side.png" alt="Install on client and server" height="30">
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/pill_license.png" alt="License: GPL-3.0" height="30"></p>
@@ -18,6 +19,8 @@
 <li><strong>Plays like vanilla</strong>: enchanting table, anvil, villager trades and loot all work as you'd expect, and each enchantment only goes on the items it makes sense for.</li>
 <li><strong>Fabric, Forge and NeoForge</strong> from a single codebase, built on <a href="https://www.curseforge.com/minecraft/mc-mods/balm">Balm</a>.</li>
 <li><strong>Data-driven on 1.21.1 and 26.x</strong>: levels, costs, weights and items live in JSON, so a data pack can rebalance anything.</li>
+<li><strong>Works with other mods</strong>: heads and drops for modded mobs, modded crops, bosses and magic damage are all set through loot tables and tags.</li>
+<li><strong>Long-term support</strong> for Minecraft 1.20.1, 1.21.1, 26.1 and 26.4.</li>
 <li><strong>No config, no new blocks or items</strong>: drop it in and play. Install it on both the client and the server.</li>
 </ul>
 <p><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/headers/enchantments.png" alt="Enchantments" width="100%"></p>
@@ -47,7 +50,7 @@
 <td style="white-space: nowrap;"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/dodge.png" alt="" width="32" height="32" style="vertical-align: middle;"> <strong>Dodge</strong></td>
 <td style="text-align: center;">II</td>
 <td>Leggings</td>
-<td>15% chance per level to dodge an attack completely: no damage and no knockback.</td>
+<td>15% chance per level to dodge an attack completely: no damage and no knockback. Never more than 60%, even at levels raised by commands or other mods.</td>
 </tr>
 <tr>
 <td style="white-space: nowrap;"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/dropper.png" alt="" width="32" height="32" style="vertical-align: middle;"> <strong>Dropper</strong></td>
@@ -65,13 +68,13 @@
 <td style="white-space: nowrap;"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/explosive_tip.png" alt="" width="32" height="32" style="vertical-align: middle;"> <strong>Explosive Tip</strong></td>
 <td style="text-align: center;">I</td>
 <td>Bows, crossbows</td>
-<td>Arrows explode where they land.</td>
+<td>Arrows explode where they land, after their normal hit, so Power, Punch, Flame and Freeze still work.</td>
 </tr>
 <tr>
 <td style="white-space: nowrap;"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/freeze.png" alt="" width="32" height="32" style="vertical-align: middle;"> <strong>Freeze</strong></td>
 <td style="text-align: center;">I</td>
 <td>Bows, crossbows</td>
-<td>Arrows freeze their target in place for 5 seconds.</td>
+<td>Arrows freeze their target in place for 5 seconds. Bosses are immune.</td>
 </tr>
 <tr>
 <td style="white-space: nowrap;"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/magic_protection.png" alt="" width="32" height="32" style="vertical-align: middle;"> <strong>Magic Protection</strong></td>
@@ -83,13 +86,13 @@
 <td style="white-space: nowrap;"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/paralysis.png" alt="" width="32" height="32" style="vertical-align: middle;"> <strong>Paralysis</strong></td>
 <td style="text-align: center;">I</td>
 <td>Swords, tridents</td>
-<td>Melee hits stop the target in its tracks for 1.5 seconds.</td>
+<td>Melee hits stop the target in its tracks for 1.5 seconds. Bosses are immune.</td>
 </tr>
 <tr>
 <td style="white-space: nowrap;"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/reflection.png" alt="" width="32" height="32" style="vertical-align: middle;"> <strong>Reflection</strong></td>
 <td style="text-align: center;">II</td>
 <td>Armor</td>
-<td>Sends 25% of the damage you take per level back at the attacker and heals you for the same amount. Uses your highest level; pieces don't stack.</td>
+<td>Sends 25% of the damage you take per level back at the attacker and heals you for the same amount. Uses your highest level; pieces don't stack. Never more than 75%.</td>
 </tr>
 <tr>
 <td style="white-space: nowrap;"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/scared.png" alt="" width="32" height="32" style="vertical-align: middle;"> <strong>Scared</strong></td>
@@ -101,7 +104,7 @@
 <td style="white-space: nowrap;"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/sickle.png" alt="" width="32" height="32" style="vertical-align: middle;"> <strong>Sickle</strong></td>
 <td style="text-align: center;">I</td>
 <td>Hoes</td>
-<td>Harvesting a crop also harvests every fully grown crop around it (3×3). Unripe crops are left alone and Fortune applies to all of them.</td>
+<td>Harvesting a crop also harvests every fully grown crop around it (3×3), nether wart and cocoa included. Unripe crops are left alone and Fortune applies to all of them.</td>
 </tr>
 </tbody>
 </table>
@@ -120,7 +123,7 @@
 <td style="white-space: nowrap;"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/detonation.png" alt="" width="32" height="32" style="vertical-align: middle;"> <strong>Curse of Detonation</strong></td>
 <td style="text-align: center;">III</td>
 <td>Tools, swords, tridents</td>
-<td>When the item despawns on the ground, it explodes. Higher levels make a bigger blast. Can't be combined with Enduring.</td>
+<td>When the item despawns on the ground, it explodes. Higher levels make a bigger blast, which only breaks blocks when <code>mobGriefing</code> is on. Can't be combined with Enduring.</td>
 </tr>
 <tr>
 <td style="white-space: nowrap;"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/fading.png" alt="" width="32" height="32" style="vertical-align: middle;"> <strong>Curse of Fading</strong></td>
@@ -138,7 +141,7 @@
 <td style="white-space: nowrap;"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/midas.png" alt="" width="32" height="32" style="vertical-align: middle;"> <strong>Curse of Midas</strong></td>
 <td style="text-align: center;">I</td>
 <td>Pickaxes</td>
-<td>Every block you mine drops a single gold nugget instead of its normal drops.</td>
+<td>Every block you mine drops a single gold nugget instead of its normal drops. Shulker boxes and other blocks that keep their items drop normally.</td>
 </tr>
 <tr>
 <td style="white-space: nowrap;"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/rusting.png" alt="" width="32" height="32" style="vertical-align: middle;"> <strong>Curse of Rusting</strong></td>
@@ -156,8 +159,16 @@
 </table>
 <p>On Minecraft 26.1 and newer, everything that goes on swords also goes on spears.</p>
 <p><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/headers/whats_new.png" alt="What's new" width="100%"></p>
-<p><strong>1.8.0</strong> brings the mod to Minecraft 26.1, 26.1.1, 26.1.2, 26.2, 26.3 and 26.4, where the sword enchantments also go on the new spears.</p>
+<p><strong>1.9.0</strong> is a long-term support release for Minecraft 1.20.1, 1.21.1, 26.1 and 26.4. It opens the mod up to data packs and other mods: Beheading and Dropper read their drops from one loot table per mob, Sickle harvests a tag of crops, modded bosses (<code>#c:bosses</code>) shrug off Freeze and Paralysis, and Magic Protection covers spells from magic mods. Curse of Midas no longer deletes shulker box contents, Explosive Tip arrows hit before they explode, Beheading follows the <code>doMobLoot</code> game rule, Beheading and Berserker work with spears and the mace's smash attack on 26.x, and Dodge and Reflection are capped. Sickle now breaks crops as the player, so land-claim mods can protect fields.</p>
+<p><strong>1.8.0</strong> brought the mod to Minecraft 26.1, 26.1.1, 26.1.2, 26.2, 26.3 and 26.4, where the sword enchantments also go on the new spears.</p>
 <p><strong>1.7.0</strong> brought the mod to Minecraft 1.20.1 and 1.21.1 on Fabric, Forge and NeoForge, and fixed a long list of bugs from 1.6.1. Beheading and Curse of Weighing finally work, Reflection no longer stacks to 200%, Dodge only dodges real attacks, and Explosive Tip and Freeze work with every arrow. The full list is in the changelog of each version.</p>
+<p><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/headers/data_packs.png" alt="Data packs and mods" width="100%"></p>
+<ul>
+<li><strong>Heads and drops for any mob.</strong> Beheading and Dropper roll one loot table per mob, <code>enchantment_enhancements:beheading/&lt;namespace&gt;/&lt;mob&gt;</code> and <code>enchantment_enhancements:dropper/&lt;namespace&gt;/&lt;mob&gt;</code>. A data pack can add them for modded mobs; a mob without one uses the table of the vanilla mob it is built on.</li>
+<li><strong>Tags</strong> in the <code>enchantment_enhancements</code> namespace: <code>sickle_crops</code> (extra crops for Sickle), <code>midas_immune</code> (blocks Curse of Midas leaves alone), <code>immune_to_rooting</code> (mobs Freeze and Paralysis can't hold; includes <code>#c:bosses</code>), <code>is_magic</code> and <code>bypasses_magic_protection</code> (damage for Magic Protection; includes <code>#neoforge:is_magic</code>), and <code>enchantable/...</code> item tags. On 1.20.1 the item tags let modded weapons take the enchantments too.</li>
+<li><strong>Protection mods</strong>: Sickle breaks crops as the player, so land claims stop it, and Curse of Detonation follows <code>mobGriefing</code>.</li>
+</ul>
+<p>Examples and the full list are in the <a href="https://github.com/ISenseHostility/EnchantmentEnhancements#data-packs-and-mods">README on GitHub</a>.</p>
 <p><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/headers/download.png" alt="Download" width="100%"></p>
 <p>Pick the file for your Minecraft version and loader from the <strong>Files</strong> tab. You also need:</p>
 <ul>
@@ -168,18 +179,19 @@
 <p><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/headers/versions.png" alt="Supported versions" width="100%"></p>
 <table>
 <thead>
-<tr><th>Minecraft</th><th>Fabric</th><th>Forge</th><th>NeoForge</th></tr>
+<tr><th>Minecraft</th><th>Mod version</th><th>Fabric</th><th>Forge</th><th>NeoForge</th></tr>
 </thead>
 <tbody>
-<tr><td style="text-align: center;">26.4</td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td></tr>
-<tr><td style="text-align: center;">26.3</td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td></tr>
-<tr><td style="text-align: center;">26.2</td><td style="text-align: center;">✅</td><td style="text-align: center;">❌</td><td style="text-align: center;">✅</td></tr>
-<tr><td style="text-align: center;">26.1.1, 26.1.2</td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td></tr>
-<tr><td style="text-align: center;">26.1</td><td style="text-align: center;">✅</td><td style="text-align: center;">❌</td><td style="text-align: center;">✅</td></tr>
-<tr><td style="text-align: center;">1.21.1</td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td></tr>
-<tr><td style="text-align: center;">1.20.1</td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td><td style="text-align: center;">❌</td></tr>
-<tr><td style="text-align: center;">1.19.4</td><td style="text-align: center;">❌</td><td style="text-align: center;">1.6.1 (no longer updated)</td><td style="text-align: center;">❌</td></tr>
+<tr><td style="text-align: center;">26.4</td><td style="text-align: center;"><strong>1.9.0 (LTS)</strong></td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td></tr>
+<tr><td style="text-align: center;">26.3</td><td style="text-align: center;">1.8.0 (no longer updated)</td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td></tr>
+<tr><td style="text-align: center;">26.2</td><td style="text-align: center;">1.8.0 (no longer updated)</td><td style="text-align: center;">✅</td><td style="text-align: center;">❌</td><td style="text-align: center;">✅</td></tr>
+<tr><td style="text-align: center;">26.1.1, 26.1.2</td><td style="text-align: center;"><strong>1.9.0 (LTS)</strong></td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td></tr>
+<tr><td style="text-align: center;">26.1</td><td style="text-align: center;"><strong>1.9.0 (LTS)</strong></td><td style="text-align: center;">✅</td><td style="text-align: center;">❌</td><td style="text-align: center;">✅</td></tr>
+<tr><td style="text-align: center;">1.21.1</td><td style="text-align: center;"><strong>1.9.0 (LTS)</strong></td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td></tr>
+<tr><td style="text-align: center;">1.20.1</td><td style="text-align: center;"><strong>1.9.0 (LTS)</strong></td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td><td style="text-align: center;">❌</td></tr>
+<tr><td style="text-align: center;">1.19.4</td><td style="text-align: center;">1.6.1 (no longer updated)</td><td style="text-align: center;">❌</td><td style="text-align: center;">✅</td><td style="text-align: center;">❌</td></tr>
 </tbody>
 </table>
+<p><strong>LTS</strong> (long-term support) versions get every new release: features, fixes and compatibility work. They are 1.20.1, 1.21.1, 26.1 (with 26.1.1 and 26.1.2) and 26.4. On 26.2 or 26.3, 1.8.0 keeps working, but move to 26.4 for anything newer.</p>
 <p>NeoForge for 1.20.1 and Forge for 26.2 aren't supported because Balm has no build for them. Forge for 26.1 isn't supported either: Balm's last build for it fails to start, and later ones need 26.1.1.</p>
 <p>Found a bug or have an idea? Open an issue on <a href="https://github.com/ISenseHostility/EnchantmentEnhancements/issues">GitHub</a>.</p>

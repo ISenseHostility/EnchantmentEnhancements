@@ -12,41 +12,44 @@ import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TridentItem;
 
-/** Which items each enchantment can be applied to. */
+/**
+ * Which items each enchantment can be applied to: the vanilla item classes, plus the items in the
+ * matching {@code #enchantment_enhancements:enchantable/...} tag, so modded weapons and tools that
+ * don't extend the vanilla classes can be added with a tag.
+ */
 public final class ItemPredicates {
     private ItemPredicates() {
     }
 
     public static boolean isMeleeWeapon(ItemStack stack) {
         Item item = stack.getItem();
-        return item instanceof SwordItem || item instanceof AxeItem || item instanceof TridentItem;
+        return item instanceof SwordItem || item instanceof AxeItem || item instanceof TridentItem || stack.is(ModTags.MELEE_WEAPON);
     }
 
     public static boolean isSwordOrTrident(ItemStack stack) {
         Item item = stack.getItem();
-        return item instanceof SwordItem || item instanceof TridentItem;
+        return item instanceof SwordItem || item instanceof TridentItem || stack.is(ModTags.SWORD_OR_TRIDENT);
     }
 
     public static boolean isToolOrMeleeWeapon(ItemStack stack) {
         Item item = stack.getItem();
-        return item instanceof DiggerItem || item instanceof SwordItem || item instanceof TridentItem;
+        return item instanceof DiggerItem || item instanceof SwordItem || item instanceof TridentItem || stack.is(ModTags.TOOL_OR_MELEE);
     }
 
     public static boolean isRangedWeapon(ItemStack stack) {
         Item item = stack.getItem();
-        return item instanceof BowItem || item instanceof CrossbowItem;
+        return item instanceof BowItem || item instanceof CrossbowItem || stack.is(ModTags.RANGED_WEAPON);
     }
 
     public static boolean isGear(ItemStack stack) {
-        Item item = stack.getItem();
-        return isToolOrMeleeWeapon(stack) || isRangedWeapon(stack) || item instanceof ArmorItem;
+        return isToolOrMeleeWeapon(stack) || isRangedWeapon(stack) || stack.getItem() instanceof ArmorItem || stack.is(ModTags.GEAR);
     }
 
     public static boolean isPickaxe(ItemStack stack) {
-        return stack.getItem() instanceof PickaxeItem;
+        return stack.getItem() instanceof PickaxeItem || stack.is(ModTags.PICKAXE);
     }
 
     public static boolean isHoe(ItemStack stack) {
-        return stack.getItem() instanceof HoeItem;
+        return stack.getItem() instanceof HoeItem || stack.is(ModTags.HOE);
     }
 }

@@ -40,9 +40,11 @@ dependencies {
     modImplementation("net.blay09.mods:balm-forge:${balm_version}") { transitive = false }
 }
 
-// Forge 47 reads mixin configs from the jar manifest, not from mods.toml.
+// Forge 47 reads mixin configs from the jar manifest, not from mods.toml. The start-up game test
+// and its structure are only for runGameTestServer, so they stay out of the jar.
 tasks.named('jar', Jar) {
     manifest.attributes('MixinConfigs': "${mod_id}.mixins.json")
+    exclude 'isensehostility/enchantment_enhancements/forge/gametest/**', 'data/enchantment_enhancements/structures/**'
 }
 
 publishMods {

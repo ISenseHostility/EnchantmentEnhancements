@@ -2,6 +2,14 @@
   "values": [
     "minecraft:magic",
     "minecraft:indirect_magic",
-    "minecraft:dragon_breath"
+    "minecraft:dragon_breath",
+    {
+      "id": "#neoforge:is_magic",
+      "required": false
+    },
+    {
+      "id": "#c:is_magic",
+      "required": false
+    }
   ]
 }
