@@ -17,5 +17,14 @@
   "slots": [
     "chest"
   ],
-  "exclusive_set": "minecraft:thorns"
+  "exclusive_set": "minecraft:thorns",
+  "effects": {
+    "enchantment_enhancements:attacker_drops": [
+      {
+        "effect": {
+          "cooldown": 10.0
+        }
+      }
+    ]
+  }
 }

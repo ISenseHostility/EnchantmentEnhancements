@@ -16,5 +16,24 @@
   "anvil_cost": 2,
   "slots": [
     "armor"
-  ]
+  ],
+  "effects": {
+    "enchantment_enhancements:damage_reflection": [
+      {
+        "effect": {
+          "type": "minecraft:add",
+          "value": {
+            "type": "minecraft:clamped",
+            "value": {
+              "type": "minecraft:linear",
+              "base": 0.25,
+              "per_level_above_first": 0.25
+            },
+            "min": 0.0,
+            "max": 0.75
+          }
+        }
+      }
+    ]
+  }
 }

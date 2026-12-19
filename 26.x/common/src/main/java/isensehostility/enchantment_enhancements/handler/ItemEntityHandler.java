@@ -1,19 +1,21 @@
 package isensehostility.enchantment_enhancements.handler;
 
+import com.mojang.datafixers.util.Pair;
+import isensehostility.enchantment_enhancements.EnchantmentEnhancementsConfig;
+import isensehostility.enchantment_enhancements.effect.ExplosionEffect;
+import isensehostility.enchantment_enhancements.registry.ModEffects;
 import isensehostility.enchantment_enhancements.registry.ModEnchantments;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 
 /**
  * Enduring and Curse of Detonation, both of which act on dropped items.
  */
 public final class ItemEntityHandler {
-    public static final int DETONATION_BASE_POWER = 1;
-    public static final int DETONATION_POWER_PER_LEVEL = 1;
-
     private ItemEntityHandler() {
     }
 
@@ -22,6 +24,11 @@ public final class ItemEntityHandler {
         if (ModEnchantments.level(itemEntity.level(), ModEnchantments.ENDURING, stack) > 0) {
             itemEntity.setUnlimitedLifetime();
         }
+    }
+
+    /** Enduring: dropped items with it do not burn in fire or lava, like netherite. */
+    public static boolean isFireproof(ItemEntity itemEntity) {
+        return ModEnchantments.level(itemEntity.level(), ModEnchantments.ENDURING, itemEntity.getItem()) > 0;
     }
 
     /** Curse of Detonation: called right before a dropped item despawns. */
@@ -33,13 +40,18 @@ public final class ItemEntityHandler {
         if (stack.isEmpty()) {
             return;
         }
-        int detonation = ModEnchantments.level(level, ModEnchantments.DETONATION, stack);
-        if (detonation > 0) {
-            float power = DETONATION_BASE_POWER + DETONATION_POWER_PER_LEVEL * detonation;
+        Pair<ExplosionEffect, Integer> explosion = EnchantmentHelper.getHighestLevel(stack, ModEffects.DESPAWN_EXPLOSION);
+        if (explosion == null) {
+            return;
+        }
+        float power = explosion.getFirst().power().calculate(explosion.getSecond());
+        if (power > 0) {
             // The player who dropped the item is the explosion's attacker, so protection mods can
             // tell whose explosion it is. Like a creeper, it only breaks blocks while mobGriefing is on.
             DamageSource source = level.damageSources().explosion(itemEntity, itemEntity.getOwner());
-            level.explode(itemEntity, source, null, itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), power, false, Level.ExplosionInteraction.MOB);
+            Level.ExplosionInteraction interaction = EnchantmentEnhancementsConfig.explosionsBreakBlocks()
+                    ? Level.ExplosionInteraction.MOB : Level.ExplosionInteraction.NONE;
+            level.explode(itemEntity, source, null, itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), power, false, interaction);
         }
     }
 }
