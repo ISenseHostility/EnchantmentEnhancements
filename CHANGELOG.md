@@ -3,6 +3,50 @@
 All notable changes to Enchantment Enhancements. When a version is published, the publishing
 workflow copies its section from this file into the Modrinth and CurseForge changelog.
 
+## [1.10.0]
+
+For Minecraft **1.20.1, 1.21.1, 26.1 (26.1 to 26.1.2) and 26.4**.
+
+### Added
+
+- **Sickle** replants the crops it harvests. One seed is taken from each crop's drops and planted
+  where it grew, so a field stays planted. A crop that drops no seed (in creative mode, or when
+  another mod takes the drops) is not replanted.
+- **Enduring** items no longer burn in fire or lava when dropped, like netherite.
+- **Freeze** covers its target in frost for as long as it is rooted: it shakes, and a frozen player
+  sees the frost overlay. The frost is only for show and deals no freezing damage; the target thaws
+  as soon as the root ends.
+- An optional server config, `config/enchantment_enhancements-common.toml`, made with Balm's config
+  system. Its first option, `explosionsBreakBlocks` (default `true`), stops Explosive Tip and Curse
+  of Detonation from breaking blocks when set to `false`; the explosions still hurt entities. Without
+  changes the mod plays as before.
+- On 1.21.1 and 26.x, the strengths of the enchantments moved from the code into the enchantment
+  files, so a data pack can change them. New enchantment effect components:
+  `enchantment_enhancements:dodge_chance` (Dodge), `damage_reflection` (Reflection),
+  `low_health_damage` (Berserker), `attacker_drops` (Dropper's cooldown), `projectile_explosion`
+  (Explosive Tip's power) and `despawn_explosion` (Curse of Detonation's power), plus the
+  `enchantment_enhancements:root` entity effect that Paralysis and Freeze use, with a duration, a
+  cooldown and frost. They take level-based values and requirements like vanilla's components, so a
+  data pack can also add a `random_chance` requirement. Beheading's head chances were already set by
+  the loot tables.
+
+### Changed
+
+- **Explosive Tip** can no longer be combined with Infinity: one arrow gave endless block-breaking
+  explosions.
+- **Magic Protection** can no longer be combined with Protection, Blast Protection, Fire Protection or
+  Projectile Protection on the same piece, like the vanilla protection enchantments (it is in
+  `#minecraft:exclusive_set/armor` on 1.21.1 and 26.x). It still goes with Feather Falling.
+- **Paralysis** roots the same target at most once every 5 seconds, so it can no longer stun-lock
+  players and mobs. The cooldown is per target, and it starts when the target is rooted.
+- **Dropper** drops loot at most once every 10 seconds per wearer, so it no longer farms ender
+  pearls and other loot on every hit.
+
+### Fixed
+
+- On 1.21.1, the mod now asks for Balm 21.0.59 or newer, the oldest Balm it starts with. It used to
+  accept any 21.0.x.
+
 ## [1.9.0]
 
 A long-term support (LTS) release for Minecraft **1.20.1, 1.21.1, 26.1 (26.1 to 26.1.2) and 26.4**.

@@ -9,7 +9,8 @@
     "EnchantmentHelperMixin",
     "ItemEntityMixin",
     "LivingEntityMixin",
-    "PlayerMixin"
+    "PlayerMixin",
+    "ServerPlayerGameModeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

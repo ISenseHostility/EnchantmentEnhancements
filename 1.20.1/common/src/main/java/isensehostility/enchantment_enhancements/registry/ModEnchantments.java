@@ -70,8 +70,9 @@ public final class ModEnchantments {
                 .maxLevel(2).cost(Cost.SCALING).incompatibleWith(() -> Enchantments.THORNS));
         ENDURING = register("enduring", ModEnchantment::new, Properties.of(Rarity.RARE, EnchantmentCategory.BREAKABLE, ALL)
                 .cost(Cost.FIXED).applicableTo(ItemPredicates::isGear).incompatibleWith(() -> DETONATION.get()));
+        // Not with Infinity: one arrow that is never used up would give endless block-breaking explosions.
         EXPLOSIVE_TIP = register("explosive_tip", ModEnchantment::new, Properties.of(Rarity.RARE, EnchantmentCategory.BOW, MAINHAND)
-                .cost(Cost.FIXED).applicableTo(ItemPredicates::isRangedWeapon));
+                .cost(Cost.FIXED).applicableTo(ItemPredicates::isRangedWeapon).incompatibleWith(() -> Enchantments.INFINITY_ARROWS));
         FREEZE = register("freeze", ModEnchantment::new, Properties.of(Rarity.UNCOMMON, EnchantmentCategory.BOW, MAINHAND)
                 .cost(Cost.FIXED).applicableTo(ItemPredicates::isRangedWeapon));
         MAGIC_PROTECTION = register("magic_protection", MagicProtectionEnchantment::new, Properties.of(Rarity.UNCOMMON, EnchantmentCategory.ARMOR, ARMOR)
