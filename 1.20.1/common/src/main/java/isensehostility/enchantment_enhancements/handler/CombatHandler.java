@@ -32,6 +32,8 @@ public final class CombatHandler {
     public static final float REFLECTION_MAX = 0.75F;
     public static final int SCARED_SPEED_TICKS = 160;
     public static final int FREEZE_TICKS = 100;
+    /** Freeze can only freeze a target again this long after it was last rooted. */
+    public static final int FREEZE_COOLDOWN_TICKS = 200;
     /** After a Dropper wearer's attacker drops loot, their attackers drop nothing for this long. */
     public static final int DROPPER_COOLDOWN_TICKS = 200;
 
@@ -100,7 +102,7 @@ public final class CombatHandler {
 
         // Freeze: arrows shot from a Freeze bow root the target and frost it over while it is rooted.
         if (source.getDirectEntity() instanceof AbstractArrow arrow && ProjectileHandler.isFreezeArrow(arrow) && canBeRooted(victim)) {
-            RootHandler.root(victim, arrow.getOwner(), FREEZE_TICKS, 0, true);
+            RootHandler.root(victim, arrow.getOwner(), FREEZE_TICKS, FREEZE_COOLDOWN_TICKS, true);
         }
 
         if (!(source.getEntity() instanceof LivingEntity attacker) || attacker == victim) {

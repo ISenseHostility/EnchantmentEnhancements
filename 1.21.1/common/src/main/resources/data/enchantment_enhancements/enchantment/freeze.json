@@ -26,6 +26,7 @@
         "effect": {
           "type": "enchantment_enhancements:root",
           "duration": 5.0,
+          "cooldown": 10.0,
           "frost": true
         },
         "requirements": {

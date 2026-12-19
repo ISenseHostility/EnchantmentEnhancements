@@ -63,7 +63,7 @@ before you pick that third option.
 | <img src="docs/images/enchantments/dropper.png" alt="" width="32" height="32" align="absmiddle"> **Dropper** | II | Chestplates | Mobs that hit you drop some of their loot: string from spiders, bones from skeletons, ender pearls from endermen and more. Level II drops extra items. At most once every 10 seconds. Can't be combined with Thorns. |
 | <img src="docs/images/enchantments/enduring.png" alt="" width="32" height="32" align="absmiddle"> **Enduring** | I | Tools, weapons, armor | The item never despawns when dropped, and doesn't burn in fire or lava. |
 | <img src="docs/images/enchantments/explosive_tip.png" alt="" width="32" height="32" align="absmiddle"> **Explosive&nbsp;Tip** | I | Bows, crossbows | Arrows explode where they land, after their normal hit, so Power, Punch, Flame and Freeze still work. Can't be combined with Infinity. |
-| <img src="docs/images/enchantments/freeze.png" alt="" width="32" height="32" align="absmiddle"> **Freeze** | I | Bows, crossbows | Arrows freeze their target in place for 5 seconds, covered in frost (for show: no freezing damage). Bosses are immune. |
+| <img src="docs/images/enchantments/freeze.png" alt="" width="32" height="32" align="absmiddle"> **Freeze** | I | Bows, crossbows | Arrows freeze their target in place for 5 seconds, covered in frost (for show: no freezing damage), at most once every 10 seconds per target. Bosses are immune. |
 | <img src="docs/images/enchantments/magic_protection.png" alt="" width="32" height="32" align="absmiddle"> **Magic&nbsp;Protection** | IV | Armor | Reduces magic damage (potions, poison, evoker fangs, guardian beams, dragon's breath) by 10% per level, adding up across pieces to the vanilla 80% cap. Can't be combined with the other protection enchantments, except Feather Falling. |
 | <img src="docs/images/enchantments/paralysis.png" alt="" width="32" height="32" align="absmiddle"> **Paralysis** | I | Swords, tridents | Melee hits stop the target in its tracks for 1.5 seconds, at most once every 5 seconds per target. Bosses are immune. |
 | <img src="docs/images/enchantments/reflection.png" alt="" width="32" height="32" align="absmiddle"> **Reflection** | II | Armor | Sends 25% of the damage you take per level back at the attacker and heals you for the same amount. Uses your highest level; pieces don't stack. Never more than 75%. |
@@ -87,9 +87,9 @@ On Minecraft 26.1 and newer, everything that goes on swords also goes on spears.
 
 **1.10.0** evens out the strongest combinations and makes the mod easier to tune. Explosive Tip no
 longer goes with Infinity, Magic Protection no longer stacks with the other protection enchantments,
-Paralysis roots the same target at most once every 5 seconds, and Dropper drops loot at most once
-every 10 seconds. Sickle replants what it harvests, Enduring items survive fire and lava, and Freeze
-covers its target in frost. On 1.21.1 and 26.x the strengths of the enchantments moved into the
+Paralysis and Freeze root the same target at most once every 5 and 10 seconds, and Dropper drops
+loot at most once every 10 seconds. Sickle replants what it harvests, Enduring items survive fire
+and lava, and Freeze covers its target in frost. On 1.21.1 and 26.x the strengths of the enchantments moved into the
 enchantment files, so data packs can change them, and a server config can stop the explosions from
 breaking blocks. See the [changelog](CHANGELOG.md#1100) for the full list.
 
@@ -239,8 +239,9 @@ vanilla's, and the list components also take `requirements`. To make Dodge 10% p
 | `enchantment_enhancements:despawn_explosion` | Curse of Detonation | `power` (level-based) of the explosion when the item despawns. |
 
 Paralysis and Freeze use the `enchantment_enhancements:root` entity effect in `minecraft:post_attack`:
-`duration` and `cooldown` in seconds (level-based; the cooldown is per target and defaults to 0)
-and `frost` (`true` for Freeze's frost). Any requirement vanilla allows works here too; for example,
+`duration` and `cooldown` in seconds (level-based; the cooldown defaults to 0) and `frost` (`true`
+for Freeze's frost). The cooldown is per target and counts from the last time Paralysis or Freeze
+rooted it, so the two can't be chained into a lock either. Any requirement vanilla allows works here too; for example,
 a `minecraft:random_chance` requirement makes Paralysis trigger only some of the time. On 1.20.1
 these numbers are fixed.
 

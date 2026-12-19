@@ -59,7 +59,7 @@ before you pick that third option.
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/dropper.png" alt="" width="32" height="32" align="absmiddle"> **Dropper** | II | Chestplates | Mobs that hit you drop some of their loot: string from spiders, bones from skeletons, ender pearls from endermen and more. Level II drops extra items. At most once every 10 seconds. Can't be combined with Thorns. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/enduring.png" alt="" width="32" height="32" align="absmiddle"> **Enduring** | I | Tools, weapons, armor | The item never despawns when dropped, and doesn't burn in fire or lava. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/explosive_tip.png" alt="" width="32" height="32" align="absmiddle"> **Explosive&nbsp;Tip** | I | Bows, crossbows | Arrows explode where they land, after their normal hit, so Power, Punch, Flame and Freeze still work. Can't be combined with Infinity. |
-| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/freeze.png" alt="" width="32" height="32" align="absmiddle"> **Freeze** | I | Bows, crossbows | Arrows freeze their target in place for 5 seconds, covered in frost (for show: no freezing damage). Bosses are immune. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/freeze.png" alt="" width="32" height="32" align="absmiddle"> **Freeze** | I | Bows, crossbows | Arrows freeze their target in place for 5 seconds, covered in frost (for show: no freezing damage), at most once every 10 seconds per target. Bosses are immune. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/magic_protection.png" alt="" width="32" height="32" align="absmiddle"> **Magic&nbsp;Protection** | IV | Armor | Reduces magic damage (potions, poison, evoker fangs, guardian beams, dragon's breath) by 10% per level, adding up across pieces to the vanilla 80% cap. Can't be combined with the other protection enchantments, except Feather Falling. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/paralysis.png" alt="" width="32" height="32" align="absmiddle"> **Paralysis** | I | Swords, tridents | Melee hits stop the target in its tracks for 1.5 seconds, at most once every 5 seconds per target. Bosses are immune. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/reflection.png" alt="" width="32" height="32" align="absmiddle"> **Reflection** | II | Armor | Sends 25% of the damage you take per level back at the attacker and heals you for the same amount. Uses your highest level; pieces don't stack. Never more than 75%. |
@@ -83,9 +83,9 @@ On Minecraft 26.1 and newer, everything that goes on swords also goes on spears.
 
 **1.10.0** evens out the strongest combinations and makes the mod easier to tune. Explosive Tip no
 longer goes with Infinity, Magic Protection no longer stacks with the other protection enchantments,
-Paralysis roots the same target at most once every 5 seconds, and Dropper drops loot at most once
-every 10 seconds. Sickle replants what it harvests, Enduring items survive fire and lava, and Freeze
-covers its target in frost. On 1.21.1 and 26.x the strengths of the enchantments moved into the
+Paralysis and Freeze root the same target at most once every 5 and 10 seconds, and Dropper drops
+loot at most once every 10 seconds. Sickle replants what it harvests, Enduring items survive fire
+and lava, and Freeze covers its target in frost. On 1.21.1 and 26.x the strengths of the enchantments moved into the
 enchantment files, so data packs can change them, and a server config can stop the explosions from
 breaking blocks.
 
@@ -118,7 +118,7 @@ The full list is in the changelog of each version.
   for Magic Protection; includes `#neoforge:is_magic`), and `enchantable/...` item tags. On 1.20.1
   the item tags let modded weapons take the enchantments too.
 - **Enchantment strengths** (1.21.1 and 26.x): Dodge's chance, Reflection's share, Berserker's
-  damage, Dropper's cooldown, the explosion powers and the Paralysis and Freeze durations are
+  damage, Dropper's cooldown, the explosion powers and the Paralysis and Freeze durations and cooldowns are
   effect components in the enchantment files, so a data pack can change them or add a
   `random_chance` requirement.
 - **Config**: `config/enchantment_enhancements-common.toml`. Set `explosionsBreakBlocks = false` and

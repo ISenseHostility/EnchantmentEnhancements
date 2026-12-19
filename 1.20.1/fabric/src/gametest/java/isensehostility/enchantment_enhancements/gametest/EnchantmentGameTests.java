@@ -486,6 +486,27 @@ public class EnchantmentGameTests implements FabricGameTest {
                 .thenSucceed();
     }
 
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void freezeHasACooldown(GameTestHelper helper) {
+        Player shooter = helper.makeMockPlayer();
+        shooter.setItemInHand(InteractionHand.MAIN_HAND, enchanted(Items.BOW, ModEnchantments.FREEZE, 1));
+        // What an arrow from the bow does when it hits a target, without the flight.
+        DamageSource hit = helper.getLevel().damageSources().arrow(new Arrow(helper.getLevel(), shooter), shooter);
+        Pig pig = helper.spawn(EntityType.PIG, 1, 1, 1);
+        helper.assertTrue(pig.hurt(hit, 1), "The arrow should hit");
+        helper.assertTrue(pig.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) && pig.isFullyFrozen(), "Freeze should freeze the pig");
+
+        pig.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+        pig.invulnerableTime = 0;
+        helper.assertTrue(pig.hurt(hit, 1), "The arrow should hit");
+        helper.assertTrue(!pig.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "Freeze must not freeze the same target again within its cooldown");
+
+        Pig other = helper.spawn(EntityType.PIG, 4, 1, 4);
+        helper.assertTrue(other.hurt(hit, 1), "The arrow should hit");
+        helper.assertTrue(other.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "The cooldown is per target");
+        helper.succeed();
+    }
+
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
     public void explosiveTipArrowsExplode(GameTestHelper helper) {
         for (int x = 1; x <= 5; x++) {

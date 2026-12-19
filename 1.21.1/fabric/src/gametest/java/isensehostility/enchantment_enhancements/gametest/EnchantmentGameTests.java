@@ -512,6 +512,27 @@ public class EnchantmentGameTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY_STRUCTURE)
+    public void freezeHasACooldown(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Player shooter = mockPlayer(helper);
+        ItemStack bow = enchanted(helper, Items.BOW, ModEnchantments.FREEZE, 1);
+        // What an arrow from the bow does when it hits a target, without the flight.
+        DamageSource hit = level.damageSources().arrow(new Arrow(level, shooter, new ItemStack(Items.ARROW), bow), shooter);
+        Pig pig = helper.spawn(EntityType.PIG, 1, 1, 1);
+        EnchantmentHelper.doPostAttackEffectsWithItemSource(level, pig, hit, bow);
+        helper.assertTrue(pig.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) && pig.isFullyFrozen(), "Freeze should freeze the pig");
+
+        pig.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+        EnchantmentHelper.doPostAttackEffectsWithItemSource(level, pig, hit, bow);
+        helper.assertTrue(!pig.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "Freeze must not freeze the same target again within its cooldown");
+
+        Pig other = helper.spawn(EntityType.PIG, 4, 1, 4);
+        EnchantmentHelper.doPostAttackEffectsWithItemSource(level, other, hit, bow);
+        helper.assertTrue(other.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "The cooldown is per target");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
     public void freezeIgnoresMeleeHitsWithTheBow(GameTestHelper helper) {
         Zombie attacker = helper.spawn(EntityType.ZOMBIE, 2, 1, 2);
         attacker.setNoAi(true);

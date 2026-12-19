@@ -39,6 +39,10 @@ For Minecraft **1.20.1, 1.21.1, 26.1 (26.1 to 26.1.2) and 26.4**.
   `#minecraft:exclusive_set/armor` on 1.21.1 and 26.x). It still goes with Feather Falling.
 - **Paralysis** roots the same target at most once every 5 seconds, so it can no longer stun-lock
   players and mobs. The cooldown is per target, and it starts when the target is rooted.
+- **Freeze** freezes the same target at most once every 10 seconds, so after 5 seconds frozen it gets
+  at least 5 seconds free. Before, every arrow froze it again. Paralysis and Freeze share the timer:
+  each one's cooldown counts from the last time either of them rooted the target, so they can't be
+  chained into a lock.
 - **Dropper** drops loot at most once every 10 seconds per wearer, so it no longer farms ender
   pearls and other loot on every hit.
 

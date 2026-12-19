@@ -530,6 +530,27 @@ public class EnchantmentGameTests {
     }
 
     @GameTest
+    public void freezeHasACooldown(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Player shooter = mockPlayer(helper);
+        ItemStack bow = enchanted(helper, Items.BOW, ModEnchantments.FREEZE, 1);
+        // What an arrow from the bow does when it hits a target, without the flight.
+        DamageSource hit = level.damageSources().arrow(new Arrow(level, shooter, new ItemStack(Items.ARROW), bow), shooter);
+        Pig pig = helper.spawn(EntityTypes.PIG, 1, 1, 1);
+        EnchantmentHelper.doPostAttackEffectsWithItemSource(level, pig, hit, bow);
+        helper.assertTrue(pig.hasEffect(MobEffects.SLOWNESS) && pig.isFullyFrozen(), "Freeze should freeze the pig");
+
+        pig.removeEffect(MobEffects.SLOWNESS);
+        EnchantmentHelper.doPostAttackEffectsWithItemSource(level, pig, hit, bow);
+        helper.assertTrue(!pig.hasEffect(MobEffects.SLOWNESS), "Freeze must not freeze the same target again within its cooldown");
+
+        Pig other = helper.spawn(EntityTypes.PIG, 4, 1, 4);
+        EnchantmentHelper.doPostAttackEffectsWithItemSource(level, other, hit, bow);
+        helper.assertTrue(other.hasEffect(MobEffects.SLOWNESS), "The cooldown is per target");
+        helper.succeed();
+    }
+
+    @GameTest
     public void freezeIgnoresMeleeHitsWithTheBow(GameTestHelper helper) {
         Zombie attacker = helper.spawn(EntityTypes.ZOMBIE, 2, 1, 2);
         attacker.setNoAi(true);
