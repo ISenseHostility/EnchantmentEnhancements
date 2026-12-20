@@ -1,17 +1,20 @@
 package isensehostility.enchantment_enhancements.handler;
 
-import isensehostility.enchantment_enhancements.registry.ModEnchantments;
+import com.mojang.datafixers.util.Pair;
+import isensehostility.enchantment_enhancements.EnchantmentEnhancementsConfig;
+import isensehostility.enchantment_enhancements.effect.ExplosionEffect;
+import isensehostility.enchantment_enhancements.registry.ModEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 
 /**
  * Explosive Tip. Freeze is data driven (see {@code freeze.json}).
  */
 public final class ProjectileHandler {
-    public static final float EXPLOSIVE_TIP_POWER = 2.0F;
-
     private ProjectileHandler() {
     }
 
@@ -20,8 +23,9 @@ public final class ProjectileHandler {
      * the bow's other enchantments (Power, Punch, Flame, Freeze) apply before it explodes.
      */
     public static void afterArrowHitEntity(AbstractArrow arrow) {
-        if (hasExplosiveTip(arrow)) {
-            explode(arrow);
+        float power = explosionPower(arrow);
+        if (power > 0) {
+            explode(arrow, power);
         }
     }
 
@@ -31,24 +35,40 @@ public final class ProjectileHandler {
      * @return {@code true} if the arrow exploded and the rest of the hit should be skipped.
      */
     public static boolean onArrowHitBlock(AbstractArrow arrow) {
-        if (arrow.isRemoved() || !hasExplosiveTip(arrow)) {
+        if (arrow.isRemoved()) {
             return false;
         }
-        explode(arrow);
+        float power = explosionPower(arrow);
+        if (power <= 0) {
+            return false;
+        }
+        explode(arrow, power);
         return true;
     }
 
-    /** The arrow remembers the bow or crossbow that fired it, so the enchantment is read from that weapon. */
-    private static boolean hasExplosiveTip(AbstractArrow arrow) {
-        Level level = arrow.level();
-        return !level.isClientSide && ModEnchantments.level(level, ModEnchantments.EXPLOSIVE_TIP, arrow.getWeaponItem()) > 0;
+    /**
+     * The power of the {@code projectile_explosion} effect on the bow or crossbow that fired the arrow
+     * (the arrow remembers it), 0 if there is none.
+     */
+    private static float explosionPower(AbstractArrow arrow) {
+        ItemStack weapon = arrow.getWeaponItem();
+        if (arrow.level().isClientSide || weapon == null || weapon.isEmpty()) {
+            return 0;
+        }
+        Pair<ExplosionEffect, Integer> explosion = EnchantmentHelper.getHighestLevel(weapon, ModEffects.PROJECTILE_EXPLOSION);
+        return explosion == null ? 0 : explosion.getFirst().power().calculate(explosion.getSecond());
     }
 
-    private static void explode(AbstractArrow arrow) {
+    private static void explode(AbstractArrow arrow, float power) {
         // Only players break blocks; mobs that spawn with the enchantment respect mobGriefing.
         Entity owner = arrow.getOwner();
-        Level.ExplosionInteraction interaction = owner instanceof Player ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.MOB;
-        arrow.level().explode(arrow, arrow.getX(), arrow.getY(), arrow.getZ(), EXPLOSIVE_TIP_POWER, interaction);
+        Level.ExplosionInteraction interaction;
+        if (!EnchantmentEnhancementsConfig.explosionsBreakBlocks()) {
+            interaction = Level.ExplosionInteraction.NONE;
+        } else {
+            interaction = owner instanceof Player ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.MOB;
+        }
+        arrow.level().explode(arrow, arrow.getX(), arrow.getY(), arrow.getZ(), power, interaction);
         arrow.discard();
     }
 }

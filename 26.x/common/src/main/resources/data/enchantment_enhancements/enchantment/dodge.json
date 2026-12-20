@@ -16,5 +16,24 @@
   "anvil_cost": 4,
   "slots": [
     "legs"
-  ]
+  ],
+  "effects": {
+    "enchantment_enhancements:dodge_chance": [
+      {
+        "effect": {
+          "type": "minecraft:add",
+          "value": {
+            "type": "minecraft:clamped",
+            "value": {
+              "type": "minecraft:linear",
+              "base": 0.15,
+              "per_level_above_first": 0.15
+            },
+            "min": 0.0,
+            "max": 0.6
+          }
+        }
+      }
+    ]
+  }
 }

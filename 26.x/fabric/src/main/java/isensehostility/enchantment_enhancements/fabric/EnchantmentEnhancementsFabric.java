@@ -8,6 +8,6 @@ import net.fabricmc.api.ModInitializer;
 public class EnchantmentEnhancementsFabric implements ModInitializer {
     @Override
     public void onInitialize() {
-        Balm.initializeMod(EnchantmentEnhancements.MOD_ID, FabricLoadContext.INSTANCE, registrars -> EnchantmentEnhancements.initialize());
+        Balm.initializeMod(EnchantmentEnhancements.MOD_ID, FabricLoadContext.INSTANCE, EnchantmentEnhancements::initialize);
     }
 }

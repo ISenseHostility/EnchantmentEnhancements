@@ -1,6 +1,7 @@
 package isensehostility.enchantment_enhancements.mixin;
 
 import isensehostility.enchantment_enhancements.handler.CombatHandler;
+import isensehostility.enchantment_enhancements.handler.RootHandler;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,6 +24,20 @@ public abstract class LivingEntityMixin {
         if (CombatHandler.tryDodge((LivingEntity) (Object) this, level, source)) {
             cir.setReturnValue(false);
         }
+    }
+
+    // Freeze's frost is for show and deals no freezing damage.
+    @Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
+    private void enchantmentEnhancements$frost(ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+        if (RootHandler.blocksFreezeDamage((LivingEntity) (Object) this, source)) {
+            cir.setReturnValue(false);
+        }
+    }
+
+    // Before vanilla thaws the entity, so Freeze can keep it frozen.
+    @Inject(method = "aiStep", at = @At("HEAD"))
+    private void enchantmentEnhancements$tickFrost(CallbackInfo ci) {
+        RootHandler.tick((LivingEntity) (Object) this);
     }
 
     @ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)

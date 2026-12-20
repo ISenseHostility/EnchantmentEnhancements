@@ -17,5 +17,22 @@
   "anvil_cost": 2,
   "slots": [
     "mainhand"
-  ]
+  ],
+  "effects": {
+    "enchantment_enhancements:low_health_damage": [
+      {
+        "effect": {
+          "health_threshold": 0.5,
+          "damage": {
+            "type": "minecraft:multiply",
+            "factor": {
+              "type": "minecraft:linear",
+              "base": 1.2,
+              "per_level_above_first": 0.3
+            }
+          }
+        }
+      }
+    ]
+  }
 }

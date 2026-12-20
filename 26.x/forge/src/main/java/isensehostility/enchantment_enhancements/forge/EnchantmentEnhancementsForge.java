@@ -9,6 +9,6 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 @Mod(EnchantmentEnhancements.MOD_ID)
 public class EnchantmentEnhancementsForge {
     public EnchantmentEnhancementsForge(FMLJavaModLoadingContext context) {
-        Balm.initializeMod(EnchantmentEnhancements.MOD_ID, new ForgeLoadContext(context.getModBusGroup()), registrars -> EnchantmentEnhancements.initialize());
+        Balm.initializeMod(EnchantmentEnhancements.MOD_ID, new ForgeLoadContext(context.getModBusGroup()), EnchantmentEnhancements::initialize);
     }
 }

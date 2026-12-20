@@ -17,5 +17,14 @@
   "slots": [
     "mainhand"
   ],
-  "exclusive_set": "enchantment_enhancements:enduring"
+  "exclusive_set": "enchantment_enhancements:enduring",
+  "effects": {
+    "enchantment_enhancements:despawn_explosion": {
+      "power": {
+        "type": "minecraft:linear",
+        "base": 2.0,
+        "per_level_above_first": 1.0
+      }
+    }
+  }
 }

@@ -17,5 +17,11 @@
   "anvil_cost": 4,
   "slots": [
     "mainhand"
-  ]
+  ],
+  "exclusive_set": "minecraft:infinity",
+  "effects": {
+    "enchantment_enhancements:projectile_explosion": {
+      "power": 2.0
+    }
+  }
 }

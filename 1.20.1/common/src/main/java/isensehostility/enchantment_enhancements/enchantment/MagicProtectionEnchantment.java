@@ -3,6 +3,8 @@ package isensehostility.enchantment_enhancements.enchantment;
 import isensehostility.enchantment_enhancements.registry.ModTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ProtectionEnchantment;
 
 /**
  * Magic Protection: reduces damage from sources tagged {@code #enchantment_enhancements:is_magic}
@@ -12,10 +14,20 @@ import net.minecraft.world.damagesource.DamageSource;
  * <p>
  * Uses the vanilla protection system, so it stacks with other protection enchantments across all
  * armor pieces up to the vanilla 80% cap. Each level is worth 2.5 protection points (10%).
+ * Like the vanilla protection enchantments it excludes the others on the same piece, except
+ * Feather Falling.
  */
 public class MagicProtectionEnchantment extends ModEnchantment {
     public MagicProtectionEnchantment(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    protected boolean checkCompatibility(Enchantment other) {
+        if (other instanceof ProtectionEnchantment protection) {
+            return protection.type == ProtectionEnchantment.Type.FALL;
+        }
+        return super.checkCompatibility(other);
     }
 
     @Override

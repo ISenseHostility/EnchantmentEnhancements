@@ -10,10 +10,12 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Damage related enchantments. Called from {@code LivingEntityMixin} and {@code PlayerMixin} so the
@@ -30,7 +32,13 @@ public final class CombatHandler {
     public static final float REFLECTION_MAX = 0.75F;
     public static final int SCARED_SPEED_TICKS = 160;
     public static final int FREEZE_TICKS = 100;
-    public static final int FREEZE_SLOWNESS_AMPLIFIER = 30;
+    /** Freeze can only freeze a target again this long after it was last rooted. */
+    public static final int FREEZE_COOLDOWN_TICKS = 200;
+    /** After a Dropper wearer's attacker drops loot, their attackers drop nothing for this long. */
+    public static final int DROPPER_COOLDOWN_TICKS = 200;
+
+    /** When each Dropper wearer last made an attacker drop loot. */
+    private static final EntityTimers DROPPER_COOLDOWN = new EntityTimers();
 
     private CombatHandler() {
     }
@@ -92,9 +100,9 @@ public final class CombatHandler {
             return;
         }
 
-        // Freeze: arrows shot from a Freeze bow root the target.
+        // Freeze: arrows shot from a Freeze bow root the target and frost it over while it is rooted.
         if (source.getDirectEntity() instanceof AbstractArrow arrow && ProjectileHandler.isFreezeArrow(arrow) && canBeRooted(victim)) {
-            victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, FREEZE_TICKS, FREEZE_SLOWNESS_AMPLIFIER), arrow.getOwner());
+            RootHandler.root(victim, arrow.getOwner(), FREEZE_TICKS, FREEZE_COOLDOWN_TICKS, true);
         }
 
         if (!(source.getEntity() instanceof LivingEntity attacker) || attacker == victim) {
@@ -117,6 +125,23 @@ public final class CombatHandler {
                 player.heal(reflected);
             }
         }
+    }
+
+    /**
+     * Dropper: called from the enchantment when the wearer is hurt by an attacker. The attacker drops
+     * some of its loot, then the wearer's attackers drop nothing until the cooldown is over, so it
+     * can't be farmed.
+     */
+    public static void dropAttackerLoot(LivingEntity wearer, @Nullable Entity attacker) {
+        if (attacker == null || attacker == wearer || !(wearer.level() instanceof ServerLevel level)) {
+            return;
+        }
+        long now = level.getGameTime();
+        if (DROPPER_COOLDOWN.isWithin(wearer, now, DROPPER_COOLDOWN_TICKS)) {
+            return;
+        }
+        DROPPER_COOLDOWN.set(wearer, now);
+        MobLootHandler.dropDropperLoot(level, attacker, wearer.getItemBySlot(EquipmentSlot.CHEST));
     }
 
     /**

@@ -18,6 +18,7 @@ public final class EnchantmentEnhancements {
 
     public static void initialize() {
         ModEnchantments.initialize();
+        EnchantmentEnhancementsConfig.register();
         ModEventHandlers.initialize();
     }
 

@@ -10,6 +10,6 @@ import net.neoforged.fml.common.Mod;
 @Mod(EnchantmentEnhancements.MOD_ID)
 public class EnchantmentEnhancementsNeoForge {
     public EnchantmentEnhancementsNeoForge(ModContainer modContainer, IEventBus modEventBus) {
-        Balm.initializeMod(EnchantmentEnhancements.MOD_ID, new NeoForgeLoadContext(modContainer, modEventBus), registrars -> EnchantmentEnhancements.initialize());
+        Balm.initializeMod(EnchantmentEnhancements.MOD_ID, new NeoForgeLoadContext(modContainer, modEventBus), EnchantmentEnhancements::initialize);
     }
 }

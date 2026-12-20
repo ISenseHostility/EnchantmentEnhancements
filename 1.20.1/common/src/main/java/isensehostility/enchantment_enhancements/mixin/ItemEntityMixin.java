@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ItemEntity.class)
 public abstract class ItemEntityMixin {
@@ -22,5 +23,13 @@ public abstract class ItemEntityMixin {
     @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/item/ItemEntity;discard()V"))
     private void enchantmentEnhancements$beforeDespawn(CallbackInfo ci) {
         ItemEntityHandler.beforeDespawn((ItemEntity) (Object) this);
+    }
+
+    // Enduring: like netherite, the item does not burn in fire or lava.
+    @Inject(method = "fireImmune", at = @At("RETURN"), cancellable = true)
+    private void enchantmentEnhancements$fireImmune(CallbackInfoReturnable<Boolean> cir) {
+        if (!cir.getReturnValueZ() && ItemEntityHandler.isFireproof((ItemEntity) (Object) this)) {
+            cir.setReturnValue(true);
+        }
     }
 }

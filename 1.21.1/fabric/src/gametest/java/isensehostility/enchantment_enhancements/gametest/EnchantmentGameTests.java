@@ -2,9 +2,11 @@ package isensehostility.enchantment_enhancements.gametest;
 
 import com.mojang.authlib.GameProfile;
 import isensehostility.enchantment_enhancements.EnchantmentEnhancements;
+import isensehostility.enchantment_enhancements.EnchantmentEnhancementsConfig;
 import isensehostility.enchantment_enhancements.handler.CombatHandler;
 import isensehostility.enchantment_enhancements.handler.ItemEntityHandler;
 import isensehostility.enchantment_enhancements.handler.MobLootHandler;
+import isensehostility.enchantment_enhancements.handler.RootHandler;
 import isensehostility.enchantment_enhancements.handler.ToolHandler;
 import isensehostility.enchantment_enhancements.registry.ModEnchantments;
 import net.fabricmc.fabric.api.entity.FakePlayer;
@@ -45,6 +47,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
@@ -136,10 +139,19 @@ public class EnchantmentGameTests implements FabricGameTest {
         }
         helper.assertTrue(!holder(helper, ModEnchantments.BEHEADING).is(EnchantmentTags.CURSE), "Beheading is not a curse");
         helper.assertTrue(holder(helper, ModEnchantments.BEHEADING).is(EnchantmentTags.IN_ENCHANTING_TABLE), "Enchantments should be in the enchanting table");
-        helper.assertTrue(!Enchantment.areCompatible(holder(helper, ModEnchantments.DROPPER), registry.getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.THORNS)),
+        helper.assertTrue(!Enchantment.areCompatible(holder(helper, ModEnchantments.DROPPER), registry.getHolderOrThrow(Enchantments.THORNS)),
                 "Dropper and Thorns are exclusive");
         helper.assertTrue(!Enchantment.areCompatible(holder(helper, ModEnchantments.DETONATION), holder(helper, ModEnchantments.ENDURING)),
                 "Detonation and Enduring are exclusive");
+        helper.assertTrue(!Enchantment.areCompatible(holder(helper, ModEnchantments.EXPLOSIVE_TIP), registry.getHolderOrThrow(Enchantments.INFINITY)),
+                "Explosive Tip and Infinity are exclusive");
+        for (ResourceKey<Enchantment> protection : List.of(Enchantments.PROTECTION, Enchantments.BLAST_PROTECTION,
+                Enchantments.FIRE_PROTECTION, Enchantments.PROJECTILE_PROTECTION)) {
+            helper.assertTrue(!Enchantment.areCompatible(holder(helper, ModEnchantments.MAGIC_PROTECTION), registry.getHolderOrThrow(protection)),
+                    "Magic Protection and " + protection.location() + " are exclusive");
+        }
+        helper.assertTrue(Enchantment.areCompatible(holder(helper, ModEnchantments.MAGIC_PROTECTION), registry.getHolderOrThrow(Enchantments.UNBREAKING)),
+                "Magic Protection still goes with Unbreaking");
         helper.succeed();
     }
 
@@ -316,6 +328,44 @@ public class EnchantmentGameTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY_STRUCTURE)
+    public void paralysisHasACooldown(GameTestHelper helper) {
+        Zombie attacker = helper.spawn(EntityType.ZOMBIE, 1, 1, 1);
+        attacker.setNoAi(true);
+        attacker.setItemInHand(InteractionHand.MAIN_HAND, enchanted(helper, Items.IRON_SWORD, ModEnchantments.PARALYSIS, 1));
+        Pig pig = helper.spawn(EntityType.PIG, 1, 1, 2);
+        helper.assertTrue(attacker.doHurtTarget(pig), "Attack should land");
+        helper.assertTrue(pig.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "Paralysis should root the pig");
+
+        pig.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+        pig.invulnerableTime = 0;
+        pig.setHealth(pig.getMaxHealth());
+        helper.assertTrue(attacker.doHurtTarget(pig), "Attack should land");
+        helper.assertTrue(!pig.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "Paralysis must not root the same target again within its cooldown");
+
+        Pig other = helper.spawn(EntityType.PIG, 4, 1, 4);
+        helper.assertTrue(attacker.doHurtTarget(other), "Attack should land");
+        helper.assertTrue(other.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "The cooldown is per target");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void dropperHasACooldown(GameTestHelper helper) {
+        Player wearer = mockPlayer(helper);
+        wearer.setItemSlot(EquipmentSlot.CHEST, enchanted(helper, Items.LEATHER_CHESTPLATE, ModEnchantments.DROPPER, 2));
+        Spider first = helper.spawn(EntityType.SPIDER, 2, 1, 2);
+        first.setNoAi(true);
+        helper.assertTrue(first.doHurtTarget(wearer), "Attack should land");
+        helper.assertItemEntityPresent(Items.STRING, new BlockPos(2, 1, 2), 2);
+
+        wearer.invulnerableTime = 0;
+        Spider second = helper.spawn(EntityType.SPIDER, 6, 1, 6);
+        second.setNoAi(true);
+        helper.assertTrue(second.doHurtTarget(wearer), "Attack should land");
+        helper.assertItemEntityCountIs(Items.STRING, new BlockPos(6, 1, 6), 2, 0);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
     public void magicProtectionOnlyReducesMagic(GameTestHelper helper) {
         ArmorStand stand = helper.spawn(EntityType.ARMOR_STAND, 3, 1, 3);
         stand.setItemSlot(EquipmentSlot.CHEST, enchanted(helper, Items.IRON_CHESTPLATE, ModEnchantments.MAGIC_PROTECTION, 4));
@@ -361,16 +411,64 @@ public class EnchantmentGameTests implements FabricGameTest {
         player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(2, 2, 2)));
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 
+        // Every ripe crop was harvested and replanted; the unripe one at (1, 1) was left alone.
         for (int x = 1; x <= 3; x++) {
             for (int z = 1; z <= 3; z++) {
-                if (x == 1 && z == 1) {
-                    helper.assertBlockPresent(Blocks.WHEAT, x, 2, z);
-                } else {
-                    helper.assertBlockNotPresent(Blocks.WHEAT, x, 2, z);
-                }
+                helper.assertBlockProperty(new BlockPos(x, 2, z), CropBlock.AGE, 0);
             }
         }
         helper.assertItemEntityPresent(Items.WHEAT, new BlockPos(2, 2, 2), 3);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void sickleReplantsWithASeedFromTheDrops(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockState ripe = Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, CropBlock.MAX_AGE);
+        BlockPos relative = new BlockPos(2, 2, 2);
+        BlockPos pos = helper.absolutePos(relative);
+        helper.setBlock(2, 1, 2, Blocks.FARMLAND);
+        FakePlayer player = fakePlayer(helper, "ee-sickle-seed");
+        player.setItemInHand(InteractionHand.MAIN_HAND, enchanted(helper, Items.IRON_HOE, ModEnchantments.SICKLE, 1));
+
+        // The crop breaks and drops exactly one seed: that seed is planted.
+        helper.setBlock(relative, ripe);
+        ToolHandler.beforePlayerBreaksBlock(level, player, pos);
+        helper.setBlock(relative, Blocks.AIR);
+        Vec3 center = Vec3.atCenterOf(pos);
+        ItemEntity seed = new ItemEntity(level, center.x, center.y, center.z, new ItemStack(Items.WHEAT_SEEDS));
+        level.addFreshEntity(seed);
+        ToolHandler.afterPlayerBreaksBlock(level, pos);
+        helper.assertTrue(seed.isRemoved(), "The replanted seed should come out of the drops");
+        helper.assertBlockProperty(relative, CropBlock.AGE, 0);
+
+        // No seed in the drops, no replanting.
+        helper.setBlock(relative, ripe);
+        ToolHandler.beforePlayerBreaksBlock(level, player, pos);
+        helper.setBlock(relative, Blocks.AIR);
+        ToolHandler.afterPlayerBreaksBlock(level, pos);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        helper.assertBlockNotPresent(Blocks.WHEAT, relative);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void sickleOnlyReplantsRipeCrops(GameTestHelper helper) {
+        helper.setBlock(2, 1, 2, Blocks.FARMLAND);
+        helper.setBlock(2, 2, 2, Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 3));
+        helper.setBlock(5, 1, 5, Blocks.FARMLAND);
+        helper.setBlock(5, 2, 5, Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, CropBlock.MAX_AGE));
+
+        FakePlayer player = fakePlayer(helper, "ee-sickle-unripe");
+        player.setItemInHand(InteractionHand.MAIN_HAND, enchanted(helper, Items.IRON_HOE, ModEnchantments.SICKLE, 1));
+        player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(2, 2, 2)));
+        helper.assertBlockNotPresent(Blocks.WHEAT, 2, 2, 2);
+
+        // Without a Sickle, a ripe crop is not replanted either.
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_HOE));
+        player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(5, 2, 5)));
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        helper.assertBlockNotPresent(Blocks.WHEAT, 5, 2, 5);
         helper.succeed();
     }
 
@@ -389,8 +487,49 @@ public class EnchantmentGameTests implements FabricGameTest {
         Zombie zombie = helper.spawn(EntityType.ZOMBIE, 3, 1, 3);
         zombie.setNoAi(true);
         fireDown(helper, mockPlayer(helper), enchanted(helper, Items.BOW, ModEnchantments.FREEZE, 1), new Vec3(3.5, 5, 3.5));
-        helper.succeedWhen(() -> helper.assertTrue(zombie.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)
-                && zombie.getEffect(MobEffects.MOVEMENT_SLOWDOWN).getAmplifier() == 30, "Zombie should be frozen"));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(zombie.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)
+                    && zombie.getEffect(MobEffects.MOVEMENT_SLOWDOWN).getAmplifier() == 30, "Zombie should be rooted");
+            helper.assertTrue(zombie.isFullyFrozen(), "Zombie should look frozen");
+        });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void freezeFrostIsOnlyForShow(GameTestHelper helper) {
+        helper.setBlock(3, 0, 3, Blocks.STONE);
+        Pig pig = helper.spawn(EntityType.PIG, 3, 1, 3);
+        pig.setNoAi(true);
+        float health = pig.getHealth();
+        RootHandler.root(pig, null, 50, 0, true);
+        helper.startSequence()
+                .thenExecuteAfter(45, () -> {
+                    // Fully frozen entities take freezing damage every 40 ticks.
+                    helper.assertTrue(pig.isFullyFrozen(), "The pig should stay frozen while rooted");
+                    helper.assertTrue(near(pig.getHealth(), health), "Freeze's frost must not deal freezing damage, pig at " + pig.getHealth());
+                })
+                .thenExecuteAfter(10, () -> helper.assertTrue(pig.getTicksFrozen() == 0, "The pig should thaw when the root ends"))
+                .thenSucceed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void freezeHasACooldown(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Player shooter = mockPlayer(helper);
+        ItemStack bow = enchanted(helper, Items.BOW, ModEnchantments.FREEZE, 1);
+        // What an arrow from the bow does when it hits a target, without the flight.
+        DamageSource hit = level.damageSources().arrow(new Arrow(level, shooter, new ItemStack(Items.ARROW), bow), shooter);
+        Pig pig = helper.spawn(EntityType.PIG, 1, 1, 1);
+        EnchantmentHelper.doPostAttackEffectsWithItemSource(level, pig, hit, bow);
+        helper.assertTrue(pig.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) && pig.isFullyFrozen(), "Freeze should freeze the pig");
+
+        pig.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+        EnchantmentHelper.doPostAttackEffectsWithItemSource(level, pig, hit, bow);
+        helper.assertTrue(!pig.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "Freeze must not freeze the same target again within its cooldown");
+
+        Pig other = helper.spawn(EntityType.PIG, 4, 1, 4);
+        EnchantmentHelper.doPostAttackEffectsWithItemSource(level, other, hit, bow);
+        helper.assertTrue(other.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "The cooldown is per target");
+        helper.succeed();
     }
 
     @GameTest(template = EMPTY_STRUCTURE)
@@ -424,6 +563,26 @@ public class EnchantmentGameTests implements FabricGameTest {
         ItemEntity plain = new ItemEntity(helper.getLevel(), 0, 0, 0, new ItemStack(Items.DIAMOND_SWORD));
         helper.assertTrue(enduring.saveWithoutId(new CompoundTag()).getShort("Age") == Short.MIN_VALUE, "Enduring items should have an unlimited lifetime");
         helper.assertTrue(plain.saveWithoutId(new CompoundTag()).getShort("Age") == 0, "Plain items should despawn normally");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void enduringItemsSurviveFireAndLava(GameTestHelper helper) {
+        var sources = helper.getLevel().damageSources();
+        ItemEntity enduring = new ItemEntity(helper.getLevel(), 0, 0, 0, enchanted(helper, Items.DIAMOND_SWORD, ModEnchantments.ENDURING, 1));
+        helper.assertTrue(enduring.fireImmune(), "Enduring items should be fire immune");
+        helper.assertTrue(!enduring.hurt(sources.lava(), 100) && !enduring.hurt(sources.inFire(), 100) && !enduring.isRemoved(),
+                "Enduring items should survive fire and lava");
+        ItemEntity plain = new ItemEntity(helper.getLevel(), 0, 0, 0, new ItemStack(Items.DIAMOND_SWORD));
+        helper.assertTrue(!plain.fireImmune(), "Plain items should burn");
+        plain.hurt(sources.lava(), 100);
+        helper.assertTrue(plain.isRemoved(), "Plain items should burn in lava");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void configDefaultsKeepTheNormalBehaviour(GameTestHelper helper) {
+        helper.assertTrue(EnchantmentEnhancementsConfig.explosionsBreakBlocks(), "Explosions should break blocks by default");
         helper.succeed();
     }
 
@@ -542,11 +701,12 @@ public class EnchantmentGameTests implements FabricGameTest {
 
     @GameTest(template = EMPTY_STRUCTURE)
     public void dodgeAndReflectionAreCapped(GameTestHelper helper) {
-        helper.assertTrue(CombatHandler.dodgeChance(10) == CombatHandler.DODGE_MAX_CHANCE, "Dodge should be capped");
         Zombie zombie = helper.spawn(EntityType.ZOMBIE, 3, 1, 3);
         zombie.setNoAi(true);
         zombie.setItemSlot(EquipmentSlot.LEGS, enchanted(helper, Items.IRON_LEGGINGS, ModEnchantments.DODGE, 10));
         Player player = mockPlayer(helper);
+        float chance = CombatHandler.dodgeChance(helper.getLevel(), zombie, playerAttack(helper, player));
+        helper.assertTrue(near(chance, 0.6F), "Dodge should be capped at 60%, got " + chance);
         int dodged = 0;
         for (int i = 0; i < 400; i++) {
             zombie.invulnerableTime = 0;
@@ -563,7 +723,7 @@ public class EnchantmentGameTests implements FabricGameTest {
         Player attacker = mockPlayer(helper);
         float before = reflecting.getHealth();
         reflecting.hurt(playerAttack(helper, attacker), 4);
-        float reflected = 4 * CombatHandler.REFLECTION_MAX;
+        float reflected = 4 * 0.75F;
         helper.assertTrue(near(reflecting.getHealth(), before - 4 + reflected), "Reflection X should heal 75%, health " + reflecting.getHealth());
         helper.assertTrue(near(attacker.getMaxHealth() - attacker.getHealth(), reflected), "Reflection X should send back 75%");
         helper.succeed();
@@ -649,14 +809,34 @@ public class EnchantmentGameTests implements FabricGameTest {
 
         for (int x = 1; x <= 3; x++) {
             for (int z = 1; z <= 3; z++) {
-                if (x == 1 && z == 1) {
-                    helper.assertBlockPresent(Blocks.NETHER_WART, x, 2, z);
-                } else {
-                    helper.assertBlockNotPresent(Blocks.NETHER_WART, x, 2, z);
-                }
+                helper.assertBlockProperty(new BlockPos(x, 2, z), NetherWartBlock.AGE, 0);
             }
         }
         helper.assertItemEntityPresent(Items.NETHER_WART, new BlockPos(2, 2, 2), 3);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void strengthsComeFromTheEnchantmentFiles(GameTestHelper helper) {
+        Player attacker = mockPlayer(helper);
+        DamageSource attack = playerAttack(helper, attacker);
+        Zombie zombie = helper.spawn(EntityType.ZOMBIE, 3, 1, 3);
+        zombie.setNoAi(true);
+        zombie.setItemSlot(EquipmentSlot.LEGS, enchanted(helper, Items.IRON_LEGGINGS, ModEnchantments.DODGE, 1));
+        helper.assertTrue(near(CombatHandler.dodgeChance(helper.getLevel(), zombie, attack), 0.15F), "Dodge I should be 15%");
+        helper.assertTrue(near(CombatHandler.dodgeChance(helper.getLevel(), zombie, helper.getLevel().damageSources().fall()), 0.15F),
+                "The chance itself does not look at the damage type; tryDodge does");
+
+        Player wearer = mockPlayer(helper);
+        wearer.setItemSlot(EquipmentSlot.HEAD, enchanted(helper, Items.LEATHER_HELMET, ModEnchantments.REFLECTION, 1));
+        wearer.setItemSlot(EquipmentSlot.CHEST, enchanted(helper, Items.LEATHER_CHESTPLATE, ModEnchantments.REFLECTION, 2));
+        helper.assertTrue(near(CombatHandler.reflectionShare(helper.getLevel(), wearer, attack), 0.5F), "The best Reflection item counts");
+
+        // Dodge on a helmet does nothing: the slots come from the files too.
+        Zombie helmet = helper.spawn(EntityType.ZOMBIE, 5, 1, 5);
+        helmet.setNoAi(true);
+        helmet.setItemSlot(EquipmentSlot.HEAD, enchanted(helper, Items.IRON_HELMET, ModEnchantments.DODGE, 2));
+        helper.assertTrue(near(CombatHandler.dodgeChance(helper.getLevel(), helmet, attack), 0), "Dodge only works on leggings");
         helper.succeed();
     }
 }

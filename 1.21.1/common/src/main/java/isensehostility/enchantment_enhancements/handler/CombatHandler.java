@@ -1,5 +1,7 @@
 package isensehostility.enchantment_enhancements.handler;
 
+import isensehostility.enchantment_enhancements.effect.EquipmentEffects;
+import isensehostility.enchantment_enhancements.registry.ModEffects;
 import isensehostility.enchantment_enhancements.registry.ModEnchantments;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -10,35 +12,46 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 
 /**
  * Damage related enchantments that the vanilla enchantment effect system cannot express. Called
  * from {@code LivingEntityMixin} and {@code PlayerMixin} so the behaviour is identical on every loader.
+ * <p>
+ * The strengths come from the mod's effect components in the enchantment JSON files (see
+ * {@link ModEffects}), so a datapack can change them.
  */
 public final class CombatHandler {
-    public static final int DODGE_CHANCE_PER_LEVEL = 15;
-    /** Dodge never avoids more than this share of attacks, whatever level a command or mod gives. */
-    public static final int DODGE_MAX_CHANCE = 60;
-    public static final float BERSERKER_BASE_MULTIPLIER = 0.9F;
-    public static final float BERSERKER_MULTIPLIER_PER_LEVEL = 0.3F;
-    public static final float REFLECTION_PER_LEVEL = 0.25F;
-    /** Reflection never sends back (and heals) more than this share of the damage. */
-    public static final float REFLECTION_MAX = 0.75F;
+    /** When each Dropper wearer last made an attacker drop loot. */
+    private static final EntityTimers DROPPER_COOLDOWN = new EntityTimers();
 
     private CombatHandler() {
     }
 
-    public static int dodgeChance(int level) {
-        return Math.min(DODGE_MAX_CHANCE, DODGE_CHANCE_PER_LEVEL * level);
-    }
-
-    public static float reflectionShare(int level) {
-        return Math.min(REFLECTION_MAX, REFLECTION_PER_LEVEL * level);
+    /** Chance (0 to 1) that the victim dodges the attack: the sum of its {@code dodge_chance} effects. */
+    public static float dodgeChance(ServerLevel level, LivingEntity victim, DamageSource source) {
+        float[] chance = {0.0F};
+        EquipmentEffects.forEach(level, victim, ModEffects.DODGE_CHANCE, victim, source,
+                (effect, enchantmentLevel, slot, stack) -> chance[0] = effect.process(enchantmentLevel, victim.getRandom(), chance[0]));
+        return Math.clamp(chance[0], 0.0F, 1.0F);
     }
 
     /**
-     * Dodge: 15% chance per level, from the leggings, to avoid an attack (at most 60%). Runs at the
+     * Share (0 to 1) of the damage the victim sends back: the highest {@code damage_reflection} of a
+     * single item, so wearing it on several pieces does not stack.
+     */
+    public static float reflectionShare(ServerLevel level, LivingEntity victim, DamageSource source) {
+        float[] perSlot = new float[EquipmentSlot.values().length];
+        EquipmentEffects.forEach(level, victim, ModEffects.DAMAGE_REFLECTION, victim, source,
+                (effect, enchantmentLevel, slot, stack) -> perSlot[slot.ordinal()] = effect.process(enchantmentLevel, victim.getRandom(), perSlot[slot.ordinal()]));
+        float share = 0.0F;
+        for (float value : perSlot) {
+            share = Math.max(share, value);
+        }
+        return Math.clamp(share, 0.0F, 1.0F);
+    }
+
+    /**
+     * Dodge: a chance, from the leggings, to avoid an attack (15% per level, at most 60%). Runs at the
      * start of {@code hurt}, so a dodged hit has no knockback, red flash or invulnerability frames.
      * Only attacks from an entity can be dodged; falling, fire, the void and /kill cannot.
      */
@@ -47,8 +60,8 @@ public final class CombatHandler {
                 || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || victim.isInvulnerableTo(source) || victim.isDeadOrDying()) {
             return false;
         }
-        int dodge = ModEnchantments.level(ModEnchantments.DODGE, victim, EquipmentSlot.LEGS);
-        if (dodge <= 0 || victim.getRandom().nextInt(100) >= dodgeChance(dodge)) {
+        float chance = dodgeChance(level, victim, source);
+        if (chance <= 0.0F || victim.getRandom().nextFloat() >= chance) {
             return false;
         }
         level.sendParticles(ParticleTypes.CLOUD, victim.getX(), victim.getY() + victim.getBbHeight() / 2, victim.getZ(), 20, 0.4, 0.5, 0.4, 0.05);
@@ -62,15 +75,17 @@ public final class CombatHandler {
      * types to that tag are covered too.
      */
     public static float modifyIncomingDamage(LivingEntity victim, DamageSource source, float amount) {
-        if (amount <= 0 || victim.level().isClientSide || !source.is(DamageTypeTags.IS_PLAYER_ATTACK)
-                || !(source.getEntity() instanceof Player player) || player.getHealth() > player.getMaxHealth() / 2) {
+        if (amount <= 0 || !(victim.level() instanceof ServerLevel level) || !source.is(DamageTypeTags.IS_PLAYER_ATTACK)
+                || !(source.getEntity() instanceof LivingEntity attacker)) {
             return amount;
         }
-        int berserker = ModEnchantments.level(player.level(), ModEnchantments.BERSERKER, player.getMainHandItem());
-        if (berserker <= 0) {
-            return amount;
-        }
-        return amount * (BERSERKER_BASE_MULTIPLIER + BERSERKER_MULTIPLIER_PER_LEVEL * berserker);
+        float[] damage = {amount};
+        EquipmentEffects.forEach(level, attacker, ModEffects.LOW_HEALTH_DAMAGE, victim, source, (effect, enchantmentLevel, slot, stack) -> {
+            if (attacker.getHealth() <= attacker.getMaxHealth() * effect.healthThreshold()) {
+                damage[0] = effect.damage().process(enchantmentLevel, attacker.getRandom(), damage[0]);
+            }
+        });
+        return Math.max(0.0F, damage[0]);
     }
 
     /**
@@ -83,22 +98,36 @@ public final class CombatHandler {
             return;
         }
 
-        // Dropper: attackers drop some of their loot when they hit the wearer.
-        ItemStack chestplate = victim.getItemBySlot(EquipmentSlot.CHEST);
-        if (ModEnchantments.level(level, ModEnchantments.DROPPER, chestplate) > 0) {
-            MobLootHandler.dropDropperLoot(level, attacker, chestplate);
-        }
+        dropAttackerLoot(level, victim, attacker, source);
 
-        // Reflection: send part of the damage back and heal for the same amount. Uses the highest
-        // level worn (not the sum), and never reflects thorns damage so two wearers can't ping-pong.
+        // Reflection: send part of the damage back and heal for the same amount. Never reflects
+        // thorns damage, so two wearers can't ping-pong.
         if (victim instanceof Player player && !source.is(DamageTypes.THORNS)) {
-            int reflection = ModEnchantments.highestLevel(ModEnchantments.REFLECTION, player);
-            if (reflection > 0) {
-                float reflected = dealt * reflectionShare(reflection);
+            float share = reflectionShare(level, player, source);
+            if (share > 0.0F) {
+                float reflected = dealt * share;
                 attacker.hurt(player.damageSources().thorns(player), reflected);
                 player.heal(reflected);
             }
         }
+    }
+
+    /**
+     * Dropper: an attacker that hurts the wearer drops some of its loot, then the wearer's attackers
+     * drop nothing until the cooldown is over (10 seconds by default), so it can't be farmed.
+     */
+    private static void dropAttackerLoot(ServerLevel level, LivingEntity wearer, LivingEntity attacker, DamageSource source) {
+        long now = level.getGameTime();
+        boolean[] dropped = {false};
+        EquipmentEffects.forEach(level, wearer, ModEffects.ATTACKER_DROPS, wearer, source, (effect, enchantmentLevel, slot, stack) -> {
+            int cooldown = Math.round(effect.cooldown().calculate(enchantmentLevel) * 20.0F);
+            if (dropped[0] || (cooldown > 0 && DROPPER_COOLDOWN.isWithin(wearer, now, cooldown))) {
+                return;
+            }
+            dropped[0] = true;
+            DROPPER_COOLDOWN.set(wearer, now);
+            MobLootHandler.dropDropperLoot(level, attacker, stack);
+        });
     }
 
     /**

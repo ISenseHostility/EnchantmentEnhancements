@@ -1,6 +1,7 @@
 package isensehostility.enchantment_enhancements.handler;
 
 import isensehostility.enchantment_enhancements.EnchantmentEnhancements;
+import isensehostility.enchantment_enhancements.EnchantmentEnhancementsConfig;
 import isensehostility.enchantment_enhancements.registry.ItemPredicates;
 import isensehostility.enchantment_enhancements.registry.ModEnchantments;
 import net.blay09.mods.balm.api.Balm;
@@ -75,7 +76,12 @@ public final class ProjectileHandler {
     private static void explode(AbstractArrow arrow) {
         // Only players break blocks; mobs that spawn with the enchantment respect mobGriefing.
         Entity owner = arrow.getOwner();
-        Level.ExplosionInteraction interaction = owner instanceof Player ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.MOB;
+        Level.ExplosionInteraction interaction;
+        if (!EnchantmentEnhancementsConfig.explosionsBreakBlocks()) {
+            interaction = Level.ExplosionInteraction.NONE;
+        } else {
+            interaction = owner instanceof Player ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.MOB;
+        }
         arrow.level().explode(arrow, arrow.getX(), arrow.getY(), arrow.getZ(), EXPLOSIVE_TIP_POWER, interaction);
         arrow.discard();
     }
