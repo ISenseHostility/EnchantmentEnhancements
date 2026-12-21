@@ -3,7 +3,8 @@ name: Publish
 # Publishes every loader of every Minecraft version to Modrinth and CurseForge.
 #
 # Runs when a GitHub release is published (the tag must match mod_version, with or
-# without a leading "v") or by hand from the Actions tab. Needs the repository secrets
+# without a leading "v") or by hand from the Actions tab, where it can also publish a
+# single Minecraft version (for a release that only one of them gets). Needs the repository secrets
 # MODRINTH_TOKEN and/or CURSEFORGE_TOKEN; a platform without a token is skipped, and
 # with neither token the run is a dry run. Release notes come from CHANGELOG.md.
 
@@ -12,6 +13,11 @@ on:
     types: [published]
   workflow_dispatch:
     inputs:
+      minecraft:
+        description: Minecraft version to publish
+        type: choice
+        options: [all, '1.20.1', '1.21.1', '26.1', '26.4']
+        default: all
       dry_run:
         description: Dry run (build and check, but upload nothing)
         type: boolean
@@ -63,17 +69,24 @@ jobs:
     defaults:
       run:
         working-directory: ${{ matrix.dir }}
+    env:
+      # A matrix job can't be left out by its version, so the steps of a version that isn't selected are skipped.
+      SELECTED: ${{ github.event_name == 'release' || !inputs.minecraft || inputs.minecraft == 'all' || inputs.minecraft == matrix.minecraft }}
     steps:
       - uses: actions/checkout@v4
+        if: env.SELECTED == 'true'
 
       - uses: gradle/actions/wrapper-validation@v4
+        if: env.SELECTED == 'true'
 
       - uses: actions/setup-java@v4
+        if: env.SELECTED == 'true'
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
 
       - uses: gradle/actions/setup-gradle@v4
+        if: env.SELECTED == 'true'
 
       - name: Check the release tag matches mod_version
         if: github.event_name == 'release'
@@ -87,9 +100,11 @@ jobs:
           fi
 
       - name: Build
+        if: env.SELECTED == 'true'
         run: ./gradlew ${{ matrix.build }}
 
       - name: Publish to Modrinth and CurseForge
+        if: env.SELECTED == 'true'
         env:
           MODRINTH_TOKEN: ${{ inputs.dry_run != true && secrets.MODRINTH_TOKEN || '' }}
           CURSEFORGE_TOKEN: ${{ inputs.dry_run != true && secrets.CURSEFORGE_TOKEN || '' }}

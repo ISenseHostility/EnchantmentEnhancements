@@ -14,7 +14,7 @@
 </p>
 
 <p>
-<img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/pill_minecraft.png" alt="Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4" height="30">
+<img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/pill_minecraft.png" alt="Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4.1" height="30">
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/pill_lts.png" alt="LTS: 1.20.1, 1.21.1, 26.1 and 26.4" height="30">
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/pill_loaders.png" alt="Loaders: Fabric, Forge, NeoForge" height="30">
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/pill_side.png" alt="Install on client and server" height="30">
@@ -81,6 +81,9 @@ On Minecraft 26.1 and newer, everything that goes on swords also goes on spears.
 
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/headers/whats_new.png" alt="What's new" width="100%">
 
+**1.10.1** brings the mod to Minecraft 26.4.1 on Fabric, Forge and NeoForge. The 26.4 files now
+cover both 26.4 and 26.4.1. Nothing else changes, so the other versions stay on 1.10.0.
+
 **1.10.0** evens out the strongest combinations and makes the mod easier to tune. Explosive Tip no
 longer goes with Infinity, Magic Protection no longer stacks with the other protection enchantments,
 Paralysis and Freeze root the same target at most once every 5 and 10 seconds, and Dropper drops
@@ -141,7 +144,7 @@ Install the mod on the server **and** on every client that joins it.
 
 | Minecraft | Mod version | Fabric | Forge | NeoForge |
 |---|---|:-:|:-:|:-:|
-| 26.4 | **1.10.0 (LTS)** | ✅ | ✅ | ✅ |
+| 26.4, 26.4.1 | **1.10.1 (LTS)** | ✅ | ✅ | ✅ |
 | 26.3 | 1.8.0 (no longer updated) | ✅ | ✅ | ✅ |
 | 26.2 | 1.8.0 (no longer updated) | ✅ | ❌ | ✅ |
 | 26.1.1, 26.1.2 | **1.10.0 (LTS)** | ✅ | ✅ | ✅ |
@@ -151,8 +154,8 @@ Install the mod on the server **and** on every client that joins it.
 | 1.19.4 | 1.6.1 (no longer updated) | ❌ | ✅ | ❌ |
 
 **LTS** (long-term support) versions get every new release: features, fixes and compatibility
-work. They are 1.20.1, 1.21.1, 26.1 (with 26.1.1 and 26.1.2) and 26.4. On 26.2 or 26.3, 1.8.0
-keeps working, but move to 26.4 for anything newer.
+work. They are 1.20.1, 1.21.1, 26.1 (with 26.1.1 and 26.1.2) and 26.4 (with 26.4.1). On 26.2 or
+26.3, 1.8.0 keeps working, but move to 26.4 for anything newer.
 
 NeoForge for 1.20.1 and Forge for 26.2 aren't supported because Balm has no build for them. Forge
 for 26.1 isn't supported either: Balm's last build for it fails to start, and later ones need

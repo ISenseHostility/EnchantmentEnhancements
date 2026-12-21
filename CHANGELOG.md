@@ -3,6 +3,18 @@
 All notable changes to Enchantment Enhancements. When a version is published, the publishing
 workflow copies its section from this file into the Modrinth and CurseForge changelog.
 
+## [1.10.1]
+
+For Minecraft **26.4 and 26.4.1**. Only the 26.4 files are new: 1.20.1, 1.21.1 and 26.1 stay on
+1.10.0, which has the same features.
+
+### Added
+
+- Support for Minecraft 26.4.1 on Fabric, Forge and NeoForge. The 26.4 files are now built and
+  tested against 26.4.1 (Fabric API 0.170.0, Forge 68 and NeoForge 26.4.1) and keep working on 26.4
+  (Forge 67 and NeoForge 26.4.0). They still need Balm 26.4.0.3 or newer. There are no gameplay
+  changes.
+
 ## [1.10.0]
 
 For Minecraft **1.20.1, 1.21.1, 26.1 (26.1 to 26.1.2) and 26.4**.
