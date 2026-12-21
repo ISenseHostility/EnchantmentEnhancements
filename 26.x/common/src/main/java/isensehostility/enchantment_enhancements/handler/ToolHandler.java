@@ -3,7 +3,6 @@ package isensehostility.enchantment_enhancements.handler;
 import isensehostility.enchantment_enhancements.registry.ModEnchantments;
 import isensehostility.enchantment_enhancements.registry.ModTags;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.context.ContextKey;
@@ -13,8 +12,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.BundleContents;
-import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -159,8 +156,8 @@ public final class ToolHandler {
     /**
      * Curse of Midas: whatever a cursed pickaxe mines drops a single gold nugget instead.
      * Blocks that would drop nothing still drop nothing. Blocks in
-     * {@code #enchantment_enhancements:midas_immune} (shulker boxes) and drops that hold other items,
-     * such as a filled shulker box or a modded backpack, are left alone so their contents survive.
+     * {@code #enchantment_enhancements:midas_immune} (shulker boxes) are left alone, and so is every
+     * block whose drop carries data of its own (see {@link #carriesData}), so nothing is lost with it.
      */
     public static void applyMidas(LootContext context, List<ItemStack> drops) {
         BlockState state = optional(context, LootContextParams.BLOCK_STATE);
@@ -171,7 +168,7 @@ public final class ToolHandler {
         if (ModEnchantments.level(context.getLevel(), ModEnchantments.MIDAS, tool) <= 0) {
             return;
         }
-        if (drops.stream().anyMatch(ToolHandler::holdsContents)) {
+        if (drops.stream().anyMatch(ToolHandler::carriesData)) {
             return;
         }
         drops.clear();
@@ -186,15 +183,13 @@ public final class ToolHandler {
         *///?}
     }
 
-    private static boolean holdsContents(ItemStack stack) {
-        ItemContainerContents container = stack.get(DataComponents.CONTAINER);
-        if (container != null && container.nonEmptyItems().iterator().hasNext()) {
-            return true;
-        }
-        BundleContents bundle = stack.get(DataComponents.BUNDLE_CONTENTS);
-        if (bundle != null && !bundle.isEmpty()) {
-            return true;
-        }
-        return stack.has(DataComponents.CONTAINER_LOOT) || stack.has(DataComponents.BLOCK_ENTITY_DATA);
+    /**
+     * A drop that remembers something: the items inside (a filled shulker box, a bundle, a chest that
+     * still has its loot table), a name, banner patterns, the bees in a nest, or a modded backpack
+     * that keeps its contents elsewhere under an ID. Plain drops, such as cobblestone or raw iron,
+     * carry nothing.
+     */
+    private static boolean carriesData(ItemStack stack) {
+        return !stack.getComponentsPatch().isEmpty();
     }
 }

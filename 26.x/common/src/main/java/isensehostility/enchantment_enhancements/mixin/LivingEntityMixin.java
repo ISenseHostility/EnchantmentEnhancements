@@ -21,7 +21,7 @@ public abstract class LivingEntityMixin {
 
     @Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
     private void enchantmentEnhancements$dodge(ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-        if (CombatHandler.tryDodge((LivingEntity) (Object) this, level, source)) {
+        if (CombatHandler.tryDodge((LivingEntity) (Object) this, level, source, amount)) {
             cir.setReturnValue(false);
         }
     }

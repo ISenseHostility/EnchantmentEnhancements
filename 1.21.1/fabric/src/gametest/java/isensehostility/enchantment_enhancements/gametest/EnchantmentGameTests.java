@@ -19,6 +19,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -43,6 +44,7 @@ import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -246,6 +248,35 @@ public class EnchantmentGameTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY_STRUCTURE)
+    public void dodgeSkipsHitsTheHurtCooldownIgnores(GameTestHelper helper) {
+        Zombie zombie = helper.spawn(EntityType.ZOMBIE, 3, 1, 3);
+        zombie.setNoAi(true);
+        zombie.setItemSlot(EquipmentSlot.LEGS, enchanted(helper, Items.IRON_LEGGINGS, ModEnchantments.DODGE, 4));
+        Player player = mockPlayer(helper);
+
+        int dodgedWeak = 0;
+        int dodgedHard = 0;
+        for (int i = 0; i < 400; i++) {
+            zombie.invulnerableTime = 0;
+            zombie.setHealth(zombie.getMaxHealth());
+            // Fall damage can't be dodged. It starts the hurt cooldown, with 5 as the hit to beat.
+            helper.assertTrue(zombie.hurt(helper.getLevel().damageSources().fall(), 5), "Fall damage should land");
+            // A weaker attack during the cooldown is ignored by vanilla, so it is never dodged.
+            if (CombatHandler.tryDodge(zombie, playerAttack(helper, player), 1)) {
+                dodgedWeak++;
+            }
+            // A harder one deals the difference, so it can still be dodged.
+            if (!zombie.hurt(playerAttack(helper, player), 10)) {
+                dodgedHard++;
+            }
+        }
+        helper.assertTrue(dodgedWeak == 0, "Hits the hurt cooldown ignores must not be dodged, dodged " + dodgedWeak + "/400");
+        // Dodge IV is 60%: expect ~240 of 400.
+        helper.assertTrue(dodgedHard > 190 && dodgedHard < 290, "Harder hits during the cooldown should still be dodged, dodged " + dodgedHard + "/400");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
     public void reflectionUsesHighestLevel(GameTestHelper helper) {
         Player player = mockPlayer(helper);
         // Four pieces of Reflection II used to reflect 200% of the damage; now it is 50%.
@@ -270,6 +301,21 @@ public class EnchantmentGameTests implements FabricGameTest {
         Player attacker2 = mockPlayer(helper);
         absorbing.hurt(playerAttack(helper, attacker2), 4);
         helper.assertTrue(near(attacker2.getMaxHealth() - attacker2.getHealth(), 1), "Absorbed hits should still be reflected");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void reflectionOnlyHealsWhenTheHitLands(GameTestHelper helper) {
+        Player player = mockPlayer(helper);
+        player.setItemSlot(EquipmentSlot.CHEST, enchanted(helper, Items.LEATHER_CHESTPLATE, ModEnchantments.REFLECTION, 2));
+        // The reflected hit can't hurt an invulnerable attacker (as with creative mode or a dodge).
+        Player attacker = mockPlayer(helper);
+        attacker.setInvulnerable(true);
+
+        float before = player.getHealth();
+        player.hurt(playerAttack(helper, attacker), 4);
+        helper.assertTrue(near(attacker.getHealth(), attacker.getMaxHealth()), "The invulnerable attacker should take no damage");
+        helper.assertTrue(near(player.getHealth(), before - 4), "Reflection must not heal when the reflected hit does not land, health " + player.getHealth());
         helper.succeed();
     }
 
@@ -788,6 +834,23 @@ public class EnchantmentGameTests implements FabricGameTest {
         List<ItemStack> drops = new ArrayList<>(List.of(backpack));
         ToolHandler.applyMidas(context, drops);
         helper.assertTrue(drops.size() == 1 && drops.get(0) == backpack, "Drops holding items should be left alone, got " + drops);
+
+        // So is any drop with data of its own: a backpack that keeps its contents elsewhere under an
+        // ID, or a named block. A plain drop in the same place still turns into gold.
+        ItemStack linkedBackpack = new ItemStack(Items.CHEST);
+        CompoundTag link = new CompoundTag();
+        link.putString("storage_id", UUID.nameUUIDFromBytes("backpack".getBytes()).toString());
+        linkedBackpack.set(DataComponents.CUSTOM_DATA, CustomData.of(link));
+        ItemStack named = new ItemStack(Items.FURNACE);
+        named.set(DataComponents.CUSTOM_NAME, Component.literal("Smeltery"));
+        for (ItemStack kept : List.of(linkedBackpack, named)) {
+            List<ItemStack> keptDrops = new ArrayList<>(List.of(kept));
+            ToolHandler.applyMidas(context, keptDrops);
+            helper.assertTrue(keptDrops.size() == 1 && keptDrops.get(0) == kept, "Drops with data of their own should be left alone, got " + keptDrops);
+        }
+        List<ItemStack> plainDrops = new ArrayList<>(List.of(new ItemStack(Items.COBBLESTONE)));
+        ToolHandler.applyMidas(context, plainDrops);
+        helper.assertTrue(plainDrops.size() == 1 && plainDrops.get(0).is(Items.GOLD_NUGGET), "Plain drops should still turn into gold, got " + plainDrops);
         helper.succeed();
     }
 

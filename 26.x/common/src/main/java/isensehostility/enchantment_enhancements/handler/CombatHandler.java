@@ -1,6 +1,7 @@
 package isensehostility.enchantment_enhancements.handler;
 
 import isensehostility.enchantment_enhancements.effect.EquipmentEffects;
+import isensehostility.enchantment_enhancements.mixin.LivingEntityAccessor;
 import isensehostility.enchantment_enhancements.registry.ModEffects;
 import isensehostility.enchantment_enhancements.registry.ModEnchantments;
 import net.minecraft.core.particles.ParticleTypes;
@@ -53,11 +54,13 @@ public final class CombatHandler {
     /**
      * Dodge: a chance, from the leggings, to avoid an attack (15% per level, at most 60%). Runs at the
      * start of {@code hurtServer}, so a dodged hit has no knockback, red flash or invulnerability
-     * frames. Only attacks from an entity can be dodged; falling, fire, the void and /kill cannot.
+     * frames. Only attacks from an entity can be dodged; falling, fire, the void and /kill cannot, and
+     * neither can a hit the hurt cooldown is about to ignore.
      */
-    public static boolean tryDodge(LivingEntity victim, ServerLevel level, DamageSource source) {
+    public static boolean tryDodge(LivingEntity victim, ServerLevel level, DamageSource source, float amount) {
         if (source.getEntity() == null || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
-                || victim.isInvulnerableTo(level, source) || victim.isDeadOrDying()) {
+                || victim.isInvulnerableTo(level, source) || victim.isDeadOrDying()
+                || ignoredByHurtCooldown(victim, source, amount)) {
             return false;
         }
         float chance = dodgeChance(level, victim, source);
@@ -67,6 +70,20 @@ public final class CombatHandler {
         level.sendParticles(ParticleTypes.CLOUD, victim.getX(), victim.getY() + victim.getBbHeight() / 2, victim.getZ(), 20, 0.4, 0.5, 0.4, 0.05);
         level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, victim.getSoundSource(), 1.0F, 1.4F);
         return true;
+    }
+
+    /**
+     * Whether vanilla is about to ignore this hit: for half a second after a hit, an entity only
+     * takes damage from harder hits. Such a hit misses anyway, so there is nothing to dodge.
+     */
+    private static boolean ignoredByHurtCooldown(LivingEntity victim, DamageSource source, float amount) {
+        //? if >=26.4 {
+        int cooldown = victim.damageCooldownTime;
+        //?} else {
+        /*int cooldown = victim.invulnerableTime;
+        *///?}
+        return cooldown > 10 && !source.is(DamageTypeTags.BYPASSES_COOLDOWN)
+                && modifyIncomingDamage(victim, source, amount) <= ((LivingEntityAccessor) victim).enchantmentEnhancements$getLastHurt();
     }
 
     /**
@@ -104,8 +121,11 @@ public final class CombatHandler {
             float share = reflectionShare(level, player, source);
             if (share > 0.0F) {
                 float reflected = dealt * share;
-                attacker.hurtServer(level, player.damageSources().thorns(player), reflected);
-                player.heal(reflected);
+                // Only heal when the hit lands: not when the attacker is invulnerable, in creative
+                // mode or dodges it.
+                if (attacker.hurtServer(level, player.damageSources().thorns(player), reflected)) {
+                    player.heal(reflected);
+                }
             }
         }
     }

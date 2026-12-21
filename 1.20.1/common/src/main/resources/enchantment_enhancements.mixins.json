@@ -8,6 +8,7 @@
     "AbstractArrowMixin",
     "EnchantmentHelperMixin",
     "ItemEntityMixin",
+    "LivingEntityAccessor",
     "LivingEntityMixin",
     "PlayerMixin",
     "ServerPlayerGameModeMixin"

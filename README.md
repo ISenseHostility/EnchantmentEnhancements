@@ -77,13 +77,18 @@ before you pick that third option.
 | <img src="docs/images/enchantments/detonation.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Detonation** | III | Tools, swords, tridents | When the item despawns on the ground, it explodes. Higher levels make a bigger blast, which only breaks blocks when `mobGriefing` is on (and the config allows it). Can't be combined with Enduring. |
 | <img src="docs/images/enchantments/fading.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Fading** | II | Swords, axes, tridents | Whatever you hit turns invisible for 2 / 4 seconds. |
 | <img src="docs/images/enchantments/ignition.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Ignition** | III | Armor | When you are attacked, you and the attacker both catch fire for 2 / 3 / 4 seconds. Can't be combined with Fire Protection. |
-| <img src="docs/images/enchantments/midas.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Midas** | I | Pickaxes | Every block you mine drops a single gold nugget instead of its normal drops. Shulker boxes and other blocks that keep their items drop normally. |
+| <img src="docs/images/enchantments/midas.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Midas** | I | Pickaxes | Every block you mine drops a single gold nugget instead of its normal drops. Blocks whose drop remembers something, such as a filled shulker box, a named block or a modded backpack, drop normally. |
 | <img src="docs/images/enchantments/rusting.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Rusting** | I | Anything with durability | While equipped, the item loses durability every 10 seconds. |
 | <img src="docs/images/enchantments/weighing.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Weighing** | I | Boots | You move 15% slower while wearing them. |
 
 On Minecraft 26.1 and newer, everything that goes on swords also goes on spears.
 
 <img src="docs/images/headers/whats_new.png" alt="What's new" width="100%">
+
+**1.10.2** fixes three bugs on every long-term support version. Reflection only heals you when the
+damage it sends back lands, Curse of Midas leaves alone blocks whose drop remembers something (a
+name, banner patterns, a modded backpack's contents), and Dodge no longer triggers on hits that
+would have missed anyway. See the [changelog](CHANGELOG.md#1102) for details.
 
 **1.10.1** brings the mod to Minecraft 26.4.1 on Fabric, Forge and NeoForge. The 26.4 files now
 cover both 26.4 and 26.4.1. Nothing else changes, so the other versions stay on 1.10.0.
@@ -128,13 +133,13 @@ Install the mod on the server **and** on every client that joins it.
 
 | Minecraft | Mod version | Fabric | Forge | NeoForge | Java |
 |---|---|:-:|:-:|:-:|:-:|
-| 26.4, 26.4.1 | **1.10.1 (LTS)** | ✅ | ✅ | ✅ | 25 |
+| 26.4, 26.4.1 | **1.10.2 (LTS)** | ✅ | ✅ | ✅ | 25 |
 | 26.3 | 1.8.0 (no longer updated) | ✅ | ✅ | ✅ | 25 |
 | 26.2 | 1.8.0 (no longer updated) | ✅ | ❌ | ✅ | 25 |
-| 26.1.1, 26.1.2 | **1.10.0 (LTS)** | ✅ | ✅ | ✅ | 25 |
-| 26.1 | **1.10.0 (LTS)** | ✅ | ❌ | ✅ | 25 |
-| 1.21.1 | **1.10.0 (LTS)** | ✅ | ✅ | ✅ | 21 |
-| 1.20.1 | **1.10.0 (LTS)** | ✅ | ✅ | ❌ | 17 |
+| 26.1.1, 26.1.2 | **1.10.2 (LTS)** | ✅ | ✅ | ✅ | 25 |
+| 26.1 | **1.10.2 (LTS)** | ✅ | ❌ | ✅ | 25 |
+| 1.21.1 | **1.10.2 (LTS)** | ✅ | ✅ | ✅ | 21 |
+| 1.20.1 | **1.10.2 (LTS)** | ✅ | ✅ | ❌ | 17 |
 | 1.19.4 | 1.6.1 (no longer updated) | ❌ | ✅ | ❌ | 17 |
 
 **LTS** (long-term support) versions get every new release: features, fixes and compatibility
@@ -195,7 +200,7 @@ Heads only drop when the `doMobLoot` game rule is on.
 | Tag | Type | What it does | Holds by default |
 |---|---|---|---|
 | `sickle_crops` | Blocks | Extra crops Sickle harvests, once their `age` property is at its highest. Crops built on vanilla's crop block are harvested anyway. | Nether wart, cocoa |
-| `midas_immune` | Blocks | Blocks Curse of Midas leaves alone. A block whose drop keeps items inside it, such as a filled shulker box, is always left alone. | All shulker boxes |
+| `midas_immune` | Blocks | Blocks Curse of Midas leaves alone. A block whose drop carries data of its own, such as a filled shulker box, a name or a modded backpack's contents, is always left alone. | All shulker boxes |
 | `immune_to_rooting` | Entity types | Mobs Freeze and Paralysis can't hold in place. | Ender Dragon, Wither, `#c:bosses`, `#forge:bosses` |
 | `is_magic` | Damage types | Damage Magic Protection reduces. | Magic, indirect magic, dragon's breath, `#neoforge:is_magic`, `#c:is_magic` |
 | `bypasses_magic_protection` | Damage types | Damage Magic Protection never reduces, even when it is in `is_magic`. | Thorns, Wither effect, wither skulls |

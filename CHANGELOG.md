@@ -3,6 +3,25 @@
 All notable changes to Enchantment Enhancements. When a version is published, the publishing
 workflow copies its section from this file into the Modrinth and CurseForge changelog.
 
+## [1.10.2]
+
+A bug fix release for every long-term support version: Minecraft **1.20.1, 1.21.1, 26.1 (26.1 to
+26.1.2) and 26.4 (26.4 and 26.4.1)**.
+
+### Fixed
+
+- **Reflection** healed you even when the damage it sent back didn't land: when the attacker was
+  invulnerable, in creative mode, or dodged it with Dodge. You now only heal when the attacker is hurt.
+- **Curse of Midas** turned blocks that remember something into a gold nugget, and lost what they
+  remembered: a name, banner patterns, the bees in a nest, or the contents of a modded backpack that
+  keeps them elsewhere under an ID. A block whose drop carries data of its own now drops normally,
+  like a shulker box. Plain drops, such as cobblestone and ores, still turn into gold.
+- **Dodge** triggered on hits that would have missed anyway. For half a second after you are hurt,
+  weaker hits do nothing, but Dodge still rolled for them and showed its cloud and sound. It now
+  leaves those hits alone; a harder hit in that half second can still be dodged.
+- The descriptions of **Enduring** and **Sickle**, which mods such as Enchantment Descriptions show
+  in the tooltip, now say that Enduring items don't burn in fire or lava and that Sickle replants.
+
 ## [1.10.1]
 
 For Minecraft **26.4 and 26.4.1**. Only the 26.4 files are new: 1.20.1, 1.21.1 and 26.1 stay on

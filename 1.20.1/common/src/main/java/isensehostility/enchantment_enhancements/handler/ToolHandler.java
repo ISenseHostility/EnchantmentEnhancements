@@ -4,7 +4,6 @@ import isensehostility.enchantment_enhancements.registry.ModEnchantments;
 import isensehostility.enchantment_enhancements.registry.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -156,8 +155,8 @@ public final class ToolHandler {
     /**
      * Curse of Midas: whatever a cursed pickaxe mines drops a single gold nugget instead.
      * Blocks that would drop nothing still drop nothing. Blocks in
-     * {@code #enchantment_enhancements:midas_immune} (shulker boxes) and drops that hold other items,
-     * such as a filled shulker box or a modded backpack, are left alone so their contents survive.
+     * {@code #enchantment_enhancements:midas_immune} (shulker boxes) are left alone, and so is every
+     * block whose drop carries data of its own (see {@link #carriesData}), so nothing is lost with it.
      */
     public static void applyMidas(LootContext context, List<ItemStack> drops) {
         BlockState state = context.getParamOrNull(LootContextParams.BLOCK_STATE);
@@ -168,19 +167,20 @@ public final class ToolHandler {
         if (tool == null || ModEnchantments.level(ModEnchantments.MIDAS, tool) <= 0) {
             return;
         }
-        if (drops.stream().anyMatch(ToolHandler::holdsContents)) {
+        if (drops.stream().anyMatch(ToolHandler::carriesData)) {
             return;
         }
         drops.clear();
         drops.add(new ItemStack(Items.GOLD_NUGGET));
     }
 
-    /** Block entity data (a shulker box's items) or an item list (bundles, most backpacks). */
-    private static boolean holdsContents(ItemStack stack) {
+    /**
+     * A drop that remembers something in its NBT: the items inside (a filled shulker box, most
+     * backpacks), a name, banner patterns, the bees in a nest, or a modded backpack that keeps its
+     * contents elsewhere under an ID. Plain drops, such as cobblestone or raw iron, have no NBT.
+     */
+    private static boolean carriesData(ItemStack stack) {
         CompoundTag tag = stack.getTag();
-        if (tag == null) {
-            return false;
-        }
-        return tag.contains("BlockEntityTag", Tag.TAG_COMPOUND) || !tag.getList("Items", Tag.TAG_COMPOUND).isEmpty();
+        return tag != null && !tag.isEmpty();
     }
 }
