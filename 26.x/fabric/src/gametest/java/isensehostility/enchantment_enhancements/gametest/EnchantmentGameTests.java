@@ -328,7 +328,11 @@ public class EnchantmentGameTests {
         player.setItemSlot(EquipmentSlot.CHEST, enchanted(helper, Items.LEATHER_CHESTPLATE, ModEnchantments.REFLECTION, 2));
         // The reflected hit can't hurt an invulnerable attacker (as with creative mode or a dodge).
         Player attacker = mockPlayer(helper);
-        attacker.setInvulnerable(true);
+        //? if >=26.4 {
+        attacker.setPermanentlyInvulnerable(true);
+        //?} else {
+        /*attacker.setInvulnerable(true);
+        *///?}
 
         float before = player.getHealth();
         hurt(helper, player, playerAttack(helper, attacker), 4);
