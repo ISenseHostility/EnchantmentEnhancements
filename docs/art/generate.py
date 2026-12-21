@@ -428,7 +428,7 @@ def make_banner() -> Image.Image:
     for text, fill, text_color, dark in chips:
         x += chip(c, x, 66, text, fill, text_color, dark) + 4
 
-    version = 'MINECRAFT 1.20.1 * 1.21.1 * 26.1-26.4'
+    version = 'MINECRAFT 1.20.1 * 1.21.1 * 26.1-26.4.1'
     draw_text(c, version, (w - SMALL.width(version)) // 2, 82, font=SMALL, fill=hex_color('e4d4ff'),
               outline=INK)
 
