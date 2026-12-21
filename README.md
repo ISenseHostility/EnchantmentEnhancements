@@ -5,24 +5,24 @@
 </p>
 
 <p>
-<a href="https://modrinth.com/mod/enchantment-enhancements"><img src="docs/images/badges/download_modrinth.png" alt="Download on Modrinth" height="44"></a>
-<a href="https://www.curseforge.com/minecraft/mc-mods/enchantment-enhancements"><img src="docs/images/badges/download_curseforge.png" alt="Download on CurseForge" height="44"></a>
+<a href="https://modrinth.com/mod/enchantment-enhancements"><img src="docs/images/badges/download_modrinth.png" alt="Download on Modrinth" width="156" height="44"></a>
+<a href="https://www.curseforge.com/minecraft/mc-mods/enchantment-enhancements"><img src="docs/images/badges/download_curseforge.png" alt="Download on CurseForge" width="182" height="44"></a>
 </p>
 
 <p>
-<a href="https://fabricmc.net/"><img src="docs/images/badges/runs_on_fabric.png" alt="Runs on Fabric" height="44"></a>
-<a href="https://files.minecraftforge.net/"><img src="docs/images/badges/runs_on_forge.png" alt="Runs on Forge" height="44"></a>
-<a href="https://neoforged.net/"><img src="docs/images/badges/runs_on_neoforge.png" alt="Runs on NeoForge" height="44"></a>
-<a href="https://modrinth.com/mod/balm"><img src="docs/images/badges/requires_balm.png" alt="Requires Balm" height="44"></a>
-<a href="https://modrinth.com/mod/fabric-api"><img src="docs/images/badges/requires_fabric_api.png" alt="Requires Fabric API on Fabric" height="44"></a>
+<a href="https://fabricmc.net/"><img src="docs/images/badges/runs_on_fabric.png" alt="Runs on Fabric" width="130" height="44"></a>
+<a href="https://files.minecraftforge.net/"><img src="docs/images/badges/runs_on_forge.png" alt="Runs on Forge" width="122" height="44"></a>
+<a href="https://neoforged.net/"><img src="docs/images/badges/runs_on_neoforge.png" alt="Runs on NeoForge" width="158" height="44"></a>
+<a href="https://modrinth.com/mod/balm"><img src="docs/images/badges/requires_balm.png" alt="Requires Balm" width="126" height="44"></a>
+<a href="https://modrinth.com/mod/fabric-api"><img src="docs/images/badges/requires_fabric_api.png" alt="Requires Fabric API on Fabric" width="204" height="44"></a>
 </p>
 
 <p>
-<img src="docs/images/badges/pill_minecraft.png" alt="Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4.1" height="30">
-<img src="docs/images/badges/pill_lts.png" alt="LTS: 1.20.1, 1.21.1, 26.1 and 26.4" height="30">
-<img src="docs/images/badges/pill_loaders.png" alt="Loaders: Fabric, Forge, NeoForge" height="30">
-<img src="docs/images/badges/pill_side.png" alt="Install on client and server" height="30">
-<img src="docs/images/badges/pill_license.png" alt="License: GPL-3.0" height="30">
+<img src="docs/images/badges/pill_minecraft.png" alt="Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4.1" width="362" height="30">
+<img src="docs/images/badges/pill_lts.png" alt="LTS: 1.20.1, 1.21.1, 26.1 and 26.4" width="306" height="30">
+<img src="docs/images/badges/pill_loaders.png" alt="Loaders: Fabric, Forge, NeoForge" width="390" height="30">
+<img src="docs/images/badges/pill_side.png" alt="Install on client and server" width="254" height="30">
+<img src="docs/images/badges/pill_license.png" alt="License: GPL-3.0" width="194" height="30">
 </p>
 
 </div>
