@@ -14,7 +14,7 @@
 </p>
 
 <p>
-<img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/pill_minecraft.png" alt="Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4.1" width="362" height="30">
+<img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/pill_minecraft.png" alt="Minecraft 1.20.1, 1.21.1 and 26.1 to 26.4.1" width="374" height="30">
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/pill_lts.png" alt="LTS: 1.20.1, 1.21.1, 26.1 and 26.4" width="306" height="30">
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/pill_loaders.png" alt="Loaders: Fabric, Forge, NeoForge" width="390" height="30">
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/badges/pill_side.png" alt="Install on client and server" width="254" height="30">

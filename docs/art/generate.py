@@ -558,7 +558,7 @@ BADGES = {
 }
 
 PILLS = {
-    'minecraft': ('MINECRAFT', '1.20.1 * 1.21.1 * 26.1-26.4', '5ab552', '2c6a28', 'ffffff'),
+    'minecraft': ('MINECRAFT', '1.20.1 * 1.21.1 * 26.1-26.4.1', '5ab552', '2c6a28', 'ffffff'),
     'loaders': ('LOADERS', 'FABRIC * FORGE * NEOFORGE', 'f0c040', '9a7414', '2a1f08'),
     'license': ('LICENSE', 'GPL-3.0', 'a070e8', '5a2fa0', 'ffffff'),
     'side': ('SIDE', 'CLIENT & SERVER', '45a8d0', '1f5f7f', 'ffffff'),
