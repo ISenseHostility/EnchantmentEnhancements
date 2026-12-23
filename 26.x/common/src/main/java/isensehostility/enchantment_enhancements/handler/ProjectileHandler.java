@@ -63,7 +63,7 @@ public final class ProjectileHandler {
         // Only players break blocks; mobs that spawn with the enchantment respect mobGriefing.
         Entity owner = arrow.getOwner();
         Level.ExplosionInteraction interaction;
-        if (!EnchantmentEnhancementsConfig.explosionsBreakBlocks()) {
+        if (!EnchantmentEnhancementsConfig.explosiveTipBreaksBlocks()) {
             interaction = Level.ExplosionInteraction.NONE;
         } else {
             interaction = owner instanceof Player ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.MOB;

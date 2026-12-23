@@ -8,6 +8,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.Block;
 
 /**
@@ -26,6 +27,17 @@ public final class ModTags {
     public static final TagKey<Block> MIDAS_IMMUNE = create(Registries.BLOCK, "midas_immune");
     /** Crops Sickle harvests on top of every {@code CropBlock}. Contains nether wart and cocoa. */
     public static final TagKey<Block> SICKLE_CROPS = create(Registries.BLOCK, "sickle_crops");
+    /**
+     * Crops Sickle never harvests or replants, though they are crops: Farmer's Delight tomato vines,
+     * which are picked by hand and would be destroyed.
+     */
+    public static final TagKey<Block> SICKLE_IGNORES = create(Registries.BLOCK, "sickle_ignores");
+
+    /**
+     * Enchantments mobs never spawn with and villagers never put on the gear they sell: Dodge,
+     * Explosive Tip, Freeze and Paralysis. The enchanting table, loot and enchanted books still have them.
+     */
+    public static final TagKey<Enchantment> NOT_ON_MOB_OR_TRADED_GEAR = create(Registries.ENCHANTMENT, "not_on_mob_or_traded_gear");
 
     // Items that accept the enchantments on top of the vanilla item classes, for modded weapons and
     // tools that don't extend them. They include the loaders' common tool tags.

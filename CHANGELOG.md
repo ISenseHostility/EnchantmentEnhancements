@@ -3,6 +3,53 @@
 All notable changes to Enchantment Enhancements. When a version is published, the publishing
 workflow copies its section from this file into the Modrinth and CurseForge changelog.
 
+## [1.11.0]
+
+For every long-term support version: Minecraft **1.20.1, 1.21.1, 26.1 (26.1 to 26.1.2) and 26.4
+(26.4 and 26.4.1)**.
+
+### Added
+
+- **Rooted**, a new effect from Paralysis and Freeze, replaces the Slowness XXXI they gave before.
+  A rooted mob or player can't walk, jump, fly, swim, glide or be knocked back, but still falls.
+  It holds phantoms, ghasts and other flying mobs in place, which Slowness never did. Drinking milk
+  doesn't end it early. When the target rides something, its mount is rooted too, so it can't ride
+  away. It shows in the effect list with its own icon.
+- **Thrown tridents** count for Beheading, Paralysis and Curse of Fading, the same as a melee hit
+  with the trident.
+- **Dropper** loot for more mobs: blazes (blaze powder, and a blaze rod at level II), ghasts
+  (gunpowder, ghast tear), guardians (prismarine shards, prismarine crystals), witches (redstone,
+  glowstone dust), breezes on 1.21.1 and newer (wind charges, a breeze rod), creepers (gunpowder) and
+  piglins (gold nuggets).
+- **Config**: `explosiveTipBreaksBlocks` and `detonationBreaksBlocks` choose which explosions break
+  blocks. `explosionsBreakBlocks` stays as the switch for both.
+- **Config on 1.20.1**: the strengths of the enchantments are options now, as data packs can
+  already change them on 1.21.1 and 26.x. That covers Dodge's chance and cap, Reflection's share and
+  cap, Berserker's damage, Scared's speed boost, the Paralysis and Freeze durations and cooldowns,
+  Dropper's cooldown, the explosion powers of Explosive Tip and Curse of Detonation, Curse of Fading's
+  invisibility, Curse of Rusting's interval and damage, and Curse of Weighing's slowdown. Every
+  option defaults to the old value.
+- **Tag** `enchantment_enhancements:sickle_ignores`: crops Sickle never harvests or replants. It
+  holds Farmer's Delight's tomato vines, which are picked by hand.
+- **Compatibility** with more mods, through optional tag entries that do nothing without the mod.
+  Bosses from L_Ender's Cataclysm, Bosses of Mass Destruction, Mowzie's Mobs and Twilight Forest
+  can't be rooted. Magic Protection reduces the spells of Iron's Spells 'n Spellbooks and Ars
+  Nouveau. Curse of Midas leaves Sophisticated Backpacks and Traveler's Backpack alone.
+
+### Changed
+
+- Mobs no longer spawn with **Dodge, Explosive Tip, Freeze or Paralysis**, and villagers no longer
+  sell gear that has them. A skeleton with a Freeze bow could hold you in place over and over. They
+  still come from the enchanting table, loot and enchanted books, the librarians' included. On
+  1.21.1 and 26.x they are out of `#minecraft:non_treasure` and listed in `in_enchanting_table`,
+  `on_random_loot` and `tradeable` instead; on 1.20.1 the new enchantment tag
+  `enchantment_enhancements:not_on_mob_or_traded_gear` keeps them off mob and traded gear.
+- **Sickle** takes the seed it replants with out of the crop's loot, before anything drops. It now
+  also replants with mods that put drops straight into your inventory. When a crop can't be
+  replanted, the seed drops instead of being lost.
+- **Dropper** on 1.20.1 reacts to every hit from an attacker, as it does on 1.21.1 and 26.x. That
+  includes fireballs, potions and explosions, not only melee hits and arrows.
+
 ## [1.10.2]
 
 A bug fix release for every long-term support version: Minecraft **1.20.1, 1.21.1, 26.1 (26.1 to

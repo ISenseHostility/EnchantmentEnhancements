@@ -6,6 +6,7 @@
   "mixins": [
     "AbstractArrowMixin",
     "EnchantmentHelperMixin",
+    "EntityMixin",
     "ItemEntityMixin",
     "LivingEntityAccessor",
     "LivingEntityMixin",

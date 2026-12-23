@@ -40,10 +40,23 @@
           "max_amplifier": 0.0
         },
         "requirements": {
-          "type": "minecraft:damage_source_properties",
-          "predicate": {
-            "is_direct": true
-          }
+          "type": "minecraft:any_of",
+          "terms": [
+            {
+              "type": "minecraft:damage_source_properties",
+              "predicate": {
+                "is_direct": true
+              }
+            },
+            {
+              "type": "minecraft:damage_source_properties",
+              "predicate": {
+                "direct_entity": {
+                  "minecraft:entity_type": "minecraft:trident"
+                }
+              }
+            }
+          ]
         }
       }
     ]

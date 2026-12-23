@@ -10,6 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 import java.util.List;
+import java.util.function.BiConsumer;
 *///?}
 
 /**
@@ -31,8 +32,11 @@ public final class ModEventHandlers {
         //? if >=26.4 {
         Balm.lootModifiers().registerLootModifier(EnchantmentEnhancements.id("midas"),
                 (context, loot, lootTableId) -> ToolHandler.applyMidas(context, loot));
+        Balm.lootModifiers().registerLootModifier(EnchantmentEnhancements.id("sickle_replant"),
+                (context, loot, lootTableId) -> ToolHandler.takeReplantSeed(context, loot));
         //?} else {
-        /*Balm.lootModifiers().registerLootModifier(EnchantmentEnhancements.id("midas"), new MidasLootModifier());
+        /*Balm.lootModifiers().registerLootModifier(EnchantmentEnhancements.id("midas"), new LootModifier(ToolHandler::applyMidas));
+        Balm.lootModifiers().registerLootModifier(EnchantmentEnhancements.id("sickle_replant"), new LootModifier(ToolHandler::takeReplantSeed));
         *///?}
     }
 
@@ -40,10 +44,10 @@ public final class ModEventHandlers {
     /*// A class rather than a lambda: Balm 26.1.0.x declares apply(LootContext, List) as the only
     // method, while Balm 26.1.2.x calls a new overload whose default falls back to this one.
     // Overriding it works with both.
-    private static final class MidasLootModifier implements BalmLootModifier {
+    private record LootModifier(BiConsumer<LootContext, List<ItemStack>> action) implements BalmLootModifier {
         @Override
         public void apply(LootContext context, List<ItemStack> loot) {
-            ToolHandler.applyMidas(context, loot);
+            action.accept(context, loot);
         }
     }
     *///?}

@@ -10,8 +10,14 @@ import net.blay09.mods.balm.api.config.reflection.Config;
  */
 @Config(EnchantmentEnhancements.MOD_ID)
 public class EnchantmentEnhancementsConfig {
-    @Comment("Whether Explosive Tip arrows and Curse of Detonation break blocks. When true, players' Explosive Tip arrows break blocks like TNT, and mobs' arrows and Curse of Detonation follow the mobGriefing game rule. When false, the explosions still hurt entities but never break blocks.")
+    @Comment("Whether this mod's explosions may break blocks at all. When false, Explosive Tip arrows and Curse of Detonation never break blocks, whatever the two options below say; the explosions still hurt entities.")
     public boolean explosionsBreakBlocks = true;
+
+    @Comment("Whether Explosive Tip arrows break blocks. Players' arrows break blocks like TNT, and mobs' arrows follow the mobGriefing game rule. When false, the explosions still hurt entities.")
+    public boolean explosiveTipBreaksBlocks = true;
+
+    @Comment("Whether Curse of Detonation breaks blocks when the cursed item explodes. Follows the mobGriefing game rule. When false, the explosion still hurts entities.")
+    public boolean detonationBreaksBlocks = true;
 
     static void register() {
         Balm.getConfig().registerConfig(EnchantmentEnhancementsConfig.class);
@@ -21,7 +27,15 @@ public class EnchantmentEnhancementsConfig {
         return Balm.getConfig().getActiveConfig(EnchantmentEnhancementsConfig.class);
     }
 
-    public static boolean explosionsBreakBlocks() {
-        return active().explosionsBreakBlocks;
+    /** Whether Explosive Tip arrows may break blocks: both the master switch and its own option. */
+    public static boolean explosiveTipBreaksBlocks() {
+        EnchantmentEnhancementsConfig config = active();
+        return config.explosionsBreakBlocks && config.explosiveTipBreaksBlocks;
+    }
+
+    /** Whether Curse of Detonation may break blocks: both the master switch and its own option. */
+    public static boolean detonationBreaksBlocks() {
+        EnchantmentEnhancementsConfig config = active();
+        return config.explosionsBreakBlocks && config.detonationBreaksBlocks;
     }
 }

@@ -27,6 +27,10 @@ final class EntityTimers {
         times.remove(entity);
     }
 
+    boolean isEmpty() {
+        return times.isEmpty();
+    }
+
     /** Whether a time was stored for the entity less than {@code ticks} ticks before {@code now}. */
     boolean isWithin(Entity entity, long now, long ticks) {
         Long time = times.get(entity);

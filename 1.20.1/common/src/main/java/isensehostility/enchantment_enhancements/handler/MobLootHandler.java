@@ -11,12 +11,16 @@ import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.PolarBear;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
+import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Ghast;
+import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.entity.monster.MagmaCube;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.entity.monster.Spider;
+import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.monster.WitherSkeleton;
 import net.minecraft.world.entity.monster.Zoglin;
 import net.minecraft.world.entity.monster.Zombie;
@@ -93,20 +97,26 @@ public final class MobLootHandler {
             new Fallback(IronGolem.class, "iron_golem"),
             new Fallback(PolarBear.class, "polar_bear"),
             new Fallback(Hoglin.class, "hoglin"),
-            new Fallback(Phantom.class, "phantom")
+            new Fallback(Phantom.class, "phantom"),
+            new Fallback(Blaze.class, "blaze"),
+            new Fallback(Ghast.class, "ghast"),
+            new Fallback(Guardian.class, "guardian"),
+            new Fallback(Witch.class, "witch"),
+            new Fallback(Creeper.class, "creeper"),
+            new Fallback(AbstractPiglin.class, "piglin")
     );
 
     private MobLootHandler() {
     }
 
     /** Beheading: rolls the victim's Beheading table with the killer's weapon as the tool. */
-    public static void dropBeheadingLoot(LivingEntity victim, ServerLevel level, DamageSource source, Player killer) {
+    public static void dropBeheadingLoot(LivingEntity victim, ServerLevel level, DamageSource source, Player killer, ItemStack weapon) {
         table(level, victim, BEHEADING, BEHEADING_FALLBACKS).ifPresent(id -> {
             LootParams params = new LootParams.Builder(level)
                     .withParameter(LootContextParams.THIS_ENTITY, victim)
                     .withParameter(LootContextParams.ORIGIN, victim.position())
                     .withParameter(LootContextParams.DAMAGE_SOURCE, source)
-                    .withParameter(LootContextParams.TOOL, killer.getMainHandItem())
+                    .withParameter(LootContextParams.TOOL, weapon)
                     .withOptionalParameter(LootContextParams.KILLER_ENTITY, source.getEntity())
                     .withOptionalParameter(LootContextParams.DIRECT_KILLER_ENTITY, source.getDirectEntity())
                     .withParameter(LootContextParams.LAST_DAMAGE_PLAYER, killer)

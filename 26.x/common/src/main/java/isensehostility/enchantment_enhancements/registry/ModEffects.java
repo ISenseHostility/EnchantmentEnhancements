@@ -5,15 +5,21 @@ import isensehostility.enchantment_enhancements.effect.AttackerDrops;
 import isensehostility.enchantment_enhancements.effect.ExplosionEffect;
 import isensehostility.enchantment_enhancements.effect.LowHealthDamage;
 import isensehostility.enchantment_enhancements.effect.RootEffect;
+import isensehostility.enchantment_enhancements.effect.RootedMobEffect;
 import net.blay09.mods.balm.core.BalmRegistrars;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.enchantment.ConditionalEffect;
 import net.minecraft.world.item.enchantment.effects.EnchantmentValueEffect;
 import net.minecraft.world.level.storage.loot.Validatable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * The mod's enchantment effect component types and entity effect types, used in the
@@ -50,6 +56,10 @@ public final class ModEffects {
     /** {@code enchantment_enhancements:despawn_explosion}: the item explodes when it despawns as a dropped item. */
     public static final DataComponentType<ExplosionEffect> DESPAWN_EXPLOSION = DataComponentType.<ExplosionEffect>builder().persistent(ExplosionEffect.CODEC).build();
 
+    /** Looks up the Rooted mob effect: set when it is registered, see {@link #rooted()}. */
+    private static @Nullable Supplier<Holder<MobEffect>> rootedLookup;
+    private static @Nullable Holder<MobEffect> rooted;
+
     private ModEffects() {
     }
 
@@ -69,5 +79,27 @@ public final class ModEffects {
             registrar.register("despawn_explosion", id -> DESPAWN_EXPLOSION);
         });
         registrars.registrar(Registries.ENCHANTMENT_ENTITY_EFFECT_TYPE, registrar -> registrar.register("root", id -> RootEffect.CODEC));
+        //? if >=26.4 {
+        // On Forge the holder only exists once the registry is filled, after the mod is constructed.
+        registrars.registrar(Registries.MOB_EFFECT, registrar -> rootedLookup = registrar.register("rooted", id -> new RootedMobEffect())::asHolder);
+        //?} else {
+        /*registrars.registrar(Registries.MOB_EFFECT, registrar -> {
+            Holder<MobEffect> holder = registrar.register("rooted", id -> new RootedMobEffect());
+            rootedLookup = () -> holder;
+        });
+        *///?}
+    }
+
+    /**
+     * The Rooted mob effect that Paralysis and Freeze give: the entity can't move itself (see
+     * {@link RootedMobEffect}). Null until the mob effect registry is filled.
+     */
+    public static @Nullable Holder<MobEffect> rooted() {
+        if (rooted == null && rootedLookup != null) {
+            // The registry's own holder. On Forge, Balm hands out a stand-in that isn't equal to
+            // it, and the effects an entity loads from a save or the client is sent are keyed by it.
+            rooted = BuiltInRegistries.MOB_EFFECT.wrapAsHolder(rootedLookup.get().value());
+        }
+        return rooted;
     }
 }

@@ -13,6 +13,11 @@ import java.util.WeakHashMap;
 final class EntityTimers {
     private final Map<Entity, Long> times = new WeakHashMap<>();
 
+    /** Whether no entity has a time, so callers can skip work on every tick. */
+    boolean isEmpty() {
+        return times.isEmpty();
+    }
+
     /** The time stored for the entity, or {@code fallback} if there is none. */
     long get(Entity entity, long fallback) {
         Long time = times.get(entity);

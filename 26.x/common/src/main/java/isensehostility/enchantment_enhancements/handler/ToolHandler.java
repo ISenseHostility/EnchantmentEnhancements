@@ -6,19 +6,19 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.context.ContextKey;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collections;
@@ -35,7 +35,18 @@ public final class ToolHandler {
     /** Crops a player is breaking with a Sickle hoe, to replant once they are broken. */
     private static final Map<BlockPos, Replant> PENDING_REPLANTS = new HashMap<>();
 
-    private record Replant(BlockState young, Item seed) {
+    /** A crop to replant: the block it was, how it is planted, and the seed for it once one is taken from the loot. */
+    private static final class Replant {
+        private final Block crop;
+        private final BlockState young;
+        private final Item seed;
+        private boolean seedTaken;
+
+        private Replant(Block crop, BlockState young, Item seed) {
+            this.crop = crop;
+            this.young = young;
+            this.seed = seed;
+        }
     }
 
     private ToolHandler() {
@@ -84,7 +95,7 @@ public final class ToolHandler {
             Item seed = state.getBlock().asItem();
             BlockState young = youngState(state);
             if (seed != Items.AIR && young != null) {
-                replant = new Replant(young, seed);
+                replant = new Replant(state.getBlock(), young, seed);
             }
         }
         if (replant != null) {
@@ -95,26 +106,47 @@ public final class ToolHandler {
     }
 
     /**
-     * Sickle replanting, step 2: called when the player is done breaking the block. If the crop is
-     * gone and dropped its seed, one seed is taken from the drops and planted where it grew. No
-     * seed in the drops (creative mode, or a mod that moved the drops), no replanting.
+     * Sickle replanting, step 2: a loot modifier, called while the broken crop's loot is rolled. One
+     * seed is taken out of the loot to plant. Taking it here, before the drops exist, works with mods
+     * that put the drops straight into an inventory. No seed in the loot (creative mode), no replanting.
+     */
+    public static void takeReplantSeed(LootContext context, List<ItemStack> loot) {
+        if (PENDING_REPLANTS.isEmpty()) {
+            return;
+        }
+        Vec3 origin = optional(context, LootContextParams.ORIGIN);
+        BlockState state = optional(context, LootContextParams.BLOCK_STATE);
+        if (origin == null || state == null) {
+            return;
+        }
+        Replant replant = PENDING_REPLANTS.get(BlockPos.containing(origin));
+        if (replant == null || replant.seedTaken || !state.is(replant.crop)) {
+            return;
+        }
+        for (ItemStack stack : loot) {
+            if (stack.is(replant.seed)) {
+                stack.shrink(1);
+                replant.seedTaken = true;
+                break;
+            }
+        }
+        loot.removeIf(ItemStack::isEmpty);
+    }
+
+    /**
+     * Sickle replanting, step 3: called when the player is done breaking the block. If the crop is
+     * gone, the seed taken from its loot is planted where it grew; if it can't be planted there any
+     * more, the seed drops instead, so it is never lost.
      */
     public static void afterPlayerBreaksBlock(ServerLevel level, BlockPos pos) {
         Replant replant = PENDING_REPLANTS.remove(pos);
-        if (replant == null || !level.getBlockState(pos).isAir() || !replant.young().canSurvive(level, pos)) {
+        if (replant == null || !replant.seedTaken) {
             return;
         }
-        for (ItemEntity drop : level.getEntitiesOfClass(ItemEntity.class, new AABB(pos),
-                item -> item.tickCount == 0 && !item.isRemoved() && item.getItem().is(replant.seed()))) {
-            ItemStack rest = drop.getItem().copy();
-            rest.shrink(1);
-            if (rest.isEmpty()) {
-                drop.discard();
-            } else {
-                drop.setItem(rest);
-            }
-            level.setBlockAndUpdate(pos, replant.young());
-            return;
+        if (level.getBlockState(pos).isAir() && replant.young.canSurvive(level, pos)) {
+            level.setBlockAndUpdate(pos, replant.young);
+        } else {
+            Block.popResource(level, pos, new ItemStack(replant.seed));
         }
     }
 
@@ -136,9 +168,12 @@ public final class ToolHandler {
         return null;
     }
 
-    /** Every {@code CropBlock}, plus the blocks in {@code #enchantment_enhancements:sickle_crops}. */
+    /**
+     * Every {@code CropBlock}, plus the blocks in {@code #enchantment_enhancements:sickle_crops}, minus
+     * those in {@code #enchantment_enhancements:sickle_ignores}.
+     */
     private static boolean isCrop(BlockState state) {
-        return state.getBlock() instanceof CropBlock || state.is(ModTags.SICKLE_CROPS);
+        return (state.getBlock() instanceof CropBlock || state.is(ModTags.SICKLE_CROPS)) && !state.is(ModTags.SICKLE_IGNORES);
     }
 
     /**

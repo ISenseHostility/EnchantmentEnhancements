@@ -18,7 +18,7 @@
 <li><strong>18 new enchantments</strong>: 12 to hunt for and 6 curses to avoid.</li>
 <li><strong>Plays like vanilla</strong>: enchanting table, anvil, villager trades and loot all work as you'd expect, and each enchantment only goes on the items it makes sense for.</li>
 <li><strong>Fabric, Forge and NeoForge</strong> from a single codebase, built on <a href="https://www.curseforge.com/minecraft/mc-mods/balm">Balm</a>.</li>
-<li><strong>Data-driven on 1.21.1 and 26.x</strong>: levels, costs, weights, items and strengths (Dodge's chance, Berserker's damage, explosion power, cooldowns and more) live in JSON, so a data pack can rebalance anything.</li>
+<li><strong>Data-driven on 1.21.1 and 26.x</strong>: levels, costs, weights, items and strengths (Dodge's chance, Berserker's damage, explosion power, cooldowns and more) live in JSON, so a data pack can rebalance anything. On 1.20.1 the strengths are config options.</li>
 <li><strong>Works with other mods</strong>: heads and drops for modded mobs, modded crops, bosses and magic damage are all set through loot tables and tags.</li>
 <li><strong>Long-term support</strong> for Minecraft 1.20.1, 1.21.1, 26.1 and 26.4.</li>
 <li><strong>No new blocks or items</strong>: drop it in and play. An optional server config can stop the explosions from breaking blocks. Install the mod on both the client and the server.</li>
@@ -38,7 +38,7 @@
 <td style="white-space: nowrap;"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/beheading.png" alt="" width="32" height="32" style="vertical-align: middle;"> <strong>Beheading</strong></td>
 <td style="text-align: center;">III</td>
 <td>Swords, axes, tridents</td>
-<td>Mobs and players you kill have a 20% chance per level to drop their head. Wither skeletons get +3% per level on top of the normal skull chance, and the Ender Dragon drops its head 50% / 75% / 100% of the time.</td>
+<td>Mobs and players you kill, in melee or with a thrown trident, have a 20% chance per level to drop their head. Wither skeletons get +3% per level on top of the normal skull chance, and the Ender Dragon drops its head 50% / 75% / 100% of the time.</td>
 </tr>
 <tr>
 <td style="white-space: nowrap;"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/berserker.png" alt="" width="32" height="32" style="vertical-align: middle;"> <strong>Berserker</strong></td>
@@ -56,7 +56,7 @@
 <td style="white-space: nowrap;"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/dropper.png" alt="" width="32" height="32" style="vertical-align: middle;"> <strong>Dropper</strong></td>
 <td style="text-align: center;">II</td>
 <td>Chestplates</td>
-<td>Mobs that hit you drop some of their loot: string from spiders, bones from skeletons, ender pearls from endermen and more. Level II drops extra items. At most once every 10 seconds. Can't be combined with Thorns.</td>
+<td>Mobs that hit you drop some of their loot: string from spiders, bones from skeletons, ender pearls from endermen, blaze powder from blazes, redstone from witches and more. Level II drops extra items. At most once every 10 seconds. Can't be combined with Thorns.</td>
 </tr>
 <tr>
 <td style="white-space: nowrap;"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/enduring.png" alt="" width="32" height="32" style="vertical-align: middle;"> <strong>Enduring</strong></td>
@@ -74,7 +74,7 @@
 <td style="white-space: nowrap;"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/freeze.png" alt="" width="32" height="32" style="vertical-align: middle;"> <strong>Freeze</strong></td>
 <td style="text-align: center;">I</td>
 <td>Bows, crossbows</td>
-<td>Arrows freeze their target in place for 5 seconds, covered in frost (for show: no freezing damage), at most once every 10 seconds per target. Bosses are immune.</td>
+<td>Arrows root their target for 5 seconds, covered in frost (for show: no freezing damage), at most once every 10 seconds per target. Bosses are immune.</td>
 </tr>
 <tr>
 <td style="white-space: nowrap;"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/magic_protection.png" alt="" width="32" height="32" style="vertical-align: middle;"> <strong>Magic Protection</strong></td>
@@ -86,7 +86,7 @@
 <td style="white-space: nowrap;"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/paralysis.png" alt="" width="32" height="32" style="vertical-align: middle;"> <strong>Paralysis</strong></td>
 <td style="text-align: center;">I</td>
 <td>Swords, tridents</td>
-<td>Melee hits stop the target in its tracks for 1.5 seconds, at most once every 5 seconds per target. Bosses are immune.</td>
+<td>Melee hits and thrown tridents root the target for 1.5 seconds, at most once every 5 seconds per target. Bosses are immune.</td>
 </tr>
 <tr>
 <td style="white-space: nowrap;"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/reflection.png" alt="" width="32" height="32" style="vertical-align: middle;"> <strong>Reflection</strong></td>
@@ -129,7 +129,7 @@
 <td style="white-space: nowrap;"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/fading.png" alt="" width="32" height="32" style="vertical-align: middle;"> <strong>Curse of Fading</strong></td>
 <td style="text-align: center;">II</td>
 <td>Swords, axes, tridents</td>
-<td>Whatever you hit turns invisible for 2 / 4 seconds.</td>
+<td>Whatever you hit, in melee or with a thrown trident, turns invisible for 2 / 4 seconds.</td>
 </tr>
 <tr>
 <td style="white-space: nowrap;"><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/ignition.png" alt="" width="32" height="32" style="vertical-align: middle;"> <strong>Curse of Ignition</strong></td>
@@ -158,7 +158,10 @@
 </tbody>
 </table>
 <p>On Minecraft 26.1 and newer, everything that goes on swords also goes on spears.</p>
+<p><strong>Rooted.</strong> Paralysis and Freeze root their target: it can't walk, jump, fly, swim, glide or be knocked back, but it still falls, and drinking milk doesn't end it early. A mount is rooted with its rider.</p>
+<p><strong>Mob and villager gear.</strong> Mobs never spawn with Dodge, Explosive Tip, Freeze or Paralysis, and villagers don't sell gear that has them. They still come from the enchanting table, loot and enchanted books.</p>
 <p><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/headers/whats_new.png" alt="What's new" width="100%"></p>
+<p><strong>1.11.0</strong> adds a Rooted effect for Paralysis and Freeze that also holds flying mobs, swimmers and gliders and can't be drunk away with milk. Thrown tridents count for Beheading, Paralysis and Curse of Fading, and Dropper has loot for blazes, ghasts, guardians, witches, breezes, creepers and piglins. Mobs no longer spawn with Dodge, Explosive Tip, Freeze or Paralysis, and villagers no longer sell gear with them. Sickle takes its replant seed from the loot, so it works with mods that put drops straight into your inventory. On 1.20.1 the strength of every enchantment is a config option. More mods work out of the box: the bosses of Cataclysm, Bosses of Mass Destruction, Mowzie's Mobs and Twilight Forest, the spells of Iron's Spells 'n Spellbooks and Ars Nouveau, and Sophisticated and Traveler's backpacks.</p>
 <p><strong>1.10.2</strong> fixes three bugs on every long-term support version. Reflection only heals you when the damage it sends back lands, Curse of Midas leaves alone blocks whose drop remembers something (a name, banner patterns, a modded backpack's contents), and Dodge no longer triggers on hits that would have missed anyway.</p>
 <p><strong>1.10.1</strong> brings the mod to Minecraft 26.4.1 on Fabric, Forge and NeoForge. The 26.4 files now cover both 26.4 and 26.4.1. Nothing else changes, so the other versions stay on 1.10.0.</p>
 <p><strong>1.10.0</strong> evens out the strongest combinations and makes the mod easier to tune. Explosive Tip no longer goes with Infinity, Magic Protection no longer stacks with the other protection enchantments, Paralysis and Freeze root the same target at most once every 5 and 10 seconds, and Dropper drops loot at most once every 10 seconds. Sickle replants what it harvests, Enduring items survive fire and lava, and Freeze covers its target in frost. On 1.21.1 and 26.x the strengths of the enchantments moved into the enchantment files, so data packs can change them, and a server config can stop the explosions from breaking blocks.</p>
@@ -168,10 +171,10 @@
 <p><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/headers/data_packs.png" alt="Data packs and mods" width="100%"></p>
 <ul>
 <li><strong>Heads and drops for any mob.</strong> Beheading and Dropper roll one loot table per mob, <code>enchantment_enhancements:beheading/&lt;namespace&gt;/&lt;mob&gt;</code> and <code>enchantment_enhancements:dropper/&lt;namespace&gt;/&lt;mob&gt;</code>. A data pack can add them for modded mobs; a mob without one uses the table of the vanilla mob it is built on.</li>
-<li><strong>Tags</strong> in the <code>enchantment_enhancements</code> namespace: <code>sickle_crops</code> (extra crops for Sickle), <code>midas_immune</code> (blocks Curse of Midas leaves alone), <code>immune_to_rooting</code> (mobs Freeze and Paralysis can't hold; includes <code>#c:bosses</code>), <code>is_magic</code> and <code>bypasses_magic_protection</code> (damage for Magic Protection; includes <code>#neoforge:is_magic</code>), and <code>enchantable/...</code> item tags. On 1.20.1 the item tags let modded weapons take the enchantments too.</li>
-<li><strong>Enchantment strengths</strong> (1.21.1 and 26.x): Dodge's chance, Reflection's share, Berserker's damage, Dropper's cooldown, the explosion powers and the Paralysis and Freeze durations and cooldowns are effect components in the enchantment files, so a data pack can change them or add a <code>random_chance</code> requirement.</li>
-<li><strong>Config</strong>: <code>config/enchantment_enhancements-common.toml</code>. Set <code>explosionsBreakBlocks = false</code> and Explosive Tip and Curse of Detonation stop breaking blocks.</li>
-<li><strong>Protection mods</strong>: Sickle breaks crops as the player, so land claims stop it, and Curse of Detonation follows <code>mobGriefing</code>.</li>
+<li><strong>Tags</strong> in the <code>enchantment_enhancements</code> namespace: <code>sickle_crops</code> (extra crops for Sickle), <code>sickle_ignores</code> (crops Sickle leaves alone; holds Farmer's Delight's tomato vines), <code>midas_immune</code> (blocks Curse of Midas leaves alone), <code>immune_to_rooting</code> (mobs Freeze and Paralysis can't hold; includes <code>#c:bosses</code>), <code>is_magic</code> and <code>bypasses_magic_protection</code> (damage for Magic Protection; includes <code>#neoforge:is_magic</code>), and <code>enchantable/...</code> item tags. On 1.20.1 the item tags let modded weapons take the enchantments too, and <code>not_on_mob_or_traded_gear</code> lists the enchantments that never go on mob or villager gear.</li>
+<li><strong>Enchantment strengths</strong> (1.21.1 and 26.x): Dodge's chance, Reflection's share, Berserker's damage, Dropper's cooldown, the explosion powers and the Paralysis and Freeze durations and cooldowns are effect components in the enchantment files, so a data pack can change them or add a <code>random_chance</code> requirement. On 1.20.1 they are config options.</li>
+<li><strong>Config</strong>: <code>config/enchantment_enhancements-common.toml</code>. <code>explosiveTipBreaksBlocks</code> and <code>detonationBreaksBlocks</code> (or <code>explosionsBreakBlocks</code> for both) stop the explosions from breaking blocks. On 1.20.1 it also holds the strength of every enchantment.</li>
+<li><strong>Protection mods</strong>: Sickle breaks crops as the player, so land claims stop it, and takes its replant seed from the crop's loot, so it works with mods that put drops into your inventory. Curse of Detonation follows <code>mobGriefing</code>.</li>
 </ul>
 <p>Examples and the full list are in the <a href="https://github.com/ISenseHostility/EnchantmentEnhancements#data-packs-and-mods">README on GitHub</a>.</p>
 <p><img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/headers/download.png" alt="Download" width="100%"></p>
@@ -187,13 +190,13 @@
 <tr><th>Minecraft</th><th>Mod version</th><th>Fabric</th><th>Forge</th><th>NeoForge</th></tr>
 </thead>
 <tbody>
-<tr><td style="text-align: center;">26.4, 26.4.1</td><td style="text-align: center;"><strong>1.10.2 (LTS)</strong></td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td></tr>
+<tr><td style="text-align: center;">26.4, 26.4.1</td><td style="text-align: center;"><strong>1.11.0 (LTS)</strong></td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td></tr>
 <tr><td style="text-align: center;">26.3</td><td style="text-align: center;">1.8.0 (no longer updated)</td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td></tr>
 <tr><td style="text-align: center;">26.2</td><td style="text-align: center;">1.8.0 (no longer updated)</td><td style="text-align: center;">✅</td><td style="text-align: center;">❌</td><td style="text-align: center;">✅</td></tr>
-<tr><td style="text-align: center;">26.1.1, 26.1.2</td><td style="text-align: center;"><strong>1.10.2 (LTS)</strong></td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td></tr>
-<tr><td style="text-align: center;">26.1</td><td style="text-align: center;"><strong>1.10.2 (LTS)</strong></td><td style="text-align: center;">✅</td><td style="text-align: center;">❌</td><td style="text-align: center;">✅</td></tr>
-<tr><td style="text-align: center;">1.21.1</td><td style="text-align: center;"><strong>1.10.2 (LTS)</strong></td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td></tr>
-<tr><td style="text-align: center;">1.20.1</td><td style="text-align: center;"><strong>1.10.2 (LTS)</strong></td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td><td style="text-align: center;">❌</td></tr>
+<tr><td style="text-align: center;">26.1.1, 26.1.2</td><td style="text-align: center;"><strong>1.11.0 (LTS)</strong></td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td></tr>
+<tr><td style="text-align: center;">26.1</td><td style="text-align: center;"><strong>1.11.0 (LTS)</strong></td><td style="text-align: center;">✅</td><td style="text-align: center;">❌</td><td style="text-align: center;">✅</td></tr>
+<tr><td style="text-align: center;">1.21.1</td><td style="text-align: center;"><strong>1.11.0 (LTS)</strong></td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td></tr>
+<tr><td style="text-align: center;">1.20.1</td><td style="text-align: center;"><strong>1.11.0 (LTS)</strong></td><td style="text-align: center;">✅</td><td style="text-align: center;">✅</td><td style="text-align: center;">❌</td></tr>
 <tr><td style="text-align: center;">1.19.4</td><td style="text-align: center;">1.6.1 (no longer updated)</td><td style="text-align: center;">❌</td><td style="text-align: center;">✅</td><td style="text-align: center;">❌</td></tr>
 </tbody>
 </table>

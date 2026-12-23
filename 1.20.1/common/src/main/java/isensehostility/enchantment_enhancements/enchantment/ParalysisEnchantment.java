@@ -1,5 +1,6 @@
 package isensehostility.enchantment_enhancements.enchantment;
 
+import isensehostility.enchantment_enhancements.EnchantmentEnhancementsConfig;
 import isensehostility.enchantment_enhancements.handler.CombatHandler;
 import isensehostility.enchantment_enhancements.handler.RootHandler;
 import net.minecraft.world.entity.Entity;
@@ -10,10 +11,6 @@ import net.minecraft.world.entity.LivingEntity;
  * target, so it can't stun-lock. Bosses can't be rooted.
  */
 public class ParalysisEnchantment extends ModEnchantment {
-    public static final int DURATION_TICKS = 30;
-    /** A target can only be rooted again this long after it was last rooted. */
-    public static final int COOLDOWN_TICKS = 100;
-
     public ParalysisEnchantment(Properties properties) {
         super(properties);
     }
@@ -21,7 +18,8 @@ public class ParalysisEnchantment extends ModEnchantment {
     @Override
     public void doPostAttack(LivingEntity attacker, Entity target, int level) {
         if (!attacker.level().isClientSide && target instanceof LivingEntity living && CombatHandler.canBeRooted(living)) {
-            RootHandler.root(living, attacker, DURATION_TICKS, COOLDOWN_TICKS, false);
+            EnchantmentEnhancementsConfig config = EnchantmentEnhancementsConfig.get();
+            RootHandler.root(living, attacker, config.paralysisTicks, config.paralysisCooldownTicks, false);
         }
     }
 }

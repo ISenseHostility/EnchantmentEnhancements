@@ -49,7 +49,7 @@ public final class ItemEntityHandler {
             // The player who dropped the item is the explosion's attacker, so protection mods can
             // tell whose explosion it is. Like a creeper, it only breaks blocks while mobGriefing is on.
             DamageSource source = level.damageSources().explosion(itemEntity, itemEntity.getOwner());
-            Level.ExplosionInteraction interaction = EnchantmentEnhancementsConfig.explosionsBreakBlocks()
+            Level.ExplosionInteraction interaction = EnchantmentEnhancementsConfig.detonationBreaksBlocks()
                     ? Level.ExplosionInteraction.MOB : Level.ExplosionInteraction.NONE;
             level.explode(itemEntity, source, null, itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), power, false, interaction);
         }

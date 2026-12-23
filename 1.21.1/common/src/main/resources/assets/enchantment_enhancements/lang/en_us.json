@@ -37,5 +37,7 @@
   "enchantment.enchantment_enhancements.ignition.desc": "Sets both you and your attacker on fire when you get hit.",
   "enchantment.enchantment_enhancements.midas.desc": "Anything you mine turns into a gold nugget.",
   "enchantment.enchantment_enhancements.rusting.desc": "Slowly wears down the item's durability while it is equipped.",
-  "enchantment.enchantment_enhancements.weighing.desc": "Slows you down while worn."
+  "enchantment.enchantment_enhancements.weighing.desc": "Slows you down while worn.",
+
+  "effect.enchantment_enhancements.rooted": "Rooted"
 }

@@ -1,6 +1,7 @@
 package isensehostility.enchantment_enhancements;
 
 import isensehostility.enchantment_enhancements.handler.ModEventHandlers;
+import isensehostility.enchantment_enhancements.registry.ModEffects;
 import isensehostility.enchantment_enhancements.registry.ModEnchantments;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
@@ -18,6 +19,7 @@ public final class EnchantmentEnhancements {
 
     public static void initialize() {
         ModEnchantments.initialize();
+        ModEffects.initialize();
         EnchantmentEnhancementsConfig.register();
         ModEventHandlers.initialize();
     }

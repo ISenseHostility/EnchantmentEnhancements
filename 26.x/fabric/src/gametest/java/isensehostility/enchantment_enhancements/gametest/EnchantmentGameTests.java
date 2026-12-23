@@ -10,6 +10,7 @@ import isensehostility.enchantment_enhancements.handler.CombatHandler;
 import isensehostility.enchantment_enhancements.handler.MobLootHandler;
 import isensehostility.enchantment_enhancements.handler.RootHandler;
 import isensehostility.enchantment_enhancements.handler.ToolHandler;
+import isensehostility.enchantment_enhancements.registry.ModEffects;
 import isensehostility.enchantment_enhancements.registry.ModEnchantments;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -40,11 +41,14 @@ import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Phantom;
+import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.monster.illager.Vindicator;
 import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -55,6 +59,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.BeetrootBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
@@ -165,6 +170,22 @@ public class EnchantmentGameTests {
     }
 
     @GameTest
+    public void strongEnchantmentsStayOffMobAndVillagerGear(GameTestHelper helper) {
+        for (ResourceKey<Enchantment> strong : List.of(ModEnchantments.DODGE, ModEnchantments.EXPLOSIVE_TIP,
+                ModEnchantments.FREEZE, ModEnchantments.PARALYSIS)) {
+            Holder<Enchantment> enchantment = holder(helper, strong);
+            helper.assertTrue(!enchantment.is(EnchantmentTags.ON_MOB_SPAWN_EQUIPMENT) && !enchantment.is(EnchantmentTags.ON_TRADED_EQUIPMENT),
+                    strong.identifier() + " must not be on gear mobs spawn with or villagers sell");
+            helper.assertTrue(enchantment.is(EnchantmentTags.IN_ENCHANTING_TABLE) && enchantment.is(EnchantmentTags.ON_RANDOM_LOOT)
+                    && enchantment.is(EnchantmentTags.TRADEABLE), strong.identifier() + " should still come from the table, loot and books");
+        }
+        Holder<Enchantment> beheading = holder(helper, ModEnchantments.BEHEADING);
+        helper.assertTrue(beheading.is(EnchantmentTags.ON_MOB_SPAWN_EQUIPMENT) && beheading.is(EnchantmentTags.ON_TRADED_EQUIPMENT),
+                "The other enchantments can still be on mob and villager gear");
+        helper.succeed();
+    }
+
+    @GameTest
     public void enchantingTableRespectsItemsAndBooks(GameTestHelper helper) {
         List<Holder<Enchantment>> curses = List.of(ModEnchantments.DETONATION, ModEnchantments.FADING, ModEnchantments.IGNITION,
                 ModEnchantments.MIDAS, ModEnchantments.RUSTING, ModEnchantments.WEIGHING).stream().map(key -> holder(helper, key)).toList();
@@ -220,6 +241,42 @@ public class EnchantmentGameTests {
             hurt(helper, helper.spawn(EntityTypes.CREEPER, other), playerAttack(helper, player), 1000);
         }
         helper.assertItemEntityCountIs(Items.CREEPER_HEAD, other, 1, 0);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void thrownTridentsCountForBeheadingParalysisAndFading(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Player player = mockPlayer(helper);
+        // The trident has left the player's hand.
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        ItemStack beheading = enchanted(helper, Items.TRIDENT, ModEnchantments.BEHEADING, 3);
+        BlockPos pos = new BlockPos(3, 1, 3);
+        // 60% per kill, so 30 kills without a head would be a bug, not bad luck.
+        for (int i = 0; i < 30; i++) {
+            ThrownTrident trident = new ThrownTrident(level, player, beheading);
+            hurt(helper, helper.spawn(EntityTypes.ZOMBIE, pos), level.damageSources().trident(trident, player), 1000);
+        }
+        helper.assertItemEntityPresent(Items.ZOMBIE_HEAD, pos, 3);
+
+        ItemStack paralysis = enchanted(helper, Items.TRIDENT, ModEnchantments.PARALYSIS, 1);
+        Pig rooted = helper.spawn(EntityTypes.PIG, 1, 1, 6);
+        EnchantmentHelper.doPostAttackEffectsWithItemSource(level, rooted,
+                level.damageSources().trident(new ThrownTrident(level, player, paralysis), player), paralysis);
+        helper.assertTrue(rooted.hasEffect(ModEffects.rooted()), "A thrown Paralysis trident should root the target");
+
+        ItemStack fading = enchanted(helper, Items.TRIDENT, ModEnchantments.FADING, 1);
+        Pig faded = helper.spawn(EntityTypes.PIG, 6, 1, 1);
+        EnchantmentHelper.doPostAttackEffectsWithItemSource(level, faded,
+                level.damageSources().trident(new ThrownTrident(level, player, fading), player), fading);
+        helper.assertTrue(faded.hasEffect(MobEffects.INVISIBILITY), "A thrown Curse of Fading trident should make the target invisible");
+
+        // Arrows still don't count: Paralysis and Fading are for melee weapons and tridents.
+        ItemStack bow = enchanted(helper, Items.BOW, ModEnchantments.FREEZE, 1);
+        Pig shot = helper.spawn(EntityTypes.PIG, 6, 1, 6);
+        EnchantmentHelper.doPostAttackEffectsWithItemSource(level, shot,
+                level.damageSources().arrow(new Arrow(level, player, new ItemStack(Items.ARROW), bow), player), paralysis);
+        helper.assertTrue(!shot.hasEffect(ModEffects.rooted()), "Paralysis must not work through an arrow");
         helper.succeed();
     }
 
@@ -371,8 +428,7 @@ public class EnchantmentGameTests {
         paralysis.setItemInHand(InteractionHand.MAIN_HAND, enchanted(helper, Items.IRON_SWORD, ModEnchantments.PARALYSIS, 1));
         Pig paralysisTarget = helper.spawn(EntityTypes.PIG, 5, 1, 6);
         helper.assertTrue(attack(helper, paralysis, paralysisTarget), "Attack should land");
-        helper.assertTrue(paralysisTarget.hasEffect(MobEffects.SLOWNESS)
-                && paralysisTarget.getEffect(MobEffects.SLOWNESS).getAmplifier() == 30, "Paralysis should root the target");
+        helper.assertTrue(paralysisTarget.hasEffect(ModEffects.rooted()), "Paralysis should root the target");
         helper.succeed();
     }
 
@@ -396,23 +452,35 @@ public class EnchantmentGameTests {
     }
 
     @GameTest
+    public void dropperCoversMoreMobs(GameTestHelper helper) {
+        Player wearer = mockPlayer(helper);
+        wearer.setItemSlot(EquipmentSlot.CHEST, enchanted(helper, Items.LEATHER_CHESTPLATE, ModEnchantments.DROPPER, 2));
+        Witch witch = helper.spawn(EntityTypes.WITCH, 2, 1, 2);
+        witch.setNoAi(true);
+        helper.assertTrue(hurt(helper, wearer, wearer.damageSources().mobAttack(witch), 2), "The hit should land");
+        helper.assertItemEntityPresent(Items.REDSTONE, new BlockPos(2, 1, 2), 2);
+        helper.assertItemEntityPresent(Items.GLOWSTONE_DUST, new BlockPos(2, 1, 2), 2);
+        helper.succeed();
+    }
+
+    @GameTest
     public void paralysisHasACooldown(GameTestHelper helper) {
         Zombie attacker = helper.spawn(EntityTypes.ZOMBIE, 1, 1, 1);
         attacker.setNoAi(true);
         attacker.setItemInHand(InteractionHand.MAIN_HAND, enchanted(helper, Items.IRON_SWORD, ModEnchantments.PARALYSIS, 1));
         Pig pig = helper.spawn(EntityTypes.PIG, 1, 1, 2);
         helper.assertTrue(attack(helper, attacker, pig), "Attack should land");
-        helper.assertTrue(pig.hasEffect(MobEffects.SLOWNESS), "Paralysis should root the pig");
+        helper.assertTrue(pig.hasEffect(ModEffects.rooted()), "Paralysis should root the pig");
 
-        pig.removeEffect(MobEffects.SLOWNESS);
+        pig.removeEffect(ModEffects.rooted());
         pig.damageCooldownTime = 0;
         pig.setHealth(pig.getMaxHealth());
         helper.assertTrue(attack(helper, attacker, pig), "Attack should land");
-        helper.assertTrue(!pig.hasEffect(MobEffects.SLOWNESS), "Paralysis must not root the same target again within its cooldown");
+        helper.assertTrue(!pig.hasEffect(ModEffects.rooted()), "Paralysis must not root the same target again within its cooldown");
 
         Pig other = helper.spawn(EntityTypes.PIG, 4, 1, 4);
         helper.assertTrue(attack(helper, attacker, other), "Attack should land");
-        helper.assertTrue(other.hasEffect(MobEffects.SLOWNESS), "The cooldown is per target");
+        helper.assertTrue(other.hasEffect(ModEffects.rooted()), "The cooldown is per target");
         helper.succeed();
     }
 
@@ -489,35 +557,64 @@ public class EnchantmentGameTests {
         helper.succeed();
     }
 
+    /** The loot of a block at a position, rolled like a player mining it, loot modifiers included. */
+    private static List<ItemStack> dropsAt(GameTestHelper helper, BlockState state, BlockPos pos, ItemStack tool) {
+        LootParams.Builder params = new LootParams.Builder(helper.getLevel())
+                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
+                .withParameter(LootContextParams.TOOL, tool);
+        return state.getDrops(params);
+    }
+
     @GameTest
-    public void sickleReplantsWithASeedFromTheDrops(GameTestHelper helper) {
+    public void sickleTakesTheReplantSeedFromTheLoot(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockState ripe = Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, CropBlock.MAX_AGE);
         BlockPos relative = new BlockPos(2, 2, 2);
         BlockPos pos = helper.absolutePos(relative);
         helper.setBlock(2, 1, 2, Blocks.FARMLAND);
         FakePlayer player = fakePlayer(helper, "ee-sickle-seed");
-        player.setItemInHand(InteractionHand.MAIN_HAND, enchanted(helper, Items.IRON_HOE, ModEnchantments.SICKLE, 1));
+        ItemStack hoe = enchanted(helper, Items.IRON_HOE, ModEnchantments.SICKLE, 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, hoe);
 
-        // The crop breaks and drops exactly one seed: that seed is planted.
+        // The seed comes out of the loot itself, so no drop has to reach the ground: this works
+        // with mods that put drops straight into an inventory.
         helper.setBlock(relative, ripe);
         ToolHandler.beforePlayerBreaksBlock(level, player, pos);
+        List<ItemStack> loot = dropsAt(helper, ripe, pos, hoe);
+        helper.assertTrue(loot.stream().anyMatch(stack -> stack.is(Items.WHEAT)), "The wheat should still drop, got " + loot);
         helper.setBlock(relative, Blocks.AIR);
-        Vec3 center = Vec3.atCenterOf(pos);
-        ItemEntity seed = new ItemEntity(level, center.x, center.y, center.z, new ItemStack(Items.WHEAT_SEEDS));
-        level.addFreshEntity(seed);
         ToolHandler.afterPlayerBreaksBlock(level, pos);
-        helper.assertTrue(seed.isRemoved(), "The replanted seed should come out of the drops");
         helper.assertBlockProperty(relative, CropBlock.AGE, 0);
 
-        // No seed in the drops, no replanting.
+        // No loot rolled (creative mode), no seed, no replanting.
         helper.setBlock(relative, ripe);
         ToolHandler.beforePlayerBreaksBlock(level, player, pos);
         helper.setBlock(relative, Blocks.AIR);
+        ToolHandler.afterPlayerBreaksBlock(level, pos);
+        helper.assertBlockNotPresent(Blocks.WHEAT, relative);
+
+        // A seed taken for a crop that can't grow there any more drops instead.
+        helper.setBlock(relative, ripe);
+        ToolHandler.beforePlayerBreaksBlock(level, player, pos);
+        List<ItemStack> seedOnly = new ArrayList<>(List.of(new ItemStack(Items.WHEAT_SEEDS)));
+        ToolHandler.takeReplantSeed(lootContext(helper, ripe, pos, hoe), seedOnly);
+        helper.assertTrue(seedOnly.isEmpty(), "The seed should be taken from the loot, left " + seedOnly);
+        helper.setBlock(relative, Blocks.AIR);
+        helper.setBlock(2, 1, 2, Blocks.STONE);
         ToolHandler.afterPlayerBreaksBlock(level, pos);
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         helper.assertBlockNotPresent(Blocks.WHEAT, relative);
+        helper.assertItemEntityPresent(Items.WHEAT_SEEDS, relative, 1);
         helper.succeed();
+    }
+
+    private static LootContext lootContext(GameTestHelper helper, BlockState state, BlockPos pos, ItemStack tool) {
+        LootParams params = new LootParams.Builder(helper.getLevel())
+                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
+                .withParameter(LootContextParams.BLOCK_STATE, state)
+                .withParameter(LootContextParams.TOOL, tool)
+                .create(LootContextParamSets.BLOCK);
+        return new LootContext.Builder(params).create(Optional.empty());
     }
 
     @GameTest
@@ -556,8 +653,7 @@ public class EnchantmentGameTests {
         zombie.setNoAi(true);
         fireDown(helper, mockPlayer(helper), enchanted(helper, Items.BOW, ModEnchantments.FREEZE, 1), new Vec3(3.5, 5, 3.5));
         helper.succeedWhen(() -> {
-            helper.assertTrue(zombie.hasEffect(MobEffects.SLOWNESS)
-                    && zombie.getEffect(MobEffects.SLOWNESS).getAmplifier() == 30, "Zombie should be rooted");
+            helper.assertTrue(zombie.hasEffect(ModEffects.rooted()), "Zombie should be rooted");
             helper.assertTrue(zombie.isFullyFrozen(), "Zombie should look frozen");
         });
     }
@@ -588,15 +684,71 @@ public class EnchantmentGameTests {
         DamageSource hit = level.damageSources().arrow(new Arrow(level, shooter, new ItemStack(Items.ARROW), bow), shooter);
         Pig pig = helper.spawn(EntityTypes.PIG, 1, 1, 1);
         EnchantmentHelper.doPostAttackEffectsWithItemSource(level, pig, hit, bow);
-        helper.assertTrue(pig.hasEffect(MobEffects.SLOWNESS) && pig.isFullyFrozen(), "Freeze should freeze the pig");
+        helper.assertTrue(pig.hasEffect(ModEffects.rooted()) && pig.isFullyFrozen(), "Freeze should freeze the pig");
 
-        pig.removeEffect(MobEffects.SLOWNESS);
+        pig.removeEffect(ModEffects.rooted());
         EnchantmentHelper.doPostAttackEffectsWithItemSource(level, pig, hit, bow);
-        helper.assertTrue(!pig.hasEffect(MobEffects.SLOWNESS), "Freeze must not freeze the same target again within its cooldown");
+        helper.assertTrue(!pig.hasEffect(ModEffects.rooted()), "Freeze must not freeze the same target again within its cooldown");
 
         Pig other = helper.spawn(EntityTypes.PIG, 4, 1, 4);
         EnchantmentHelper.doPostAttackEffectsWithItemSource(level, other, hit, bow);
-        helper.assertTrue(other.hasEffect(MobEffects.SLOWNESS), "The cooldown is per target");
+        helper.assertTrue(other.hasEffect(ModEffects.rooted()), "The cooldown is per target");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 100)
+    public void rootedHoldsFlyingMobsInPlace(GameTestHelper helper) {
+        // Phantoms steer themselves and ignore their speed, which Slowness never held.
+        Phantom phantom = helper.spawn(EntityTypes.PHANTOM, 3, 4, 3);
+        RootHandler.root(phantom, null, 60, 0, false);
+        Vec3 start = phantom.position();
+        phantom.setDeltaMovement(0.8, 0.5, 0.8);
+        helper.startSequence()
+                .thenExecuteAfter(20, () -> {
+                    Vec3 now = phantom.position();
+                    helper.assertTrue(Math.hypot(now.x - start.x, now.z - start.z) < 0.01, "A rooted phantom must not fly sideways, moved to " + now);
+                    helper.assertTrue(now.y <= start.y + 0.01, "A rooted phantom must not fly up, moved to " + now);
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(maxTicks = 100)
+    public void rootedStopsKnockbackButNotFalling(GameTestHelper helper) {
+        // With its AI on: mobs without AI don't move at all, so they wouldn't fall either.
+        Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, 3, 5, 3);
+        RootHandler.root(zombie, null, 60, 0, false);
+        Vec3 start = zombie.position();
+        zombie.setDeltaMovement(1.0, 0.6, 1.0);
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    Vec3 now = zombie.position();
+                    helper.assertTrue(Math.hypot(now.x - start.x, now.z - start.z) < 0.01, "A rooted zombie must not be knocked back, moved to " + now);
+                    helper.assertTrue(now.y < start.y, "A rooted zombie should still fall, at " + now);
+                    helper.assertTrue(zombie.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0
+                            && zombie.getAttributeValue(Attributes.JUMP_STRENGTH) == 0, "A rooted zombie can't walk or jump");
+                })
+                .thenSucceed();
+    }
+
+    @GameTest
+    public void milkDoesNotEndARoot(GameTestHelper helper) {
+        Pig pig = helper.spawn(EntityTypes.PIG, 2, 1, 2);
+        RootHandler.root(pig, null, 100, 0, false);
+        // What drinking milk does.
+        pig.removeAllEffects();
+        helper.startSequence()
+                .thenExecuteAfter(2, () -> helper.assertTrue(pig.hasEffect(ModEffects.rooted()), "Milk must not end a root early"))
+                .thenSucceed();
+    }
+
+    @GameTest
+    public void rootingARiderRootsItsMount(GameTestHelper helper) {
+        Pig pig = helper.spawn(EntityTypes.PIG, 2, 1, 2);
+        Zombie rider = helper.spawn(EntityTypes.ZOMBIE, 2, 1, 2);
+        helper.assertTrue(rider.startRiding(pig), "The zombie should ride the pig");
+        RootHandler.root(rider, null, 40, 0, false);
+        helper.assertTrue(rider.hasEffect(ModEffects.rooted()) && pig.hasEffect(ModEffects.rooted()), "The rider and its mount should both be rooted");
+        helper.assertTrue(pig.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0, "A rooted mount can't walk");
         helper.succeed();
     }
 
@@ -607,7 +759,7 @@ public class EnchantmentGameTests {
         attacker.setItemInHand(InteractionHand.MAIN_HAND, enchanted(helper, Items.BOW, ModEnchantments.FREEZE, 1));
         Pig pig = helper.spawn(EntityTypes.PIG, 2, 1, 3);
         helper.assertTrue(attack(helper, attacker, pig), "Attack should land");
-        helper.assertTrue(!pig.hasEffect(MobEffects.SLOWNESS), "Hitting with a Freeze bow must not freeze");
+        helper.assertTrue(!pig.hasEffect(ModEffects.rooted()), "Hitting with a Freeze bow must not freeze");
         helper.succeed();
     }
 
@@ -651,7 +803,8 @@ public class EnchantmentGameTests {
 
     @GameTest
     public void configDefaultsKeepTheNormalBehaviour(GameTestHelper helper) {
-        helper.assertTrue(EnchantmentEnhancementsConfig.explosionsBreakBlocks(), "Explosions should break blocks by default");
+        helper.assertTrue(EnchantmentEnhancementsConfig.explosiveTipBreaksBlocks(), "Explosive Tip should break blocks by default");
+        helper.assertTrue(EnchantmentEnhancementsConfig.detonationBreaksBlocks(), "Curse of Detonation should break blocks by default");
         helper.succeed();
     }
 
@@ -711,7 +864,8 @@ public class EnchantmentGameTests {
             helper.assertTrue(registries.getLootTable(key) != LootTable.EMPTY, "Missing loot table " + key.identifier());
         }
         for (String mob : List.of("zombie", "zombified_piglin", "zoglin", "spider", "cave_spider", "skeleton", "wither_skeleton",
-                "enderman", "slime", "magma_cube", "iron_golem", "polar_bear", "hoglin", "phantom")) {
+                "enderman", "slime", "magma_cube", "iron_golem", "polar_bear", "hoglin", "phantom",
+                "blaze", "ghast", "guardian", "witch", "breeze", "creeper", "piglin")) {
             ResourceKey<LootTable> key = MobLootHandler.key(MobLootHandler.DROPPER, Identifier.withDefaultNamespace(mob));
             helper.assertTrue(registries.getLootTable(key) != LootTable.EMPTY, "Missing loot table " + key.identifier());
         }
@@ -812,12 +966,12 @@ public class EnchantmentGameTests {
 
         Pig pig = helper.spawn(EntityTypes.PIG, 1, 1, 2);
         helper.assertTrue(attack(helper, attacker, pig), "Attack should land");
-        helper.assertTrue(pig.hasEffect(MobEffects.SLOWNESS), "Paralysis should root a pig");
+        helper.assertTrue(pig.hasEffect(ModEffects.rooted()), "Paralysis should root a pig");
 
         WitherBoss wither = helper.spawn(EntityTypes.WITHER, 4, 1, 4);
         wither.setNoAi(true);
         helper.assertTrue(attack(helper, attacker, wither), "Attack should land");
-        helper.assertTrue(!wither.hasEffect(MobEffects.SLOWNESS), "Paralysis must not root bosses");
+        helper.assertTrue(!wither.hasEffect(ModEffects.rooted()), "Paralysis must not root bosses");
         helper.succeed();
     }
 
@@ -830,7 +984,7 @@ public class EnchantmentGameTests {
         Arrow arrow = fireDown(helper, mockPlayer(helper), bow, new Vec3(3.5, 6, 3.5));
         helper.succeedWhen(() -> {
             helper.assertTrue(arrow.isRemoved(), "Arrow should be consumed by the explosion");
-            helper.assertTrue(golem.hasEffect(MobEffects.SLOWNESS) && golem.getEffect(MobEffects.SLOWNESS).getAmplifier() == 30,
+            helper.assertTrue(golem.hasEffect(ModEffects.rooted()),
                     "Freeze should apply before the arrow explodes");
         });
     }
@@ -879,6 +1033,25 @@ public class EnchantmentGameTests {
         List<ItemStack> plainDrops = new ArrayList<>(List.of(new ItemStack(Items.COBBLESTONE)));
         ToolHandler.applyMidas(context, plainDrops);
         helper.assertTrue(plainDrops.size() == 1 && plainDrops.get(0).is(Items.GOLD_NUGGET), "Plain drops should still turn into gold, got " + plainDrops);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void sickleSkipsIgnoredCrops(GameTestHelper helper) {
+        // The test data puts beetroots in #enchantment_enhancements:sickle_ignores, standing in for
+        // Farmer's Delight tomato vines.
+        BlockState ripeBeetroots = Blocks.BEETROOTS.defaultBlockState().setValue(BeetrootBlock.AGE, BeetrootBlock.MAX_AGE);
+        BlockState ripeWheat = Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, CropBlock.MAX_AGE);
+        for (int x = 1; x <= 3; x++) {
+            helper.setBlock(x, 1, 2, Blocks.FARMLAND);
+            helper.setBlock(x, 2, 2, x == 3 ? ripeBeetroots : ripeWheat);
+        }
+        FakePlayer player = fakePlayer(helper, "ee-sickle-ignores");
+        player.setItemInHand(InteractionHand.MAIN_HAND, enchanted(helper, Items.IRON_HOE, ModEnchantments.SICKLE, 1));
+        player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(2, 2, 2)));
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        helper.assertBlockProperty(new BlockPos(1, 2, 2), CropBlock.AGE, 0);
+        helper.assertBlockProperty(new BlockPos(3, 2, 2), BeetrootBlock.AGE, BeetrootBlock.MAX_AGE);
         helper.succeed();
     }
 

@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:shearing",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gunpowder"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:ghast_tear"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:table_bonus",
+        "enchantment": "enchantment_enhancements:dropper",
+        "chances": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    }
+  ]
+}

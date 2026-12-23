@@ -13,6 +13,9 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ThrownTrident;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Damage related enchantments that the vanilla enchantment effect system cannot express. Called
@@ -148,13 +151,26 @@ public final class CombatHandler {
     /**
      * Beheading: called where the victim drops its loot table, so it follows the same rules as the
      * normal loot (the mob drops game rule, mobs that never drop loot, and the loaders' drop events).
+     * Counts melee kills with the weapon in the main hand and kills with a thrown trident.
      */
     public static void onDropDeathLoot(LivingEntity victim, ServerLevel level, DamageSource source) {
-        if (!source.is(DamageTypeTags.IS_PLAYER_ATTACK) || !(source.getEntity() instanceof Player player)) {
+        if (!(source.getEntity() instanceof Player player)) {
             return;
         }
-        if (ModEnchantments.level(level, ModEnchantments.BEHEADING, player.getMainHandItem()) > 0) {
-            MobLootHandler.dropBeheadingLoot(victim, level, source, player);
+        ItemStack weapon = killingWeapon(source, player);
+        if (weapon != null && ModEnchantments.level(level, ModEnchantments.BEHEADING, weapon) > 0) {
+            MobLootHandler.dropBeheadingLoot(victim, level, source, player, weapon);
         }
+    }
+
+    /** The weapon a player's kill was made with: the main hand item for a melee hit, or the thrown trident. */
+    private static @Nullable ItemStack killingWeapon(DamageSource source, Player player) {
+        if (source.is(DamageTypeTags.IS_PLAYER_ATTACK)) {
+            return player.getMainHandItem();
+        }
+        if (source.getDirectEntity() instanceof ThrownTrident trident) {
+            return trident.getWeaponItem();
+        }
+        return null;
     }
 }

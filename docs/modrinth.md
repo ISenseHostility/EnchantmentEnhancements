@@ -42,7 +42,7 @@ before you pick that third option.
 - **Fabric, Forge and NeoForge** from a single codebase, built on [Balm](https://modrinth.com/mod/balm).
 - **Data-driven on 1.21.1 and 26.x**: levels, costs, weights, items and strengths (Dodge's chance,
   Berserker's damage, explosion power, cooldowns and more) live in JSON, so a data pack can
-  rebalance anything.
+  rebalance anything. On 1.20.1 the strengths are config options.
 - **Works with other mods**: heads and drops for modded mobs, modded crops, bosses and magic damage
   are all set through loot tables and tags.
 - **Long-term support** for Minecraft 1.20.1, 1.21.1, 26.1 and 26.4.
@@ -53,15 +53,15 @@ before you pick that third option.
 
 | Enchantment | Max | Goes on | What it does |
 |---|:-:|---|---|
-| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/beheading.png" alt="" width="32" height="32" align="absmiddle"> **Beheading** | III | Swords, axes, tridents | Mobs and players you kill have a 20% chance per level to drop their head. Wither skeletons get +3% per level on top of the normal skull chance, and the Ender Dragon drops its head 50% / 75% / 100% of the time. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/beheading.png" alt="" width="32" height="32" align="absmiddle"> **Beheading** | III | Swords, axes, tridents | Mobs and players you kill, in melee or with a thrown trident, have a 20% chance per level to drop their head. Wither skeletons get +3% per level on top of the normal skull chance, and the Ender Dragon drops its head 50% / 75% / 100% of the time. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/berserker.png" alt="" width="32" height="32" align="absmiddle"> **Berserker** | III | Swords, axes, tridents | While you are at half health or less, your melee hits deal ×1.2 / ×1.5 / ×1.8 damage. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/dodge.png" alt="" width="32" height="32" align="absmiddle"> **Dodge** | II | Leggings | 15% chance per level to dodge an attack completely: no damage and no knockback. Never more than 60%, even at levels raised by commands or other mods. |
-| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/dropper.png" alt="" width="32" height="32" align="absmiddle"> **Dropper** | II | Chestplates | Mobs that hit you drop some of their loot: string from spiders, bones from skeletons, ender pearls from endermen and more. Level II drops extra items. At most once every 10 seconds. Can't be combined with Thorns. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/dropper.png" alt="" width="32" height="32" align="absmiddle"> **Dropper** | II | Chestplates | Mobs that hit you drop some of their loot: string from spiders, bones from skeletons, ender pearls from endermen, blaze powder from blazes, redstone from witches and more. Level II drops extra items. At most once every 10 seconds. Can't be combined with Thorns. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/enduring.png" alt="" width="32" height="32" align="absmiddle"> **Enduring** | I | Tools, weapons, armor | The item never despawns when dropped, and doesn't burn in fire or lava. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/explosive_tip.png" alt="" width="32" height="32" align="absmiddle"> **Explosive&nbsp;Tip** | I | Bows, crossbows | Arrows explode where they land, after their normal hit, so Power, Punch, Flame and Freeze still work. Can't be combined with Infinity. |
-| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/freeze.png" alt="" width="32" height="32" align="absmiddle"> **Freeze** | I | Bows, crossbows | Arrows freeze their target in place for 5 seconds, covered in frost (for show: no freezing damage), at most once every 10 seconds per target. Bosses are immune. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/freeze.png" alt="" width="32" height="32" align="absmiddle"> **Freeze** | I | Bows, crossbows | Arrows root their target for 5 seconds, covered in frost (for show: no freezing damage), at most once every 10 seconds per target. Bosses are immune. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/magic_protection.png" alt="" width="32" height="32" align="absmiddle"> **Magic&nbsp;Protection** | IV | Armor | Reduces magic damage (potions, poison, evoker fangs, guardian beams, dragon's breath) by 10% per level, adding up across pieces to the vanilla 80% cap. Can't be combined with the other protection enchantments, except Feather Falling. |
-| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/paralysis.png" alt="" width="32" height="32" align="absmiddle"> **Paralysis** | I | Swords, tridents | Melee hits stop the target in its tracks for 1.5 seconds, at most once every 5 seconds per target. Bosses are immune. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/paralysis.png" alt="" width="32" height="32" align="absmiddle"> **Paralysis** | I | Swords, tridents | Melee hits and thrown tridents root the target for 1.5 seconds, at most once every 5 seconds per target. Bosses are immune. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/reflection.png" alt="" width="32" height="32" align="absmiddle"> **Reflection** | II | Armor | Sends 25% of the damage you take per level back at the attacker and heals you for the same amount. Uses your highest level; pieces don't stack. Never more than 75%. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/scared.png" alt="" width="32" height="32" align="absmiddle"> **Scared** | II | Leggings | Getting attacked gives you Speed I / II for 8 seconds. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/sickle.png" alt="" width="32" height="32" align="absmiddle"> **Sickle** | I | Hoes | Harvesting a crop also harvests every fully grown crop around it (3×3), nether wart and cocoa included, and replants them with a seed from their drops. Unripe crops are left alone and Fortune applies to all of them. |
@@ -71,7 +71,7 @@ before you pick that third option.
 | Curse | Max | Goes on | What it does |
 |---|:-:|---|---|
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/detonation.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Detonation** | III | Tools, swords, tridents | When the item despawns on the ground, it explodes. Higher levels make a bigger blast, which only breaks blocks when `mobGriefing` is on (and the config allows it). Can't be combined with Enduring. |
-| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/fading.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Fading** | II | Swords, axes, tridents | Whatever you hit turns invisible for 2 / 4 seconds. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/fading.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Fading** | II | Swords, axes, tridents | Whatever you hit, in melee or with a thrown trident, turns invisible for 2 / 4 seconds. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/ignition.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Ignition** | III | Armor | When you are attacked, you and the attacker both catch fire for 2 / 3 / 4 seconds. Can't be combined with Fire Protection. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/midas.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Midas** | I | Pickaxes | Every block you mine drops a single gold nugget instead of its normal drops. Blocks whose drop remembers something, such as a filled shulker box, a named block or a modded backpack, drop normally. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/rusting.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Rusting** | I | Anything with durability | While equipped, the item loses durability every 10 seconds. |
@@ -79,7 +79,25 @@ before you pick that third option.
 
 On Minecraft 26.1 and newer, everything that goes on swords also goes on spears.
 
+**Rooted.** Paralysis and Freeze root their target: it can't walk, jump, fly, swim, glide or be
+knocked back, but it still falls, and drinking milk doesn't end it early. A mount is rooted with its
+rider.
+
+**Mob and villager gear.** Mobs never spawn with Dodge, Explosive Tip, Freeze or Paralysis, and
+villagers don't sell gear that has them. They still come from the enchanting table, loot and
+enchanted books.
+
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/headers/whats_new.png" alt="What's new" width="100%">
+
+**1.11.0** adds a Rooted effect for Paralysis and Freeze that also holds flying mobs, swimmers and
+gliders and can't be drunk away with milk. Thrown tridents count for Beheading, Paralysis and Curse
+of Fading, and Dropper has loot for blazes, ghasts, guardians, witches, breezes, creepers and
+piglins. Mobs no longer spawn with Dodge, Explosive Tip, Freeze or Paralysis, and villagers no
+longer sell gear with them. Sickle takes its replant seed from the loot, so it works with mods that
+put drops straight into your inventory. On 1.20.1 the strength of every enchantment is a config
+option. More mods work out of the box: the bosses of Cataclysm, Bosses of Mass Destruction, Mowzie's
+Mobs and Twilight Forest, the spells of Iron's Spells 'n Spellbooks and Ars Nouveau, and
+Sophisticated and Traveler's backpacks.
 
 **1.10.2** fixes three bugs on every long-term support version. Reflection only heals you when the
 damage it sends back lands, Curse of Midas leaves alone blocks whose drop remembers something (a
@@ -121,18 +139,22 @@ The full list is in the changelog of each version.
   A data pack can add them for modded mobs; a mob without one uses the table of the vanilla mob it
   is built on.
 - **Tags** in the `enchantment_enhancements` namespace: `sickle_crops` (extra crops for Sickle),
+  `sickle_ignores` (crops Sickle leaves alone; holds Farmer's Delight's tomato vines),
   `midas_immune` (blocks Curse of Midas leaves alone), `immune_to_rooting` (mobs Freeze and
   Paralysis can't hold; includes `#c:bosses`), `is_magic` and `bypasses_magic_protection` (damage
   for Magic Protection; includes `#neoforge:is_magic`), and `enchantable/...` item tags. On 1.20.1
-  the item tags let modded weapons take the enchantments too.
+  the item tags let modded weapons take the enchantments too, and `not_on_mob_or_traded_gear` lists
+  the enchantments that never go on mob or villager gear.
 - **Enchantment strengths** (1.21.1 and 26.x): Dodge's chance, Reflection's share, Berserker's
-  damage, Dropper's cooldown, the explosion powers and the Paralysis and Freeze durations and cooldowns are
-  effect components in the enchantment files, so a data pack can change them or add a
-  `random_chance` requirement.
-- **Config**: `config/enchantment_enhancements-common.toml`. Set `explosionsBreakBlocks = false` and
-  Explosive Tip and Curse of Detonation stop breaking blocks.
-- **Protection mods**: Sickle breaks crops as the player, so land claims stop it, and Curse of
-  Detonation follows `mobGriefing`.
+  damage, Dropper's cooldown, the explosion powers and the Paralysis and Freeze durations and
+  cooldowns are effect components in the enchantment files, so a data pack can change them or add a
+  `random_chance` requirement. On 1.20.1 they are config options.
+- **Config**: `config/enchantment_enhancements-common.toml`. `explosiveTipBreaksBlocks` and
+  `detonationBreaksBlocks` (or `explosionsBreakBlocks` for both) stop the explosions from breaking
+  blocks. On 1.20.1 it also holds the strength of every enchantment.
+- **Protection mods**: Sickle breaks crops as the player, so land claims stop it, and takes its
+  replant seed from the crop's loot, so it works with mods that put drops into your inventory. Curse
+  of Detonation follows `mobGriefing`.
 
 Examples and the full list are in the [README on GitHub](https://github.com/ISenseHostility/EnchantmentEnhancements#data-packs-and-mods).
 
@@ -149,13 +171,13 @@ Install the mod on the server **and** on every client that joins it.
 
 | Minecraft | Mod version | Fabric | Forge | NeoForge |
 |---|---|:-:|:-:|:-:|
-| 26.4, 26.4.1 | **1.10.2 (LTS)** | ✅ | ✅ | ✅ |
+| 26.4, 26.4.1 | **1.11.0 (LTS)** | ✅ | ✅ | ✅ |
 | 26.3 | 1.8.0 (no longer updated) | ✅ | ✅ | ✅ |
 | 26.2 | 1.8.0 (no longer updated) | ✅ | ❌ | ✅ |
-| 26.1.1, 26.1.2 | **1.10.2 (LTS)** | ✅ | ✅ | ✅ |
-| 26.1 | **1.10.2 (LTS)** | ✅ | ❌ | ✅ |
-| 1.21.1 | **1.10.2 (LTS)** | ✅ | ✅ | ✅ |
-| 1.20.1 | **1.10.2 (LTS)** | ✅ | ✅ | ❌ |
+| 26.1.1, 26.1.2 | **1.11.0 (LTS)** | ✅ | ✅ | ✅ |
+| 26.1 | **1.11.0 (LTS)** | ✅ | ❌ | ✅ |
+| 1.21.1 | **1.11.0 (LTS)** | ✅ | ✅ | ✅ |
+| 1.20.1 | **1.11.0 (LTS)** | ✅ | ✅ | ❌ |
 | 1.19.4 | 1.6.1 (no longer updated) | ❌ | ✅ | ❌ |
 
 **LTS** (long-term support) versions get every new release: features, fixes and compatibility

@@ -12,9 +12,6 @@ import net.minecraft.world.level.Level;
  * Enduring and Curse of Detonation, both of which act on dropped items.
  */
 public final class ItemEntityHandler {
-    public static final int DETONATION_BASE_POWER = 1;
-    public static final int DETONATION_POWER_PER_LEVEL = 1;
-
     private ItemEntityHandler() {
     }
 
@@ -41,11 +38,12 @@ public final class ItemEntityHandler {
         }
         int detonation = ModEnchantments.level(ModEnchantments.DETONATION, stack);
         if (detonation > 0) {
-            float power = DETONATION_BASE_POWER + DETONATION_POWER_PER_LEVEL * detonation;
+            EnchantmentEnhancementsConfig config = EnchantmentEnhancementsConfig.get();
+            float power = EnchantmentEnhancementsConfig.explosionPower(config.detonationBasePower + config.detonationPowerPerLevel * detonation);
             // The player who dropped the item is the explosion's attacker, so protection mods can
             // tell whose explosion it is. Like a creeper, it only breaks blocks while mobGriefing is on.
             DamageSource source = level.damageSources().explosion(itemEntity, itemEntity.getOwner());
-            Level.ExplosionInteraction interaction = EnchantmentEnhancementsConfig.explosionsBreakBlocks()
+            Level.ExplosionInteraction interaction = EnchantmentEnhancementsConfig.detonationBreaksBlocks()
                     ? Level.ExplosionInteraction.MOB : Level.ExplosionInteraction.NONE;
             level.explode(itemEntity, source, null, itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), power, false, interaction);
         }

@@ -6,12 +6,17 @@
   "refmap": "enchantment_enhancements.refmap.json",
   "mixins": [
     "AbstractArrowMixin",
+    "EnchantedItemForEmeraldsMixin",
     "EnchantmentHelperMixin",
+    "EntityMixin",
     "ItemEntityMixin",
     "LivingEntityAccessor",
     "LivingEntityMixin",
+    "MobMixin",
     "PlayerMixin",
-    "ServerPlayerGameModeMixin"
+    "ServerPlayerGameModeMixin",
+    "SkeletonTrapGoalMixin",
+    "ThrownTridentAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

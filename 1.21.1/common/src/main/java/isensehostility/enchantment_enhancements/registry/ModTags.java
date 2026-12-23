@@ -3,6 +3,7 @@ package isensehostility.enchantment_enhancements.registry;
 import isensehostility.enchantment_enhancements.EnchantmentEnhancements;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Block;
 
 /**
@@ -13,6 +14,14 @@ public final class ModTags {
     public static final TagKey<Block> MIDAS_IMMUNE = block("midas_immune");
     /** Crops Sickle harvests on top of every {@code CropBlock}. Contains nether wart and cocoa. */
     public static final TagKey<Block> SICKLE_CROPS = block("sickle_crops");
+    /**
+     * Crops Sickle never harvests or replants, though they are crops: Farmer's Delight tomato vines,
+     * which are picked by hand and would be destroyed.
+     */
+    public static final TagKey<Block> SICKLE_IGNORES = block("sickle_ignores");
+
+    /** Entities Paralysis and Freeze never root. Contains the Ender Dragon, the Wither and {@code #c:bosses}. */
+    public static final TagKey<EntityType<?>> IMMUNE_TO_ROOTING = TagKey.create(Registries.ENTITY_TYPE, EnchantmentEnhancements.id("immune_to_rooting"));
 
     private ModTags() {
     }

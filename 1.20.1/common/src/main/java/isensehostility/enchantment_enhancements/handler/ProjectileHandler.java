@@ -20,8 +20,6 @@ import net.minecraft.world.level.Level;
  * because by the time an arrow lands the shooter may be holding something else.
  */
 public final class ProjectileHandler {
-    public static final float EXPLOSIVE_TIP_POWER = 2.0F;
-
     private static final String FREEZE_KEY = EnchantmentEnhancements.MOD_ID + ":freeze";
     private static final String EXPLOSIVE_TIP_KEY = EnchantmentEnhancements.MOD_ID + ":explosive_tip";
 
@@ -77,12 +75,13 @@ public final class ProjectileHandler {
         // Only players break blocks; mobs that spawn with the enchantment respect mobGriefing.
         Entity owner = arrow.getOwner();
         Level.ExplosionInteraction interaction;
-        if (!EnchantmentEnhancementsConfig.explosionsBreakBlocks()) {
+        if (!EnchantmentEnhancementsConfig.explosiveTipBreaksBlocks()) {
             interaction = Level.ExplosionInteraction.NONE;
         } else {
             interaction = owner instanceof Player ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.MOB;
         }
-        arrow.level().explode(arrow, arrow.getX(), arrow.getY(), arrow.getZ(), EXPLOSIVE_TIP_POWER, interaction);
+        float power = EnchantmentEnhancementsConfig.explosionPower(EnchantmentEnhancementsConfig.get().explosiveTipPower);
+        arrow.level().explode(arrow, arrow.getX(), arrow.getY(), arrow.getZ(), power, interaction);
         arrow.discard();
     }
 

@@ -28,6 +28,7 @@ DROPPER = "enchantment_enhancements:dropper"
 # Mobs that only exist from a given version on.
 ADDED_IN = {
     "bogged": "1.21.1",
+    "breeze": "1.21.1",
     "parched": "26.1",
     "frostbite": "26.4",
 }
@@ -58,6 +59,13 @@ DROPS = [
     (["polar_bear"], ["minecraft:cod"], []),
     (["hoglin"], ["minecraft:porkchop"], ["minecraft:leather"]),
     (["phantom"], ["minecraft:phantom_membrane"], []),
+    (["blaze"], ["minecraft:blaze_powder"], ["minecraft:blaze_rod"]),
+    (["ghast"], ["minecraft:gunpowder"], ["minecraft:ghast_tear"]),
+    (["guardian"], ["minecraft:prismarine_shard"], ["minecraft:prismarine_crystals"]),
+    (["witch"], ["minecraft:redstone"], ["minecraft:glowstone_dust"]),
+    (["breeze"], ["minecraft:wind_charge"], ["minecraft:breeze_rod"]),
+    (["creeper"], ["minecraft:gunpowder"], []),
+    (["piglin"], ["minecraft:gold_nugget"], []),
 ]
 
 # format: "26.4" (single "condition" objects and "modifier" lists), "1.21" (the "conditions" and

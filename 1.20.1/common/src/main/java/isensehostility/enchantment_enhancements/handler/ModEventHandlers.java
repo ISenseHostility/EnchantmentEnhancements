@@ -25,5 +25,6 @@ public final class ModEventHandlers {
         Balm.getEvents().onTickEvent(TickType.ServerPlayer, TickPhase.Start, EquipmentHandler::onPlayerTick);
 
         Balm.getLootTables().registerLootModifier(EnchantmentEnhancements.id("midas"), ToolHandler::applyMidas);
+        Balm.getLootTables().registerLootModifier(EnchantmentEnhancements.id("sickle_replant"), ToolHandler::takeReplantSeed);
     }
 }

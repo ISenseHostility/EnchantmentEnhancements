@@ -1,8 +1,11 @@
 package isensehostility.enchantment_enhancements.handler;
 
+import isensehostility.enchantment_enhancements.EnchantmentEnhancementsConfig;
 import isensehostility.enchantment_enhancements.mixin.LivingEntityAccessor;
+import isensehostility.enchantment_enhancements.mixin.ThrownTridentAccessor;
 import isensehostility.enchantment_enhancements.registry.ModEnchantments;
 import isensehostility.enchantment_enhancements.registry.ModTags;
+import net.blay09.mods.balm.api.DeferredObject;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -16,40 +19,35 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.ThrownTrident;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * Damage related enchantments. Called from {@code LivingEntityMixin} and {@code PlayerMixin} so the
- * behaviour is identical on every loader.
+ * behaviour is identical on every loader. Their strengths are options in
+ * {@link EnchantmentEnhancementsConfig}.
  */
 public final class CombatHandler {
-    public static final int DODGE_CHANCE_PER_LEVEL = 15;
-    /** Dodge never avoids more than this share of attacks, whatever level a command or mod gives. */
-    public static final int DODGE_MAX_CHANCE = 60;
-    public static final float BERSERKER_BASE_MULTIPLIER = 0.9F;
-    public static final float BERSERKER_MULTIPLIER_PER_LEVEL = 0.3F;
-    public static final float REFLECTION_PER_LEVEL = 0.25F;
-    /** Reflection never sends back (and heals) more than this share of the damage. */
-    public static final float REFLECTION_MAX = 0.75F;
-    public static final int SCARED_SPEED_TICKS = 160;
-    public static final int FREEZE_TICKS = 100;
-    /** Freeze can only freeze a target again this long after it was last rooted. */
-    public static final int FREEZE_COOLDOWN_TICKS = 200;
-    /** After a Dropper wearer's attacker drops loot, their attackers drop nothing for this long. */
-    public static final int DROPPER_COOLDOWN_TICKS = 200;
-
     /** When each Dropper wearer last made an attacker drop loot. */
     private static final EntityTimers DROPPER_COOLDOWN = new EntityTimers();
 
     private CombatHandler() {
     }
 
+    /** Dodge's chance to avoid an attack, in percent: never more than the configured maximum. */
     public static int dodgeChance(int level) {
-        return Math.min(DODGE_MAX_CHANCE, DODGE_CHANCE_PER_LEVEL * level);
+        EnchantmentEnhancementsConfig config = EnchantmentEnhancementsConfig.get();
+        return Math.max(0, Math.min(config.dodgeMaxChance, config.dodgeChancePerLevel * level));
     }
 
+    /** The share of the damage Reflection sends back and heals: never more than the configured maximum. */
     public static float reflectionShare(int level) {
-        return Math.min(REFLECTION_MAX, REFLECTION_PER_LEVEL * level);
+        EnchantmentEnhancementsConfig config = EnchantmentEnhancementsConfig.get();
+        return Math.max(0, Math.min(config.reflectionMaxPercent, config.reflectionPercentPerLevel * level)) / 100.0F;
     }
 
     /** Freeze and Paralysis never root bosses ({@code #enchantment_enhancements:immune_to_rooting}). */
@@ -58,7 +56,7 @@ public final class CombatHandler {
     }
 
     /**
-     * Dodge: 15% chance per level, from the leggings, to avoid an attack (at most 60%). Called at the
+     * Dodge: 15% chance per level by default, from the leggings, to avoid an attack (at most 60%). Called at the
      * very start of {@code LivingEntity#hurt}. Returning {@code true} cancels the hit completely, so
      * there is no knockback, red flash or invulnerability frames.
      * Only attacks from an entity can be dodged; falling, fire, the void and /kill cannot, and
@@ -89,7 +87,7 @@ public final class CombatHandler {
     }
 
     /**
-     * Berserker: melee hits from a player at or below half health deal 1.2x / 1.5x / 1.8x damage.
+     * Berserker: melee hits from a player at or below half health deal 1.2x / 1.5x / 1.8x damage by default.
      */
     public static float modifyIncomingDamage(LivingEntity victim, DamageSource source, float amount) {
         if (amount <= 0 || victim.level().isClientSide || !source.is(DamageTypes.PLAYER_ATTACK)
@@ -100,7 +98,8 @@ public final class CombatHandler {
         if (berserker <= 0) {
             return amount;
         }
-        return amount * (BERSERKER_BASE_MULTIPLIER + BERSERKER_MULTIPLIER_PER_LEVEL * berserker);
+        EnchantmentEnhancementsConfig config = EnchantmentEnhancementsConfig.get();
+        return amount * (float) Math.max(0.0, config.berserkerBaseMultiplier + config.berserkerMultiplierPerLevel * berserker);
     }
 
     /**
@@ -114,17 +113,38 @@ public final class CombatHandler {
 
         // Freeze: arrows shot from a Freeze bow root the target and frost it over while it is rooted.
         if (source.getDirectEntity() instanceof AbstractArrow arrow && ProjectileHandler.isFreezeArrow(arrow) && canBeRooted(victim)) {
-            RootHandler.root(victim, arrow.getOwner(), FREEZE_TICKS, FREEZE_COOLDOWN_TICKS, true);
+            EnchantmentEnhancementsConfig config = EnchantmentEnhancementsConfig.get();
+            RootHandler.root(victim, arrow.getOwner(), config.freezeTicks, config.freezeCooldownTicks, true);
         }
 
         if (!(source.getEntity() instanceof LivingEntity attacker) || attacker == victim) {
             return;
         }
 
+        // Dropper: any hit from an attacker counts (melee, arrows, fireballs, potions, explosions),
+        // as on 1.21 and later.
+        if (ModEnchantments.level(ModEnchantments.DROPPER, victim, EquipmentSlot.CHEST) > 0) {
+            dropAttackerLoot(victim, attacker);
+        }
+
+        // A thrown trident's Paralysis and Curse of Fading work as they do when it hits in melee.
+        if (source.getDirectEntity() instanceof ThrownTrident trident) {
+            ItemStack weapon = ((ThrownTridentAccessor) trident).enchantmentEnhancements$getTridentItem();
+            for (DeferredObject<Enchantment> enchantment : List.of(ModEnchantments.PARALYSIS, ModEnchantments.FADING)) {
+                int level = ModEnchantments.level(enchantment, weapon);
+                if (level > 0) {
+                    enchantment.get().doPostAttack(attacker, victim, level);
+                }
+            }
+        }
+
         // Scared: being attacked grants a burst of speed.
         int scared = ModEnchantments.level(ModEnchantments.SCARED, victim, EquipmentSlot.LEGS);
         if (scared > 0) {
-            victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, SCARED_SPEED_TICKS, scared - 1));
+            int ticks = EnchantmentEnhancementsConfig.get().scaredSpeedTicks;
+            if (ticks > 0) {
+                victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, ticks, scared - 1));
+            }
         }
 
         // Reflection: send part of the damage back and heal for the same amount. Uses the highest
@@ -143,16 +163,15 @@ public final class CombatHandler {
     }
 
     /**
-     * Dropper: called from the enchantment when the wearer is hurt by an attacker. The attacker drops
-     * some of its loot, then the wearer's attackers drop nothing until the cooldown is over, so it
-     * can't be farmed.
+     * Dropper: the wearer was hurt by an attacker. The attacker drops some of its loot, then the
+     * wearer's attackers drop nothing until the cooldown is over, so it can't be farmed.
      */
-    public static void dropAttackerLoot(LivingEntity wearer, @Nullable Entity attacker) {
+    private static void dropAttackerLoot(LivingEntity wearer, @Nullable Entity attacker) {
         if (attacker == null || attacker == wearer || !(wearer.level() instanceof ServerLevel level)) {
             return;
         }
         long now = level.getGameTime();
-        if (DROPPER_COOLDOWN.isWithin(wearer, now, DROPPER_COOLDOWN_TICKS)) {
+        if (DROPPER_COOLDOWN.isWithin(wearer, now, EnchantmentEnhancementsConfig.get().dropperCooldownTicks)) {
             return;
         }
         DROPPER_COOLDOWN.set(wearer, now);
@@ -162,14 +181,26 @@ public final class CombatHandler {
     /**
      * Beheading: called where the victim drops its loot table, so it follows the same rules as the
      * normal loot (the mob drops game rule, mobs that never drop loot, and Forge's drop event).
+     * Counts melee kills with the weapon in the main hand and kills with a thrown trident.
      */
     public static void onDropDeathLoot(LivingEntity victim, DamageSource source) {
-        if (!(victim.level() instanceof ServerLevel level) || !source.is(DamageTypes.PLAYER_ATTACK)
-                || !(source.getEntity() instanceof Player player)) {
+        if (!(victim.level() instanceof ServerLevel level) || !(source.getEntity() instanceof Player player)) {
             return;
         }
-        if (ModEnchantments.level(ModEnchantments.BEHEADING, player.getMainHandItem()) > 0) {
-            MobLootHandler.dropBeheadingLoot(victim, level, source, player);
+        ItemStack weapon = killingWeapon(source, player);
+        if (weapon != null && ModEnchantments.level(ModEnchantments.BEHEADING, weapon) > 0) {
+            MobLootHandler.dropBeheadingLoot(victim, level, source, player, weapon);
         }
+    }
+
+    /** The weapon a player's kill was made with: the main hand item for a melee hit, or the thrown trident. */
+    private static @Nullable ItemStack killingWeapon(DamageSource source, Player player) {
+        if (source.is(DamageTypes.PLAYER_ATTACK)) {
+            return player.getMainHandItem();
+        }
+        if (source.getDirectEntity() instanceof ThrownTrident trident) {
+            return ((ThrownTridentAccessor) trident).enchantmentEnhancements$getTridentItem();
+        }
+        return null;
     }
 }

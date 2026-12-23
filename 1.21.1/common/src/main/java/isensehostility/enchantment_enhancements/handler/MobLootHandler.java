@@ -1,6 +1,7 @@
 package isensehostility.enchantment_enhancements.handler;
 
 import isensehostility.enchantment_enhancements.EnchantmentEnhancements;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -13,25 +14,34 @@ import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.PolarBear;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
+import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Ghast;
+import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.entity.monster.MagmaCube;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.entity.monster.Spider;
+import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.monster.WitherSkeleton;
 import net.minecraft.world.entity.monster.Zoglin;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.monster.ZombifiedPiglin;
+import net.minecraft.world.entity.monster.breeze.Breeze;
 import net.minecraft.world.entity.monster.hoglin.Hoglin;
 import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Optional;
@@ -84,31 +94,71 @@ public final class MobLootHandler {
             new Fallback(IronGolem.class, "iron_golem"),
             new Fallback(PolarBear.class, "polar_bear"),
             new Fallback(Hoglin.class, "hoglin"),
-            new Fallback(Phantom.class, "phantom")
+            new Fallback(Phantom.class, "phantom"),
+            new Fallback(Blaze.class, "blaze"),
+            new Fallback(Ghast.class, "ghast"),
+            new Fallback(Guardian.class, "guardian"),
+            new Fallback(Witch.class, "witch"),
+            new Fallback(Breeze.class, "breeze"),
+            new Fallback(Creeper.class, "creeper"),
+            new Fallback(AbstractPiglin.class, "piglin")
     );
 
     private MobLootHandler() {
     }
 
     /**
-     * Beheading: rolls the victim's Beheading table with the same parameters as its normal death
-     * loot. The table's chance reads the level of Beheading on the killer's weapon
-     * ({@code random_chance_with_enchanted_bonus}).
+     * The killer and the weapon of a Beheading roll for a thrown trident, while it lasts. The loot
+     * table's chance reads Beheading from what the killer holds, and the trident is no longer in
+     * its hand, so the killer counts as holding it.
      */
-    public static void dropBeheadingLoot(LivingEntity victim, ServerLevel level, DamageSource source, Player killer) {
+    private static @Nullable LivingEntity thrownWeaponHolder;
+    private static ItemStack thrownWeapon = ItemStack.EMPTY;
+
+    /**
+     * Beheading: rolls the victim's Beheading table. The table's chance reads the level of Beheading
+     * on the killer's weapon ({@code random_chance_with_enchanted_bonus}).
+     */
+    public static void dropBeheadingLoot(LivingEntity victim, ServerLevel level, DamageSource source, Player killer, ItemStack weapon) {
         table(level, victim, BEHEADING, BEHEADING_FALLBACKS).ifPresent(key -> {
-            LootParams params = new LootParams.Builder(level)
-                    .withParameter(LootContextParams.THIS_ENTITY, victim)
-                    .withParameter(LootContextParams.ORIGIN, victim.position())
-                    .withParameter(LootContextParams.DAMAGE_SOURCE, source)
-                    .withOptionalParameter(LootContextParams.ATTACKING_ENTITY, source.getEntity())
-                    .withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, source.getDirectEntity())
-                    .withParameter(LootContextParams.LAST_DAMAGE_PLAYER, killer)
-                    .withLuck(killer.getLuck())
-                    .create(LootContextParamSets.ENTITY);
-            // Through spawnAtLocation, so the loaders' drop events see the head like any other drop.
-            lootTable(level, key).getRandomItems(params, victim::spawnAtLocation);
+            boolean thrown = weapon != killer.getMainHandItem();
+            if (thrown) {
+                thrownWeaponHolder = killer;
+                thrownWeapon = weapon;
+            }
+            try {
+                dropBeheadingLoot(victim, level, source, killer, key);
+            } finally {
+                thrownWeaponHolder = null;
+                thrownWeapon = ItemStack.EMPTY;
+            }
         });
+    }
+
+    /**
+     * Called when vanilla reads the level of an enchantment on what an entity holds or wears: during
+     * a Beheading roll for a thrown trident, the trident counts as held.
+     */
+    public static int heldLevel(Holder<Enchantment> enchantment, LivingEntity entity, int level) {
+        if (entity != thrownWeaponHolder) {
+            return level;
+        }
+        return Math.max(level, EnchantmentHelper.getItemEnchantmentLevel(enchantment, thrownWeapon));
+    }
+
+    /** Rolls the table with the same parameters as the victim's normal death loot. */
+    private static void dropBeheadingLoot(LivingEntity victim, ServerLevel level, DamageSource source, Player killer, ResourceKey<LootTable> key) {
+        LootParams params = new LootParams.Builder(level)
+                .withParameter(LootContextParams.THIS_ENTITY, victim)
+                .withParameter(LootContextParams.ORIGIN, victim.position())
+                .withParameter(LootContextParams.DAMAGE_SOURCE, source)
+                .withOptionalParameter(LootContextParams.ATTACKING_ENTITY, source.getEntity())
+                .withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, source.getDirectEntity())
+                .withParameter(LootContextParams.LAST_DAMAGE_PLAYER, killer)
+                .withLuck(killer.getLuck())
+                .create(LootContextParamSets.ENTITY);
+        // Through spawnAtLocation, so the loaders' drop events see the head like any other drop.
+        lootTable(level, key).getRandomItems(params, victim::spawnAtLocation);
     }
 
     /**
