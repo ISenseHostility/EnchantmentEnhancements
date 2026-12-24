@@ -31,12 +31,14 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.entity.monster.Spider;
 import net.minecraft.world.entity.monster.Vindicator;
@@ -68,6 +70,7 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 
@@ -1073,6 +1076,153 @@ public class EnchantmentGameTests implements FabricGameTest {
         helmet.setNoAi(true);
         helmet.setItemSlot(EquipmentSlot.HEAD, enchanted(helper, Items.IRON_HELMET, ModEnchantments.DODGE, 2));
         helper.assertTrue(near(CombatHandler.dodgeChance(helper.getLevel(), helmet, attack), 0), "Dodge only works on leggings");
+        helper.succeed();
+    }
+
+    /** An arrow from an Explosive Tip bow flying in the +x direction, fast enough to hit within its first tick. */
+    private static Arrow fireSideways(GameTestHelper helper, Vec3 relativeStart) {
+        Arrow arrow = new Arrow(helper.getLevel(), mockPlayer(helper), new ItemStack(Items.ARROW), enchanted(helper, Items.BOW, ModEnchantments.EXPLOSIVE_TIP, 1));
+        Vec3 start = helper.absoluteVec(relativeStart);
+        arrow.moveTo(start.x, start.y, start.z, -90, 0);
+        arrow.setDeltaMovement(3, 0, 0);
+        helper.getLevel().addFreshEntity(arrow);
+        return arrow;
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void explosiveTipExplodesAtTheBlockItHits(GameTestHelper helper) {
+        // Obsidian stops an explosion that starts inside it, so the dirt next to the wall only breaks
+        // when the arrow explodes in front of the wall.
+        for (int y = 1; y <= 4; y++) {
+            for (int z = 2; z <= 5; z++) {
+                helper.setBlock(6, y, z, Blocks.OBSIDIAN);
+            }
+        }
+        BlockPos dirt = new BlockPos(5, 1, 3);
+        helper.setBlock(dirt, Blocks.DIRT);
+        // Behind the spot the arrow is shot from, 3 blocks from the wall.
+        Pig bystander = helper.spawn(EntityType.PIG, 2, 2, 3);
+        bystander.setNoAi(true);
+        Arrow arrow = fireSideways(helper, new Vec3(3.4, 2.5, 3.5));
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    helper.assertTrue(arrow.isRemoved(), "Arrow should be consumed by the explosion");
+                    helper.assertTrue(bystander.isAlive(), "The arrow must explode at the wall, not where it was shot from");
+                    helper.assertBlockNotPresent(Blocks.DIRT, dirt);
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void explosiveTipExplodesAtTheEntityItHits(GameTestHelper helper) {
+        IronGolem target = helper.spawn(EntityType.IRON_GOLEM, 6, 1, 3);
+        target.setNoAi(true);
+        Pig bystander = helper.spawn(EntityType.PIG, 2, 2, 3);
+        bystander.setNoAi(true);
+        Arrow arrow = fireSideways(helper, new Vec3(3.4, 2.5, 3.5));
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    helper.assertTrue(arrow.isRemoved(), "Arrow should be consumed by the explosion");
+                    helper.assertTrue(bystander.isAlive(), "The arrow must explode at its target, not where it was shot from");
+                    helper.assertTrue(target.getHealth() < target.getMaxHealth() - 10, "The target should take the blast on top of the arrow, golem at " + target.getHealth());
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void explosiveTipSparesTheLootOfItsKill(GameTestHelper helper) {
+        for (int x = 1; x <= 6; x++) {
+            for (int z = 1; z <= 6; z++) {
+                helper.setBlock(x, 1, z, Blocks.OBSIDIAN);
+            }
+        }
+        Pig pig = helper.spawn(EntityType.PIG, 3, 2, 3);
+        pig.setNoAi(true);
+        pig.setHealth(1);
+        // The arrow alone kills the pig, so its drops are there before the explosion.
+        Arrow arrow = fireDown(helper, mockPlayer(helper), enchanted(helper, Items.BOW, ModEnchantments.EXPLOSIVE_TIP, 1), new Vec3(3.5, 6, 3.5));
+        helper.startSequence()
+                .thenExecuteAfter(10, () -> {
+                    helper.assertTrue(arrow.isRemoved() && !pig.isAlive(), "The arrow should kill the pig");
+                    helper.assertItemEntityPresent(Items.PORKCHOP, new BlockPos(3, 2, 3), 3);
+                    helper.assertTrue(!helper.getLevel().getEntitiesOfClass(ExperienceOrb.class, new AABB(helper.absolutePos(new BlockPos(3, 2, 3))).inflate(4)).isEmpty(),
+                            "The pig's experience should survive the explosion");
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void scaredTriggersOnEveryAttack(GameTestHelper helper) {
+        Creeper creeper = helper.spawn(EntityType.CREEPER, 1, 1, 1);
+        creeper.setNoAi(true);
+        Pig exploded = helper.spawn(EntityType.PIG, 3, 1, 3);
+        exploded.setItemSlot(EquipmentSlot.LEGS, enchanted(helper, Items.IRON_LEGGINGS, ModEnchantments.SCARED, 1));
+        helper.assertTrue(exploded.hurt(helper.getLevel().damageSources().explosion(creeper, creeper), 1), "The explosion should hurt");
+        helper.assertTrue(exploded.hasEffect(MobEffects.MOVEMENT_SPEED), "A creeper's explosion should trigger Scared");
+
+        Witch witch = helper.spawn(EntityType.WITCH, 6, 1, 6);
+        witch.setNoAi(true);
+        Pig cursed = helper.spawn(EntityType.PIG, 5, 1, 3);
+        cursed.setItemSlot(EquipmentSlot.LEGS, enchanted(helper, Items.IRON_LEGGINGS, ModEnchantments.SCARED, 1));
+        helper.assertTrue(cursed.hurt(helper.getLevel().damageSources().indirectMagic(witch, witch), 1), "The potion should hurt");
+        helper.assertTrue(cursed.hasEffect(MobEffects.MOVEMENT_SPEED), "A witch's potion should trigger Scared");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void paralysisAndFadingOnlyWorkFromTheMainHand(GameTestHelper helper) {
+        ItemStack sword = enchanted(helper, Items.IRON_SWORD, ModEnchantments.PARALYSIS, 1);
+        sword.enchant(holder(helper, ModEnchantments.FADING), 1);
+
+        Zombie offHand = helper.spawn(EntityType.ZOMBIE, 1, 1, 1);
+        offHand.setNoAi(true);
+        offHand.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
+        offHand.setItemInHand(InteractionHand.OFF_HAND, sword.copy());
+        Pig axed = helper.spawn(EntityType.PIG, 1, 1, 2);
+        helper.assertTrue(offHand.doHurtTarget(axed), "Attack should land");
+        helper.assertTrue(!axed.hasEffect(ModEffects.rooted()) && !axed.hasEffect(MobEffects.INVISIBILITY),
+                "A sword in the off-hand must not root or hide what the main hand hits");
+
+        Player player = mockPlayer(helper);
+        player.setItemInHand(InteractionHand.MAIN_HAND, sword.copy());
+        Pig slashed = helper.spawn(EntityType.PIG, 5, 1, 5);
+        player.attack(slashed);
+        helper.assertTrue(slashed.hasEffect(ModEffects.rooted()) && slashed.hasEffect(MobEffects.INVISIBILITY),
+                "A player's melee hit with the sword should root and hide the target");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void paralysisAndFadingIgnoreTheShootersArrows(GameTestHelper helper) {
+        // Shooting a bow from the off-hand with the sword in the main hand.
+        ItemStack sword = enchanted(helper, Items.IRON_SWORD, ModEnchantments.PARALYSIS, 1);
+        sword.enchant(holder(helper, ModEnchantments.FADING), 1);
+        Player shooter = mockPlayer(helper);
+        shooter.setItemInHand(InteractionHand.MAIN_HAND, sword);
+        shooter.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.BOW));
+        Pig pig = helper.spawn(EntityType.PIG, 3, 1, 3);
+        pig.setNoAi(true);
+        Arrow arrow = fireDown(helper, shooter, shooter.getOffhandItem(), new Vec3(3.5, 5, 3.5));
+        helper.startSequence()
+                .thenExecuteAfter(10, () -> {
+                    helper.assertTrue(arrow.isRemoved() && pig.getHealth() < pig.getMaxHealth(), "The arrow should hit the pig");
+                    helper.assertTrue(!pig.hasEffect(ModEffects.rooted()) && !pig.hasEffect(MobEffects.INVISIBILITY),
+                            "The sword the shooter holds must not act on its arrows");
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void reflectionWorksForMobs(GameTestHelper helper) {
+        Zombie zombie = helper.spawn(EntityType.ZOMBIE, 3, 1, 3);
+        zombie.setNoAi(true);
+        zombie.setItemSlot(EquipmentSlot.CHEST, enchanted(helper, Items.LEATHER_CHESTPLATE, ModEnchantments.REFLECTION, 2));
+        Player attacker = mockPlayer(helper);
+        helper.assertTrue(zombie.hurt(playerAttack(helper, attacker), 8), "Attack should land");
+        // Half of the damage goes back and the zombie heals that half, so both are down by the same amount.
+        float sentBack = attacker.getMaxHealth() - attacker.getHealth();
+        helper.assertTrue(sentBack > 2, "A mob's Reflection II should send half of the damage back, attacker took " + sentBack);
+        helper.assertTrue(near(zombie.getMaxHealth() - zombie.getHealth(), sentBack), "The mob should heal what it sends back, zombie at " + zombie.getHealth());
         helper.succeed();
     }
 }

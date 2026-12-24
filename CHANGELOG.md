@@ -3,6 +3,33 @@
 All notable changes to Enchantment Enhancements. When a version is published, the publishing
 workflow copies its section from this file into the Modrinth and CurseForge changelog.
 
+## [1.11.1]
+
+A bug-fix release for every LTS version: Minecraft **1.20.1, 1.21.1, 26.1 (26.1 to 26.1.2) and
+26.4 (with 26.4.1)**. On 1.21.1 and newer, update the server and its players together: Scared uses a
+new enchantment effect component that 1.11.0 doesn't know.
+
+### Fixed
+
+- **Explosive Tip** on 1.20.1 and 1.21.1 exploded up to 3 blocks short of what the arrow hit, so a
+  fast arrow could miss its target with the blast and hurt the one who shot it. It now explodes where
+  the arrow lands.
+- **Explosive Tip** arrows that hit a hard block such as obsidian could explode inside it, which
+  swallowed the explosion. They now explode just in front of the block, on every version.
+- **Explosive Tip** destroyed the loot and experience of whatever the arrow killed. Its explosion no
+  longer hurts or blows away dropped items and experience orbs.
+- **Paralysis** and **Curse of Fading** on 1.20.1 also worked from the off-hand, and when an arrow
+  or fireball hit while its shooter held the weapon. As on the other versions, only melee hits with
+  the weapon in the main hand and thrown tridents count now.
+- **Scared** on 1.21.1 and newer only triggered on melee hits and projectiles. Every attack counts
+  now, as on 1.20.1: also a creeper's explosion, a witch's potion, a guardian's beam or a warden's
+  sonic boom. In the enchantment file it moved from `minecraft:post_attack` to the new
+  `enchantment_enhancements:when_attacked` component.
+- **Reflection** only worked for players, although mobs can spawn with it. It now works for every
+  mob that wears it.
+- **Curse of Weighing** and **Curse of Rusting** on 1.20.1 only acted on players. They now also act
+  on mobs, as on the other versions.
+
 ## [1.11.0]
 
 For every long-term support version: Minecraft **1.20.1, 1.21.1, 26.1 (26.1 to 26.1.2) and 26.4

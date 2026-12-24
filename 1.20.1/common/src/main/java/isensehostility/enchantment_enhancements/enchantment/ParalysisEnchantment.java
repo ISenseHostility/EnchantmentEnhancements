@@ -3,6 +3,7 @@ package isensehostility.enchantment_enhancements.enchantment;
 import isensehostility.enchantment_enhancements.EnchantmentEnhancementsConfig;
 import isensehostility.enchantment_enhancements.handler.CombatHandler;
 import isensehostility.enchantment_enhancements.handler.RootHandler;
+import isensehostility.enchantment_enhancements.registry.ModEnchantments;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -17,9 +18,16 @@ public class ParalysisEnchantment extends ModEnchantment {
 
     @Override
     public void doPostAttack(LivingEntity attacker, Entity target, int level) {
-        if (!attacker.level().isClientSide && target instanceof LivingEntity living && CombatHandler.canBeRooted(living)) {
+        if (target instanceof LivingEntity victim && CombatHandler.meleeLevel(ModEnchantments.PARALYSIS, attacker, victim) > 0) {
+            root(attacker, victim);
+        }
+    }
+
+    /** What a melee hit or a thrown trident with Paralysis does to its target. */
+    public static void root(LivingEntity attacker, LivingEntity victim) {
+        if (!attacker.level().isClientSide && CombatHandler.canBeRooted(victim)) {
             EnchantmentEnhancementsConfig config = EnchantmentEnhancementsConfig.get();
-            RootHandler.root(living, attacker, config.paralysisTicks, config.paralysisCooldownTicks, false);
+            RootHandler.root(victim, attacker, config.paralysisTicks, config.paralysisCooldownTicks, false);
         }
     }
 }

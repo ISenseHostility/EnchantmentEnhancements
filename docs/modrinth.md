@@ -89,6 +89,12 @@ enchanted books.
 
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/headers/whats_new.png" alt="What's new" width="100%">
 
+**1.11.1** fixes bugs on every long-term support version. Explosive Tip arrows explode where they
+land instead of up to 3 blocks short, and no longer destroy the loot and experience of what they
+kill. Scared triggers on every attack, including explosions and potions, and Reflection works for
+mobs that wear it. On 1.20.1, Paralysis and Curse of Fading no longer work from the off-hand or
+through arrows, and Curse of Weighing and Curse of Rusting also act on mobs.
+
 **1.11.0** adds a Rooted effect for Paralysis and Freeze that also holds flying mobs, swimmers and
 gliders and can't be drunk away with milk. Thrown tridents count for Beheading, Paralysis and Curse
 of Fading, and Dropper has loot for blazes, ghasts, guardians, witches, breezes, creepers and
@@ -171,13 +177,13 @@ Install the mod on the server **and** on every client that joins it.
 
 | Minecraft | Mod version | Fabric | Forge | NeoForge |
 |---|---|:-:|:-:|:-:|
-| 26.4, 26.4.1 | **1.11.0 (LTS)** | ✅ | ✅ | ✅ |
+| 26.4, 26.4.1 | **1.11.1 (LTS)** | ✅ | ✅ | ✅ |
 | 26.3 | 1.8.0 (no longer updated) | ✅ | ✅ | ✅ |
 | 26.2 | 1.8.0 (no longer updated) | ✅ | ❌ | ✅ |
-| 26.1.1, 26.1.2 | **1.11.0 (LTS)** | ✅ | ✅ | ✅ |
-| 26.1 | **1.11.0 (LTS)** | ✅ | ❌ | ✅ |
-| 1.21.1 | **1.11.0 (LTS)** | ✅ | ✅ | ✅ |
-| 1.20.1 | **1.11.0 (LTS)** | ✅ | ✅ | ❌ |
+| 26.1.1, 26.1.2 | **1.11.1 (LTS)** | ✅ | ✅ | ✅ |
+| 26.1 | **1.11.1 (LTS)** | ✅ | ❌ | ✅ |
+| 1.21.1 | **1.11.1 (LTS)** | ✅ | ✅ | ✅ |
+| 1.20.1 | **1.11.1 (LTS)** | ✅ | ✅ | ❌ |
 | 1.19.4 | 1.6.1 (no longer updated) | ❌ | ✅ | ❌ |
 
 **LTS** (long-term support) versions get every new release: features, fixes and compatibility

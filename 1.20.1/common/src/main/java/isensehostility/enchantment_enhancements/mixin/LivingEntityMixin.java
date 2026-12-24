@@ -1,6 +1,7 @@
 package isensehostility.enchantment_enhancements.mixin;
 
 import isensehostility.enchantment_enhancements.handler.CombatHandler;
+import isensehostility.enchantment_enhancements.handler.EquipmentHandler;
 import isensehostility.enchantment_enhancements.handler.RootHandler;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,10 +30,11 @@ public abstract class LivingEntityMixin {
         }
     }
 
-    // Before vanilla thaws the entity, so Freeze can keep it frozen.
+    // Every tick, for players and mobs. Before vanilla thaws the entity, so Freeze can keep it frozen.
     @Inject(method = "aiStep", at = @At("HEAD"))
-    private void enchantmentEnhancements$tickFrost(CallbackInfo ci) {
+    private void enchantmentEnhancements$tick(CallbackInfo ci) {
         RootHandler.tick((LivingEntity) (Object) this);
+        EquipmentHandler.tick((LivingEntity) (Object) this);
     }
 
     @ModifyVariable(method = "hurt", at = @At("HEAD"), argsOnly = true)

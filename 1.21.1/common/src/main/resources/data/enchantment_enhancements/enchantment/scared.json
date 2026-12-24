@@ -18,10 +18,8 @@
     "legs"
   ],
   "effects": {
-    "minecraft:post_attack": [
+    "enchantment_enhancements:when_attacked": [
       {
-        "enchanted": "victim",
-        "affected": "victim",
         "effect": {
           "type": "minecraft:apply_mob_effect",
           "to_apply": "minecraft:speed",

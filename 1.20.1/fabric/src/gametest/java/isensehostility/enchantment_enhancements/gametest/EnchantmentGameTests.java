@@ -31,11 +31,14 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.monster.Spider;
@@ -68,6 +71,7 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 
@@ -449,15 +453,15 @@ public class EnchantmentGameTests implements FabricGameTest {
             config.weighingSlowdownPercent = 50;
             FakePlayer player = fakePlayer(helper, "ee-weighing-option");
             player.setItemSlot(EquipmentSlot.FEET, enchanted(Items.IRON_BOOTS, ModEnchantments.WEIGHING, 1));
-            EquipmentHandler.onPlayerTick(player);
+            EquipmentHandler.tick(player);
             double base = player.getAttributeBaseValue(Attributes.MOVEMENT_SPEED);
             helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - base * 0.5) < 1.0E-6, "Weighing should follow the option");
             // Changing the option while the boots are worn changes the slowdown too.
             config.weighingSlowdownPercent = 15;
-            EquipmentHandler.onPlayerTick(player);
+            EquipmentHandler.tick(player);
             helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - base * 0.85) < 1.0E-6, "Weighing should follow a changed option");
             player.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
-            EquipmentHandler.onPlayerTick(player);
+            EquipmentHandler.tick(player);
         } finally {
             config.dodgeMaxChance = dodgeMax;
             config.paralysisTicks = paralysisTicks;
@@ -869,18 +873,18 @@ public class EnchantmentGameTests implements FabricGameTest {
         player.setItemSlot(EquipmentSlot.HEAD, helmet);
 
         player.tickCount = EquipmentHandler.rustingInterval();
-        EquipmentHandler.onPlayerTick(player);
+        EquipmentHandler.tick(player);
         double cursedSpeed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
         helper.assertTrue(cursedSpeed < player.getAttributeBaseValue(Attributes.MOVEMENT_SPEED), "Curse of Weighing should slow the wearer");
         helper.assertTrue(helmet.getDamageValue() == 1, "Curse of Rusting should damage the item every interval");
 
         player.tickCount++;
-        EquipmentHandler.onPlayerTick(player);
+        EquipmentHandler.tick(player);
         helper.assertTrue(helmet.getDamageValue() == 1, "Curse of Rusting should only act on the interval");
 
         player.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
         player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
-        EquipmentHandler.onPlayerTick(player);
+        EquipmentHandler.tick(player);
         helper.assertTrue(player.getAttributeValue(Attributes.MOVEMENT_SPEED) == player.getAttributeBaseValue(Attributes.MOVEMENT_SPEED), "Removing the boots should lift Weighing");
         helper.succeed();
     }
@@ -1109,5 +1113,181 @@ public class EnchantmentGameTests implements FabricGameTest {
         helper.assertTrue(table.contains(ModEnchantments.BEHEADING.get()), "The table should offer Beheading for tagged items, got " + table);
         helper.assertTrue(!table.contains(ModEnchantments.PARALYSIS.get()), "The table must not offer Paralysis for them, got " + table);
         helper.succeed();
+    }
+
+    /** An arrow shot from an Explosive Tip bow. */
+    private static Arrow explosiveArrow(GameTestHelper helper) {
+        Player shooter = helper.makeMockPlayer();
+        shooter.setItemInHand(InteractionHand.MAIN_HAND, enchanted(Items.BOW, ModEnchantments.EXPLOSIVE_TIP, 1));
+        return new Arrow(helper.getLevel(), shooter);
+    }
+
+    private static Arrow fireDown(GameTestHelper helper, Arrow arrow, Vec3 relativeStart) {
+        Vec3 start = helper.absoluteVec(relativeStart);
+        arrow.moveTo(start.x, start.y, start.z, 0, 90);
+        arrow.setDeltaMovement(0, -1.5, 0);
+        helper.getLevel().addFreshEntity(arrow);
+        return arrow;
+    }
+
+    /** An arrow from an Explosive Tip bow flying in the +x direction, fast enough to hit within its first tick. */
+    private static Arrow fireSideways(GameTestHelper helper, Vec3 relativeStart) {
+        Arrow arrow = explosiveArrow(helper);
+        Vec3 start = helper.absoluteVec(relativeStart);
+        arrow.moveTo(start.x, start.y, start.z, -90, 0);
+        arrow.setDeltaMovement(3, 0, 0);
+        helper.getLevel().addFreshEntity(arrow);
+        return arrow;
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void explosiveTipExplodesAtTheBlockItHits(GameTestHelper helper) {
+        // Obsidian stops an explosion that starts inside it, so the dirt next to the wall only breaks
+        // when the arrow explodes in front of the wall.
+        for (int y = 1; y <= 4; y++) {
+            for (int z = 2; z <= 5; z++) {
+                helper.setBlock(6, y, z, Blocks.OBSIDIAN);
+            }
+        }
+        BlockPos dirt = new BlockPos(5, 1, 3);
+        helper.setBlock(dirt, Blocks.DIRT);
+        // Behind the spot the arrow is shot from, 3 blocks from the wall.
+        Pig bystander = helper.spawn(EntityType.PIG, 2, 2, 3);
+        bystander.setNoAi(true);
+        Arrow arrow = fireSideways(helper, new Vec3(3.4, 2.5, 3.5));
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    helper.assertTrue(arrow.isRemoved(), "Arrow should be consumed by the explosion");
+                    helper.assertTrue(bystander.isAlive(), "The arrow must explode at the wall, not where it was shot from");
+                    helper.assertBlockNotPresent(Blocks.DIRT, dirt);
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void explosiveTipExplodesAtTheEntityItHits(GameTestHelper helper) {
+        IronGolem target = helper.spawn(EntityType.IRON_GOLEM, 6, 1, 3);
+        target.setNoAi(true);
+        Pig bystander = helper.spawn(EntityType.PIG, 2, 2, 3);
+        bystander.setNoAi(true);
+        Arrow arrow = fireSideways(helper, new Vec3(3.4, 2.5, 3.5));
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    helper.assertTrue(arrow.isRemoved(), "Arrow should be consumed by the explosion");
+                    helper.assertTrue(bystander.isAlive(), "The arrow must explode at its target, not where it was shot from");
+                    helper.assertTrue(target.getHealth() < target.getMaxHealth() - 10, "The target should take the blast on top of the arrow, golem at " + target.getHealth());
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void explosiveTipSparesTheLootOfItsKill(GameTestHelper helper) {
+        for (int x = 1; x <= 6; x++) {
+            for (int z = 1; z <= 6; z++) {
+                helper.setBlock(x, 1, z, Blocks.OBSIDIAN);
+            }
+        }
+        Pig pig = helper.spawn(EntityType.PIG, 3, 2, 3);
+        pig.setNoAi(true);
+        pig.setHealth(1);
+        // The arrow alone kills the pig, so its drops are there before the explosion.
+        Arrow arrow = fireDown(helper, explosiveArrow(helper), new Vec3(3.5, 6, 3.5));
+        helper.startSequence()
+                .thenExecuteAfter(10, () -> {
+                    helper.assertTrue(arrow.isRemoved() && !pig.isAlive(), "The arrow should kill the pig");
+                    helper.assertItemEntityPresent(Items.PORKCHOP, new BlockPos(3, 2, 3), 3);
+                    helper.assertTrue(!helper.getLevel().getEntitiesOfClass(ExperienceOrb.class, new AABB(helper.absolutePos(new BlockPos(3, 2, 3))).inflate(4)).isEmpty(),
+                            "The pig's experience should survive the explosion");
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void scaredTriggersOnEveryAttack(GameTestHelper helper) {
+        Creeper creeper = helper.spawn(EntityType.CREEPER, 1, 1, 1);
+        creeper.setNoAi(true);
+        Pig exploded = helper.spawn(EntityType.PIG, 3, 1, 3);
+        exploded.setItemSlot(EquipmentSlot.LEGS, enchanted(Items.IRON_LEGGINGS, ModEnchantments.SCARED, 1));
+        helper.assertTrue(exploded.hurt(helper.getLevel().damageSources().explosion(creeper, creeper), 1), "The explosion should hurt");
+        helper.assertTrue(exploded.hasEffect(MobEffects.MOVEMENT_SPEED), "A creeper's explosion should trigger Scared");
+
+        Witch witch = helper.spawn(EntityType.WITCH, 6, 1, 6);
+        witch.setNoAi(true);
+        Pig cursed = helper.spawn(EntityType.PIG, 5, 1, 3);
+        cursed.setItemSlot(EquipmentSlot.LEGS, enchanted(Items.IRON_LEGGINGS, ModEnchantments.SCARED, 1));
+        helper.assertTrue(cursed.hurt(helper.getLevel().damageSources().indirectMagic(witch, witch), 1), "The potion should hurt");
+        helper.assertTrue(cursed.hasEffect(MobEffects.MOVEMENT_SPEED), "A witch's potion should trigger Scared");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void paralysisAndFadingOnlyWorkFromTheMainHand(GameTestHelper helper) {
+        ItemStack sword = enchanted(Items.IRON_SWORD, ModEnchantments.PARALYSIS, 1);
+        sword.enchant(ModEnchantments.FADING.get(), 1);
+
+        Zombie offHand = helper.spawn(EntityType.ZOMBIE, 1, 1, 1);
+        offHand.setNoAi(true);
+        offHand.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
+        offHand.setItemInHand(InteractionHand.OFF_HAND, sword.copy());
+        Pig axed = helper.spawn(EntityType.PIG, 1, 1, 2);
+        helper.assertTrue(offHand.doHurtTarget(axed), "Attack should land");
+        helper.assertTrue(!axed.hasEffect(ModEffects.ROOTED.get()) && !axed.hasEffect(MobEffects.INVISIBILITY),
+                "A sword in the off-hand must not root or hide what the main hand hits");
+
+        Player player = helper.makeMockPlayer();
+        player.setItemInHand(InteractionHand.MAIN_HAND, sword.copy());
+        Pig slashed = helper.spawn(EntityType.PIG, 5, 1, 5);
+        player.attack(slashed);
+        helper.assertTrue(slashed.hasEffect(ModEffects.ROOTED.get()) && slashed.hasEffect(MobEffects.INVISIBILITY),
+                "A player's melee hit with the sword should root and hide the target");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void paralysisAndFadingIgnoreTheShootersArrows(GameTestHelper helper) {
+        // Shooting a bow from the off-hand with the sword in the main hand.
+        ItemStack sword = enchanted(Items.IRON_SWORD, ModEnchantments.PARALYSIS, 1);
+        sword.enchant(ModEnchantments.FADING.get(), 1);
+        Player shooter = helper.makeMockPlayer();
+        shooter.setItemInHand(InteractionHand.MAIN_HAND, sword);
+        shooter.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.BOW));
+        Pig pig = helper.spawn(EntityType.PIG, 3, 1, 3);
+        pig.setNoAi(true);
+        Arrow arrow = fireDown(helper, new Arrow(helper.getLevel(), shooter), new Vec3(3.5, 5, 3.5));
+        helper.startSequence()
+                .thenExecuteAfter(10, () -> {
+                    helper.assertTrue(arrow.isRemoved() && pig.getHealth() < pig.getMaxHealth(), "The arrow should hit the pig");
+                    helper.assertTrue(!pig.hasEffect(ModEffects.ROOTED.get()) && !pig.hasEffect(MobEffects.INVISIBILITY),
+                            "The sword the shooter holds must not act on its arrows");
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void reflectionWorksForMobs(GameTestHelper helper) {
+        Zombie zombie = helper.spawn(EntityType.ZOMBIE, 3, 1, 3);
+        zombie.setNoAi(true);
+        zombie.setItemSlot(EquipmentSlot.CHEST, enchanted(Items.LEATHER_CHESTPLATE, ModEnchantments.REFLECTION, 2));
+        Player attacker = helper.makeMockPlayer();
+        helper.assertTrue(zombie.hurt(playerAttack(helper, attacker), 8), "Attack should land");
+        // Half of the damage goes back and the zombie heals that half, so both are down by the same amount.
+        float sentBack = attacker.getMaxHealth() - attacker.getHealth();
+        helper.assertTrue(sentBack > 2, "A mob's Reflection II should send half of the damage back, attacker took " + sentBack);
+        helper.assertTrue(near(zombie.getMaxHealth() - zombie.getHealth(), sentBack), "The mob should heal what it sends back, zombie at " + zombie.getHealth());
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 300)
+    public void weighingAndRustingActOnMobs(GameTestHelper helper) {
+        ArmorStand stand = helper.spawn(EntityType.ARMOR_STAND, 3, 1, 3);
+        stand.setItemSlot(EquipmentSlot.FEET, enchanted(Items.IRON_BOOTS, ModEnchantments.WEIGHING, 1));
+        ItemStack chestplate = enchanted(Items.IRON_CHESTPLATE, ModEnchantments.RUSTING, 1);
+        stand.setItemSlot(EquipmentSlot.CHEST, chestplate);
+        double base = stand.getAttributeBaseValue(Attributes.MOVEMENT_SPEED);
+        // Rusting acts every 200 ticks of the wearer's life.
+        helper.succeedWhen(() -> {
+            helper.assertTrue(stand.getAttributeValue(Attributes.MOVEMENT_SPEED) < base, "Curse of Weighing should slow a mob");
+            helper.assertTrue(chestplate.getDamageValue() == 1, "Curse of Rusting should damage a mob's gear");
+        });
     }
 }

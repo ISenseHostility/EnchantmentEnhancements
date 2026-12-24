@@ -15,6 +15,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -118,16 +119,20 @@ public final class CombatHandler {
 
         dropAttackerLoot(level, victim, attacker, source);
 
+        // Scared: any hit from an attacker counts, as for Dropper.
+        EquipmentEffects.forEach(level, victim, ModEffects.WHEN_ATTACKED, victim, source, (effect, enchantmentLevel, slot, stack) ->
+                effect.apply(level, enchantmentLevel, new EnchantedItemInUse(stack, slot, victim), victim, victim.position()));
+
         // Reflection: send part of the damage back and heal for the same amount. Never reflects
         // thorns damage, so two wearers can't ping-pong.
-        if (victim instanceof Player player && !source.is(DamageTypes.THORNS)) {
-            float share = reflectionShare(level, player, source);
+        if (!source.is(DamageTypes.THORNS)) {
+            float share = reflectionShare(level, victim, source);
             if (share > 0.0F) {
                 float reflected = dealt * share;
                 // Only heal when the hit lands: not when the attacker is invulnerable, in creative
                 // mode or dodges it.
-                if (attacker.hurtServer(level, player.damageSources().thorns(player), reflected)) {
-                    player.heal(reflected);
+                if (attacker.hurtServer(level, victim.damageSources().thorns(victim), reflected)) {
+                    victim.heal(reflected);
                 }
             }
         }

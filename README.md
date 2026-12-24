@@ -94,6 +94,13 @@ enchanted books.
 
 <img src="docs/images/headers/whats_new.png" alt="What's new" width="100%">
 
+**1.11.1** fixes bugs on every long-term support version. Explosive Tip arrows explode where they
+land instead of up to 3 blocks short, and no longer destroy the loot and experience of what they
+kill. Scared triggers on every attack, including explosions and potions, and Reflection works for
+mobs that wear it. On 1.20.1, Paralysis and Curse of Fading no longer work from the off-hand or
+through arrows, and Curse of Weighing and Curse of Rusting also act on mobs. See the
+[changelog](CHANGELOG.md#1111) for details.
+
 **1.11.0** adds a Rooted effect for Paralysis and Freeze that also holds flying mobs, swimmers and
 gliders and can't be drunk away with milk. Thrown tridents count for Beheading, Paralysis and Curse
 of Fading, and Dropper has loot for blazes, ghasts, guardians, witches, breezes, creepers and
@@ -152,13 +159,13 @@ Install the mod on the server **and** on every client that joins it.
 
 | Minecraft | Mod version | Fabric | Forge | NeoForge | Java |
 |---|---|:-:|:-:|:-:|:-:|
-| 26.4, 26.4.1 | **1.11.0 (LTS)** | ✅ | ✅ | ✅ | 25 |
+| 26.4, 26.4.1 | **1.11.1 (LTS)** | ✅ | ✅ | ✅ | 25 |
 | 26.3 | 1.8.0 (no longer updated) | ✅ | ✅ | ✅ | 25 |
 | 26.2 | 1.8.0 (no longer updated) | ✅ | ❌ | ✅ | 25 |
-| 26.1.1, 26.1.2 | **1.11.0 (LTS)** | ✅ | ✅ | ✅ | 25 |
-| 26.1 | **1.11.0 (LTS)** | ✅ | ❌ | ✅ | 25 |
-| 1.21.1 | **1.11.0 (LTS)** | ✅ | ✅ | ✅ | 21 |
-| 1.20.1 | **1.11.0 (LTS)** | ✅ | ✅ | ❌ | 17 |
+| 26.1.1, 26.1.2 | **1.11.1 (LTS)** | ✅ | ✅ | ✅ | 25 |
+| 26.1 | **1.11.1 (LTS)** | ✅ | ❌ | ✅ | 25 |
+| 1.21.1 | **1.11.1 (LTS)** | ✅ | ✅ | ✅ | 21 |
+| 1.20.1 | **1.11.1 (LTS)** | ✅ | ✅ | ❌ | 17 |
 | 1.19.4 | 1.6.1 (no longer updated) | ❌ | ✅ | ❌ | 17 |
 
 **LTS** (long-term support) versions get every new release: features, fixes and compatibility
@@ -274,6 +281,7 @@ vanilla's, and the list components also take `requirements`. To make Dodge 10% p
 | `enchantment_enhancements:damage_reflection` | Reflection | Share (0 to 1) of the damage sent back and healed, as a value effect. The best item counts. |
 | `enchantment_enhancements:low_health_damage` | Berserker | `health_threshold` (share of max health, default 0.5) and `damage`, a value effect on a player's melee damage while their health is at or below it. |
 | `enchantment_enhancements:attacker_drops` | Dropper | `cooldown` in seconds (level-based) before the wearer's attackers drop loot again. The drops come from the Dropper loot tables. |
+| `enchantment_enhancements:when_attacked` | Scared | An entity effect, such as `minecraft:apply_mob_effect`, on the wearer whenever an entity hurts it. `minecraft:post_attack` only covers melee hits and projectiles; this also covers explosions, potions and beams. |
 | `enchantment_enhancements:projectile_explosion` | Explosive Tip | `power` (level-based) of the explosion when an arrow fired by the weapon lands. |
 | `enchantment_enhancements:despawn_explosion` | Curse of Detonation | `power` (level-based) of the explosion when the item despawns. |
 

@@ -2,8 +2,8 @@ package isensehostility.enchantment_enhancements.handler;
 
 import isensehostility.enchantment_enhancements.EnchantmentEnhancementsConfig;
 import isensehostility.enchantment_enhancements.registry.ModEnchantments;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -20,20 +20,24 @@ public final class EquipmentHandler {
     private EquipmentHandler() {
     }
 
-    public static void onPlayerTick(ServerPlayer player) {
-        tickWeighing(player);
-        if (player.tickCount % rustingInterval() == 0) {
-            tickRusting(player);
+    /** Called every tick for players and mobs. */
+    public static void tick(LivingEntity wearer) {
+        if (wearer.level().isClientSide) {
+            return;
+        }
+        tickWeighing(wearer);
+        if (wearer.tickCount % rustingInterval() == 0) {
+            tickRusting(wearer);
         }
     }
 
     /** Curse of Weighing: a movement speed penalty while the cursed boots are worn. */
-    private static void tickWeighing(ServerPlayer player) {
-        AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+    private static void tickWeighing(LivingEntity wearer) {
+        AttributeInstance speed = wearer.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed == null) {
             return;
         }
-        boolean cursed = ModEnchantments.level(ModEnchantments.WEIGHING, player, EquipmentSlot.FEET) > 0;
+        boolean cursed = ModEnchantments.level(ModEnchantments.WEIGHING, wearer, EquipmentSlot.FEET) > 0;
         AttributeModifier applied = speed.getModifier(WEIGHING_MODIFIER_ID);
         double penalty = -Math.max(0, Math.min(100, EnchantmentEnhancementsConfig.get().weighingSlowdownPercent)) / 100.0;
         if (cursed && (applied == null || applied.getAmount() != penalty)) {
@@ -53,15 +57,15 @@ public final class EquipmentHandler {
     }
 
     /** Curse of Rusting: every 10 seconds (by default), each equipped cursed item loses durability. */
-    private static void tickRusting(ServerPlayer player) {
+    private static void tickRusting(LivingEntity wearer) {
         int damage = EnchantmentEnhancementsConfig.get().rustingDamage;
         if (damage <= 0) {
             return;
         }
         for (EquipmentSlot slot : EquipmentSlot.values()) {
-            ItemStack stack = player.getItemBySlot(slot);
+            ItemStack stack = wearer.getItemBySlot(slot);
             if (ModEnchantments.level(ModEnchantments.RUSTING, stack) > 0) {
-                stack.hurtAndBreak(damage, player, p -> p.broadcastBreakEvent(slot));
+                stack.hurtAndBreak(damage, wearer, entity -> entity.broadcastBreakEvent(slot));
             }
         }
     }

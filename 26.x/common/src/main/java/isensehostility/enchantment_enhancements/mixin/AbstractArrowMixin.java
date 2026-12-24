@@ -19,7 +19,7 @@ public abstract class AbstractArrowMixin {
 
     @Inject(method = "onHitBlock", at = @At("HEAD"), cancellable = true)
     private void enchantmentEnhancements$onHitBlock(BlockHitResult result, CallbackInfo ci) {
-        if (ProjectileHandler.onArrowHitBlock((AbstractArrow) (Object) this)) {
+        if (ProjectileHandler.onArrowHitBlock((AbstractArrow) (Object) this, result)) {
             ci.cancel();
         }
     }

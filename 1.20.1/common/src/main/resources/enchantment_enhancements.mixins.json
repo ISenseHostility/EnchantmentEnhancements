@@ -9,6 +9,7 @@
     "EnchantedItemForEmeraldsMixin",
     "EnchantmentHelperMixin",
     "EntityMixin",
+    "ExplosionMixin",
     "ItemEntityMixin",
     "LivingEntityAccessor",
     "LivingEntityMixin",

@@ -1,6 +1,8 @@
 package isensehostility.enchantment_enhancements.handler;
 
 import isensehostility.enchantment_enhancements.EnchantmentEnhancementsConfig;
+import isensehostility.enchantment_enhancements.enchantment.FadingEnchantment;
+import isensehostility.enchantment_enhancements.enchantment.ParalysisEnchantment;
 import isensehostility.enchantment_enhancements.mixin.LivingEntityAccessor;
 import isensehostility.enchantment_enhancements.mixin.ThrownTridentAccessor;
 import isensehostility.enchantment_enhancements.registry.ModEnchantments;
@@ -24,8 +26,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
-
 /**
  * Damage related enchantments. Called from {@code LivingEntityMixin} and {@code PlayerMixin} so the
  * behaviour is identical on every loader. Their strengths are options in
@@ -48,6 +48,20 @@ public final class CombatHandler {
     public static float reflectionShare(int level) {
         EnchantmentEnhancementsConfig config = EnchantmentEnhancementsConfig.get();
         return Math.max(0, Math.min(config.reflectionMaxPercent, config.reflectionPercentPerLevel * level)) / 100.0F;
+    }
+
+    /**
+     * The level of a weapon enchantment for the melee hit the attacker just landed on the victim, 0 if
+     * the hit was something else. For {@code Enchantment#doPostAttack}, which the game calls for
+     * everything the attacker holds or wears, and also when its arrows, tridents and fireballs hit.
+     * Only the weapon in the main hand counts, and only for a direct hit, as on 1.21 and later.
+     */
+    public static int meleeLevel(DeferredObject<Enchantment> enchantment, LivingEntity attacker, LivingEntity victim) {
+        DamageSource source = victim.getLastDamageSource();
+        if (source == null || source.getEntity() != attacker || source.getDirectEntity() != attacker) {
+            return 0;
+        }
+        return ModEnchantments.level(enchantment, attacker.getMainHandItem());
     }
 
     /** Freeze and Paralysis never root bosses ({@code #enchantment_enhancements:immune_to_rooting}). */
@@ -130,12 +144,10 @@ public final class CombatHandler {
         // A thrown trident's Paralysis and Curse of Fading work as they do when it hits in melee.
         if (source.getDirectEntity() instanceof ThrownTrident trident) {
             ItemStack weapon = ((ThrownTridentAccessor) trident).enchantmentEnhancements$getTridentItem();
-            for (DeferredObject<Enchantment> enchantment : List.of(ModEnchantments.PARALYSIS, ModEnchantments.FADING)) {
-                int level = ModEnchantments.level(enchantment, weapon);
-                if (level > 0) {
-                    enchantment.get().doPostAttack(attacker, victim, level);
-                }
+            if (ModEnchantments.level(ModEnchantments.PARALYSIS, weapon) > 0) {
+                ParalysisEnchantment.root(attacker, victim);
             }
+            FadingEnchantment.hide(attacker, victim, ModEnchantments.level(ModEnchantments.FADING, weapon));
         }
 
         // Scared: being attacked grants a burst of speed.
@@ -149,14 +161,14 @@ public final class CombatHandler {
 
         // Reflection: send part of the damage back and heal for the same amount. Uses the highest
         // level worn (not the sum), and never reflects thorns damage so two wearers can't ping-pong.
-        if (victim instanceof Player player && !source.is(DamageTypes.THORNS)) {
-            int reflection = ModEnchantments.highestLevel(ModEnchantments.REFLECTION, player);
+        if (!source.is(DamageTypes.THORNS)) {
+            int reflection = ModEnchantments.highestLevel(ModEnchantments.REFLECTION, victim);
             if (reflection > 0) {
                 float reflected = amount * reflectionShare(reflection);
                 // Only heal when the hit lands: not when the attacker is invulnerable, in creative
                 // mode or dodges it.
-                if (attacker.hurt(player.damageSources().thorns(player), reflected)) {
-                    player.heal(reflected);
+                if (attacker.hurt(victim.damageSources().thorns(victim), reflected)) {
+                    victim.heal(reflected);
                 }
             }
         }

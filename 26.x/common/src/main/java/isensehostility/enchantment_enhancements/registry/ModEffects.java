@@ -13,6 +13,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.enchantment.ConditionalEffect;
+import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
 import net.minecraft.world.item.enchantment.effects.EnchantmentValueEffect;
 import net.minecraft.world.level.storage.loot.Validatable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -39,7 +40,7 @@ public final class ModEffects {
     public static final DataComponentType<List<ConditionalEffect<EnchantmentValueEffect>>> DODGE_CHANCE = conditional(EnchantmentValueEffect.CODEC);
 
     /**
-     * {@code enchantment_enhancements:damage_reflection}: share (0 to 1) of the damage a player
+     * {@code enchantment_enhancements:damage_reflection}: share (0 to 1) of the damage the wearer
      * takes that is dealt back to the attacker as thorns damage and healed. Only the highest item counts.
      */
     public static final DataComponentType<List<ConditionalEffect<EnchantmentValueEffect>>> DAMAGE_REFLECTION = conditional(EnchantmentValueEffect.CODEC);
@@ -49,6 +50,13 @@ public final class ModEffects {
 
     /** {@code enchantment_enhancements:attacker_drops}: entities that hurt the wearer drop loot from their Dropper loot table. */
     public static final DataComponentType<List<ConditionalEffect<AttackerDrops>>> ATTACKER_DROPS = conditional(AttackerDrops.CODEC);
+
+    /**
+     * {@code enchantment_enhancements:when_attacked}: an entity effect on the wearer whenever an
+     * entity hurts it. Unlike {@code minecraft:post_attack}, which the game only runs for melee hits
+     * and projectiles, this includes explosions, potions and beams.
+     */
+    public static final DataComponentType<List<ConditionalEffect<EnchantmentEntityEffect>>> WHEN_ATTACKED = conditional(EnchantmentEntityEffect.CODEC);
 
     /** {@code enchantment_enhancements:projectile_explosion}: arrows shot from the item explode when they hit something. */
     public static final DataComponentType<ExplosionEffect> PROJECTILE_EXPLOSION = DataComponentType.<ExplosionEffect>builder().persistent(ExplosionEffect.CODEC).build();
@@ -75,6 +83,7 @@ public final class ModEffects {
             registrar.register("damage_reflection", id -> DAMAGE_REFLECTION);
             registrar.register("low_health_damage", id -> LOW_HEALTH_DAMAGE);
             registrar.register("attacker_drops", id -> ATTACKER_DROPS);
+            registrar.register("when_attacked", id -> WHEN_ATTACKED);
             registrar.register("projectile_explosion", id -> PROJECTILE_EXPLOSION);
             registrar.register("despawn_explosion", id -> DESPAWN_EXPLOSION);
         });
