@@ -1,15 +1,23 @@
 package isensehostility.enchantment_enhancements.handler;
 
+import isensehostility.enchantment_enhancements.EnchantmentEnhancementsConfig;
 import isensehostility.enchantment_enhancements.registry.ModEnchantments;
 import isensehostility.enchantment_enhancements.registry.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -20,17 +28,23 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * Sickle and Curse of Midas.
+ * What the enchanted tool does to the blocks a player breaks: Sickle, Smelting and Curse of Midas,
+ * and the start of Timber (see {@link TreeFeller}).
  */
 public final class ToolHandler {
-    /** Set while Sickle breaks the neighbouring crops, whose break events must not start another sweep. */
-    private static boolean harvesting;
+    /** The widest area Sickle harvests, whatever the level or the config says: 17x17. */
+    private static final int MAX_HARVEST_RADIUS = 8;
+    /** Set while Sickle or Timber breaks more blocks, whose own break events must not start it again. */
+    private static boolean breakingMore;
+    /** Finds the smelting recipe for a drop. Remembers the last recipe, as most drops are the same item. */
+    private static final RecipeManager.CachedCheck<Container, SmeltingRecipe> SMELTING_RECIPES = RecipeManager.createCheck(RecipeType.SMELTING);
     /** Crops a player is breaking with a Sickle hoe, to replant once they are broken. */
     private static final Map<BlockPos, Replant> PENDING_REPLANTS = new HashMap<>();
 
@@ -52,34 +66,56 @@ public final class ToolHandler {
     }
 
     /**
-     * Sickle: breaking a crop with a Sickle hoe also harvests the fully grown crops in the 3x3
-     * area around it. Unripe crops are left alone. Fortune on the hoe applies to every crop, and the
-     * ripe crops are replanted (see {@link #beforePlayerBreaksBlock}).
-     * <p>
-     * Each crop is broken as if the player broke it, so land-claim and protection mods see (and
-     * can cancel) every block, and the usual statistics and tool rules apply.
+     * Called when a player breaks a block: Sickle and Timber break more blocks along with it. Each of
+     * them is broken as if the player broke it, so land-claim and protection mods see (and can
+     * cancel) every block, and the usual statistics and tool rules apply.
      */
-    public static void onBlockBroken(ServerLevel level, Player player, BlockPos center, BlockState brokenState) {
-        if (harvesting || !(player instanceof ServerPlayer serverPlayer) || !isCrop(brokenState)) {
+    public static void onBlockBroken(ServerLevel level, Player player, BlockPos pos, BlockState brokenState) {
+        if (breakingMore || !(player instanceof ServerPlayer serverPlayer)) {
             return;
         }
-        if (ModEnchantments.level(ModEnchantments.SICKLE, player.getMainHandItem()) <= 0) {
-            return;
-        }
-        harvesting = true;
+        breakingMore = true;
         try {
-            for (BlockPos mutablePos : BlockPos.betweenClosed(center.offset(-1, 0, -1), center.offset(1, 0, 1))) {
-                if (mutablePos.equals(center)) {
-                    continue;
-                }
-                BlockPos pos = mutablePos.immutable();
-                BlockState state = level.getBlockState(pos);
-                if (isCrop(state) && isRipe(state) && level.mayInteract(player, pos)) {
-                    serverPlayer.gameMode.destroyBlock(pos);
-                }
+            if (isCrop(brokenState)) {
+                harvestAround(level, serverPlayer, pos);
+            } else if (brokenState.is(BlockTags.LOGS)) {
+                TreeFeller.onLogBroken(level, serverPlayer, pos, brokenState);
             }
         } finally {
-            harvesting = false;
+            breakingMore = false;
+        }
+    }
+
+    /**
+     * Curse of Butterfingers: called when a player has mined a block. The blocks that Sickle and Timber
+     * break along with it don't count, so a big tree is no more likely to make the player drop the axe.
+     */
+    public static void onBlockMined(ServerPlayer player) {
+        if (!breakingMore) {
+            ButterfingersHandler.onToolUsed(player);
+        }
+    }
+
+    /**
+     * Sickle: breaking a crop with a Sickle hoe also harvests the fully grown crops around it, 3x3,
+     * 5x5 or 7x7 blocks depending on the level. Unripe crops are left alone. Fortune on the hoe
+     * applies to every crop, and the ripe crops are replanted (see {@link #beforePlayerBreaksBlock}).
+     */
+    private static void harvestAround(ServerLevel level, ServerPlayer player, BlockPos center) {
+        int sickle = ModEnchantments.level(ModEnchantments.SICKLE, player.getMainHandItem());
+        if (sickle <= 0) {
+            return;
+        }
+        int radius = Mth.clamp(EnchantmentEnhancementsConfig.get().sickleRadiusPerLevel * sickle, 0, MAX_HARVEST_RADIUS);
+        for (BlockPos mutablePos : BlockPos.betweenClosed(center.offset(-radius, 0, -radius), center.offset(radius, 0, radius))) {
+            if (mutablePos.equals(center)) {
+                continue;
+            }
+            BlockPos pos = mutablePos.immutable();
+            BlockState state = level.getBlockState(pos);
+            if (isCrop(state) && isRipe(state) && level.mayInteract(player, pos)) {
+                player.gameMode.destroyBlock(pos);
+            }
         }
     }
 
@@ -207,6 +243,42 @@ public final class ToolHandler {
         }
         drops.clear();
         drops.add(new ItemStack(Items.GOLD_NUGGET));
+    }
+
+    /**
+     * Smelting: a loot modifier that smelts what a block drops with the game's own smelting recipes,
+     * so the ores of other mods work too. It runs after the loot is rolled, so Fortune still counts.
+     * Only for blocks the tool is made for, so a Smelting pickaxe doesn't bake potatoes. Drops without
+     * a recipe, or that carry data of their own (see {@link #carriesData}), stay as they are.
+     */
+    public static void smeltDrops(LootContext context, List<ItemStack> drops) {
+        BlockState state = context.getParamOrNull(LootContextParams.BLOCK_STATE);
+        ItemStack tool = context.getParamOrNull(LootContextParams.TOOL);
+        if (drops.isEmpty() || state == null || tool == null || !tool.isCorrectToolForDrops(state)
+                || ModEnchantments.level(ModEnchantments.SMELTING, tool) <= 0) {
+            return;
+        }
+        List<ItemStack> smelted = new ArrayList<>();
+        for (ItemStack drop : drops) {
+            ItemStack result = carriesData(drop) ? ItemStack.EMPTY : smelt(context.getLevel(), drop);
+            if (result.isEmpty()) {
+                smelted.add(drop);
+                continue;
+            }
+            for (int left = result.getCount() * drop.getCount(); left > 0; left -= result.getMaxStackSize()) {
+                smelted.add(result.copyWithCount(Math.min(left, result.getMaxStackSize())));
+            }
+        }
+        drops.clear();
+        drops.addAll(smelted);
+    }
+
+    /** What a furnace makes of one of the item, empty if it can't smelt it. */
+    private static ItemStack smelt(ServerLevel level, ItemStack stack) {
+        Container input = new SimpleContainer(stack);
+        return SMELTING_RECIPES.getRecipeFor(input, level)
+                .map(recipe -> recipe.assemble(input, level.registryAccess()))
+                .orElse(ItemStack.EMPTY);
     }
 
     /**

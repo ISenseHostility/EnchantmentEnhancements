@@ -30,5 +30,8 @@ public abstract class ServerPlayerGameModeMixin {
     @Inject(method = "destroyBlock", at = @At("RETURN"))
     private void enchantmentEnhancements$afterDestroyBlock(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
         ToolHandler.afterPlayerBreaksBlock(level, pos);
+        if (cir.getReturnValueZ()) {
+            ToolHandler.onBlockMined(player);
+        }
     }
 }

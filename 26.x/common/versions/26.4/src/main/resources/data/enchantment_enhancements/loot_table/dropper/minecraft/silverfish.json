@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:shearing",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:cobblestone"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_nugget"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:table_bonus",
+        "enchantment": "enchantment_enhancements:dropper",
+        "chances": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    }
+  ]
+}

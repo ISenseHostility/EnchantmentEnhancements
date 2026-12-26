@@ -66,6 +66,14 @@ DROPS = [
     (["breeze"], ["minecraft:wind_charge"], ["minecraft:breeze_rod"]),
     (["creeper"], ["minecraft:gunpowder"], []),
     (["piglin"], ["minecraft:gold_nugget"], []),
+    (["shulker"], [], ["minecraft:shulker_shell"]),
+    (["pillager"], ["minecraft:arrow"], []),
+    (["vindicator"], ["minecraft:emerald"], []),
+    (["evoker"], ["minecraft:emerald"], []),
+    (["ravager"], ["minecraft:leather"], ["minecraft:saddle"]),
+    (["silverfish"], ["minecraft:cobblestone"], ["minecraft:iron_nugget"]),
+    (["endermite"], ["minecraft:chorus_fruit"], ["minecraft:ender_pearl"]),
+    (["warden"], ["minecraft:sculk"], ["minecraft:sculk_catalyst"]),
 ]
 
 # format: "26.4" (single "condition" objects and "modifier" lists), "1.21" (the "conditions" and

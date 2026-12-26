@@ -2,16 +2,23 @@
   "values": [
     "enchantment_enhancements:beheading",
     "enchantment_enhancements:berserker",
+    "enchantment_enhancements:deflection",
     "enchantment_enhancements:dropper",
     "enchantment_enhancements:enduring",
     "enchantment_enhancements:magic_protection",
     "enchantment_enhancements:reflection",
     "enchantment_enhancements:scared",
+    "enchantment_enhancements:sense",
     "enchantment_enhancements:sickle",
+    "enchantment_enhancements:smelting",
+    "enchantment_enhancements:surefooted",
+    "enchantment_enhancements:timber",
+    "enchantment_enhancements:butterfingers",
     "enchantment_enhancements:detonation",
     "enchantment_enhancements:fading",
     "enchantment_enhancements:ignition",
     "enchantment_enhancements:midas",
+    "enchantment_enhancements:notoriety",
     "enchantment_enhancements:rusting",
     "enchantment_enhancements:weighing"
   ]

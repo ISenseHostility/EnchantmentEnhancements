@@ -1,6 +1,8 @@
 package isensehostility.enchantment_enhancements.mixin;
 
 import isensehostility.enchantment_enhancements.handler.ItemEntityHandler;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -31,6 +33,14 @@ public abstract class ItemEntityMixin {
     private void enchantmentEnhancements$fireImmune(CallbackInfoReturnable<Boolean> cir) {
         if (!cir.getReturnValueZ() && ItemEntityHandler.isFireproof((ItemEntity) (Object) this)) {
             cir.setReturnValue(true);
+        }
+    }
+
+    // Enduring: nor does an explosion, a cactus or lightning destroy it.
+    @Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
+    private void enchantmentEnhancements$immune(ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+        if (ItemEntityHandler.isImmuneTo((ItemEntity) (Object) this, source)) {
+            cir.setReturnValue(false);
         }
     }
 }

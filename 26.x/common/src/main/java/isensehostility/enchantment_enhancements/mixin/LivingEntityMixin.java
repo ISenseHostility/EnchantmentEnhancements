@@ -1,6 +1,9 @@
 package isensehostility.enchantment_enhancements.mixin;
 
+import isensehostility.enchantment_enhancements.handler.ButterfingersHandler;
 import isensehostility.enchantment_enhancements.handler.CombatHandler;
+import isensehostility.enchantment_enhancements.handler.MobTargetHandler;
+import isensehostility.enchantment_enhancements.handler.ProjectileHandler;
 import isensehostility.enchantment_enhancements.handler.RootHandler;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -12,6 +15,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+//? if >=26.4 {
+
+import java.util.Optional;
+//?}
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
@@ -38,6 +45,30 @@ public abstract class LivingEntityMixin {
     @Inject(method = "aiStep", at = @At("HEAD"))
     private void enchantmentEnhancements$tickFrost(CallbackInfo ci) {
         RootHandler.tick((LivingEntity) (Object) this);
+        ButterfingersHandler.tick((LivingEntity) (Object) this);
+    }
+
+    // Curse of Notoriety: mobs multiply the distance they can see by this.
+    @Inject(method = "getVisibilityPercent", at = @At("RETURN"), cancellable = true)
+    private void enchantmentEnhancements$notoriety(CallbackInfoReturnable<Double> cir) {
+        double range = MobTargetHandler.detectionRange((LivingEntity) (Object) this);
+        if (range != 1.0) {
+            cir.setReturnValue(cir.getReturnValueD() * range);
+        }
+    }
+
+    // Deflection: whether a shield stopped the arrow that is hitting the entity.
+    @Inject(method = "applyItemBlocking", at = @At("RETURN"))
+    //? if >=26.4 {
+    private void enchantmentEnhancements$blocked(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Optional<Float>> cir) {
+        boolean blocked = cir.getReturnValue().isPresent();
+    //?} else {
+    /*private void enchantmentEnhancements$blocked(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Float> cir) {
+        boolean blocked = cir.getReturnValueF() > 0;
+    *///?}
+        if (blocked) {
+            ProjectileHandler.onItemBlocked(source);
+        }
     }
 
     @ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)

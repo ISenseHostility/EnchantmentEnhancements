@@ -16,4 +16,10 @@ public abstract class EntityMixin {
     private Vec3 enchantmentEnhancements$root(Vec3 movement, MoverType type) {
         return RootHandler.limitMovement((Entity) (Object) this, type, movement);
     }
+
+    // Surefooted: cobwebs and berry bushes. Runs on both sides, as a player's client moves the player.
+    @ModifyVariable(method = "makeStuckInBlock", at = @At("HEAD"), argsOnly = true)
+    private Vec3 enchantmentEnhancements$loosen(Vec3 speed) {
+        return RootHandler.loosen((Entity) (Object) this, speed);
+    }
 }

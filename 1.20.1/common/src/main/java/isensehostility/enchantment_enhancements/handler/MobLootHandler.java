@@ -14,12 +14,19 @@ import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Endermite;
+import net.minecraft.world.entity.monster.Evoker;
 import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.entity.monster.MagmaCube;
 import net.minecraft.world.entity.monster.Phantom;
+import net.minecraft.world.entity.monster.Pillager;
+import net.minecraft.world.entity.monster.Ravager;
+import net.minecraft.world.entity.monster.Shulker;
+import net.minecraft.world.entity.monster.Silverfish;
 import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.entity.monster.Spider;
+import net.minecraft.world.entity.monster.Vindicator;
 import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.monster.WitherSkeleton;
 import net.minecraft.world.entity.monster.Zoglin;
@@ -27,6 +34,7 @@ import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.monster.ZombifiedPiglin;
 import net.minecraft.world.entity.monster.hoglin.Hoglin;
 import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
+import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -103,7 +111,15 @@ public final class MobLootHandler {
             new Fallback(Guardian.class, "guardian"),
             new Fallback(Witch.class, "witch"),
             new Fallback(Creeper.class, "creeper"),
-            new Fallback(AbstractPiglin.class, "piglin")
+            new Fallback(AbstractPiglin.class, "piglin"),
+            new Fallback(Shulker.class, "shulker"),
+            new Fallback(Pillager.class, "pillager"),
+            new Fallback(Vindicator.class, "vindicator"),
+            new Fallback(Evoker.class, "evoker"),
+            new Fallback(Ravager.class, "ravager"),
+            new Fallback(Silverfish.class, "silverfish"),
+            new Fallback(Endermite.class, "endermite"),
+            new Fallback(Warden.class, "warden")
     );
 
     private MobLootHandler() {

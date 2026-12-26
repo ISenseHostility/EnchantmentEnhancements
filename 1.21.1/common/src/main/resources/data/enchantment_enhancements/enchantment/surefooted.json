@@ -1,0 +1,42 @@
+{
+  "description": {
+    "translate": "enchantment.enchantment_enhancements.surefooted"
+  },
+  "supported_items": "#minecraft:enchantable/foot_armor",
+  "weight": 5,
+  "max_level": 2,
+  "min_cost": {
+    "base": 10,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 25,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "feet"
+  ],
+  "effects": {
+    "enchantment_enhancements:root_resistance": {
+      "type": "minecraft:clamped",
+      "value": {
+        "type": "minecraft:linear",
+        "base": 0.25,
+        "per_level_above_first": 0.25
+      },
+      "min": 0.0,
+      "max": 1.0
+    },
+    "enchantment_enhancements:stuck_resistance": {
+      "type": "minecraft:clamped",
+      "value": {
+        "type": "minecraft:linear",
+        "base": 0.25,
+        "per_level_above_first": 0.25
+      },
+      "min": 0.0,
+      "max": 1.0
+    }
+  }
+}

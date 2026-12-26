@@ -1,0 +1,10 @@
+{
+  "values": [
+    "#enchantment_enhancements:enchantable/pickaxe",
+    "#minecraft:shovels",
+    {
+      "id": "#c:shovels",
+      "required": false
+    }
+  ]
+}

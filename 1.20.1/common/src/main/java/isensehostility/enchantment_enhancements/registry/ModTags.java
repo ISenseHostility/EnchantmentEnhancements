@@ -47,7 +47,10 @@ public final class ModTags {
     public static final TagKey<Item> RANGED_WEAPON = create(Registries.ITEM, "enchantable/ranged_weapon");
     public static final TagKey<Item> GEAR = create(Registries.ITEM, "enchantable/gear");
     public static final TagKey<Item> PICKAXE = create(Registries.ITEM, "enchantable/pickaxe");
+    public static final TagKey<Item> PICKAXE_OR_SHOVEL = create(Registries.ITEM, "enchantable/pickaxe_or_shovel");
+    public static final TagKey<Item> AXE = create(Registries.ITEM, "enchantable/axe");
     public static final TagKey<Item> HOE = create(Registries.ITEM, "enchantable/hoe");
+    public static final TagKey<Item> SHIELD = create(Registries.ITEM, "enchantable/shield");
 
     private ModTags() {
     }

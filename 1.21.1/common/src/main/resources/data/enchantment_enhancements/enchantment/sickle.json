@@ -4,17 +4,24 @@
   },
   "supported_items": "#minecraft:hoes",
   "weight": 5,
-  "max_level": 1,
+  "max_level": 3,
   "min_cost": {
-    "base": 25,
-    "per_level_above_first": 0
+    "base": 15,
+    "per_level_above_first": 9
   },
   "max_cost": {
-    "base": 50,
-    "per_level_above_first": 0
+    "base": 65,
+    "per_level_above_first": 9
   },
   "anvil_cost": 2,
   "slots": [
     "mainhand"
-  ]
+  ],
+  "effects": {
+    "enchantment_enhancements:crop_harvest_radius": {
+      "type": "minecraft:linear",
+      "base": 1.0,
+      "per_level_above_first": 1.0
+    }
+  }
 }

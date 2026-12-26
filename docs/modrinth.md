@@ -1,7 +1,7 @@
 <center>
 
 <p>
-<img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/banner.png" alt="Enchantment Enhancements: 18 new enchantments and curses for Fabric, Forge and NeoForge" width="100%">
+<img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/banner.png" alt="Enchantment Enhancements: 25 new enchantments and curses for Fabric, Forge and NeoForge" width="100%">
 </p>
 
 <p>
@@ -25,18 +25,18 @@
 
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/headers/about.png" alt="About" width="100%">
 
-**Enchantment Enhancements** adds **12 enchantments** and **6 curses** that slot right into
+**Enchantment Enhancements** adds **17 enchantments** and **8 curses** that slot right into
 survival. They come from the enchanting table, villagers and loot like any vanilla enchantment,
 combine in the anvil, and fill the gaps vanilla leaves open: collect mob heads, slip out of hits,
-harvest a whole field at once or pin a target down with freezing arrows.
+harvest a whole field at once, fell a tree with one swing or pin a target down with freezing arrows.
 
 The curses are the price of a lucky roll at the table. A cursed pickaxe that turns every block into
-a gold nugget, armor that sets you on fire, a sword that makes your target vanish: think twice
+a gold nugget, armor that sets you on fire, a sword that slips out of your hands: think twice
 before you pick that third option.
 
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/headers/features.png" alt="Features" width="100%">
 
-- **18 new enchantments**: 12 to hunt for and 6 curses to avoid.
+- **25 new enchantments**: 17 to hunt for and 8 curses to avoid.
 - **Plays like vanilla**: enchanting table, anvil, villager trades and loot all work as you'd expect,
   and each enchantment only goes on the items it makes sense for.
 - **Fabric, Forge and NeoForge** from a single codebase, built on [Balm](https://modrinth.com/mod/balm).
@@ -55,25 +55,32 @@ before you pick that third option.
 |---|:-:|---|---|
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/beheading.png" alt="" width="32" height="32" align="absmiddle"> **Beheading** | III | Swords, axes, tridents | Mobs and players you kill, in melee or with a thrown trident, have a 20% chance per level to drop their head. Wither skeletons get +3% per level on top of the normal skull chance, and the Ender Dragon drops its head 50% / 75% / 100% of the time. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/berserker.png" alt="" width="32" height="32" align="absmiddle"> **Berserker** | III | Swords, axes, tridents | While you are at half health or less, your melee hits deal ×1.2 / ×1.5 / ×1.8 damage. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/deflection.png" alt="" width="32" height="32" align="absmiddle"> **Deflection** | II | Shields | Arrows you block fly back at whoever shot them, at 50% / 100% of their speed. Explosive Tip and Freeze arrows keep their effect. No enchanting table takes shields, so put it on from a book in the anvil. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/dodge.png" alt="" width="32" height="32" align="absmiddle"> **Dodge** | II | Leggings | 15% chance per level to dodge an attack completely: no damage and no knockback. Never more than 60%, even at levels raised by commands or other mods. |
-| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/dropper.png" alt="" width="32" height="32" align="absmiddle"> **Dropper** | II | Chestplates | Mobs that hit you drop some of their loot: string from spiders, bones from skeletons, ender pearls from endermen, blaze powder from blazes, redstone from witches and more. Level II drops extra items. At most once every 10 seconds. Can't be combined with Thorns. |
-| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/enduring.png" alt="" width="32" height="32" align="absmiddle"> **Enduring** | I | Tools, weapons, armor | The item never despawns when dropped, and doesn't burn in fire or lava. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/dropper.png" alt="" width="32" height="32" align="absmiddle"> **Dropper** | II | Chestplates | Mobs that hit you drop some of their loot: string from spiders, bones from skeletons, ender pearls from endermen, blaze powder from blazes, redstone from witches, emeralds from evokers and vindicators, and more. Level II drops extra items. At most once every 10 seconds. Can't be combined with Thorns. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/enduring.png" alt="" width="32" height="32" align="absmiddle"> **Enduring** | I | Tools, weapons, armor | The item never despawns when dropped, and fire, lava, explosions, cacti and lightning don't destroy it. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/explosive_tip.png" alt="" width="32" height="32" align="absmiddle"> **Explosive&nbsp;Tip** | I | Bows, crossbows | Arrows explode where they land, after their normal hit, so Power, Punch, Flame and Freeze still work. Can't be combined with Infinity. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/freeze.png" alt="" width="32" height="32" align="absmiddle"> **Freeze** | I | Bows, crossbows | Arrows root their target for 5 seconds, covered in frost (for show: no freezing damage), at most once every 10 seconds per target. Bosses are immune. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/magic_protection.png" alt="" width="32" height="32" align="absmiddle"> **Magic&nbsp;Protection** | IV | Armor | Reduces magic damage (potions, poison, evoker fangs, guardian beams, dragon's breath) by 10% per level, adding up across pieces to the vanilla 80% cap. Can't be combined with the other protection enchantments, except Feather Falling. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/paralysis.png" alt="" width="32" height="32" align="absmiddle"> **Paralysis** | I | Swords, tridents | Melee hits and thrown tridents root the target for 1.5 seconds, at most once every 5 seconds per target. Bosses are immune. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/reflection.png" alt="" width="32" height="32" align="absmiddle"> **Reflection** | II | Armor | Sends 25% of the damage you take per level back at the attacker and heals you for the same amount. Uses your highest level; pieces don't stack. Never more than 75%. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/scared.png" alt="" width="32" height="32" align="absmiddle"> **Scared** | II | Leggings | Getting attacked gives you Speed I / II for 8 seconds. |
-| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/sickle.png" alt="" width="32" height="32" align="absmiddle"> **Sickle** | I | Hoes | Harvesting a crop also harvests every fully grown crop around it (3×3), nether wart and cocoa included, and replants them with a seed from their drops. Unripe crops are left alone and Fortune applies to all of them. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/sense.png" alt="" width="32" height="32" align="absmiddle"> **Sense** | II | Helmets | A mob that starts hunting you glows for 3 / 6 seconds, so you see it coming through walls. Other players see the glow too. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/sickle.png" alt="" width="32" height="32" align="absmiddle"> **Sickle** | III | Hoes | Harvesting a crop also harvests every fully grown crop around it (3×3 / 5×5 / 7×7), nether wart and cocoa included, and replants them with a seed from their drops. Unripe crops are left alone and Fortune applies to all of them. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/smelting.png" alt="" width="32" height="32" align="absmiddle"> **Smelting** | I | Pickaxes, shovels | Blocks drop their items already smelted: ingots from ores, glass from sand. It uses the game's smelting recipes, so modded ores work, and Fortune still applies. Only for blocks the tool is made for, and it gives no furnace experience. Can't be combined with Silk Touch or Curse of Midas. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/surefooted.png" alt="" width="32" height="32" align="absmiddle"> **Surefooted** | II | Boots | Paralysis and Freeze hold you 25% / 50% shorter, and cobwebs, berry bushes and powder snow slow you down 25% / 50% less. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/timber.png" alt="" width="32" height="32" align="absmiddle"> **Timber** | I | Axes | Chopping a log fells the rest of the tree, up to 128 logs. Every log costs durability. Only trees with leaves that grew there fall, so log cabins are safe. Sneak to chop a single log. |
 
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/headers/curses.png" alt="Curses" width="100%">
 
 | Curse | Max | Goes on | What it does |
 |---|:-:|---|---|
+| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/butterfingers.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Butterfingers** | I | Tools, swords, tridents | Every hit and every block you mine has a 1% chance to make you drop the item. Nasty together with Curse of Detonation. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/detonation.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Detonation** | III | Tools, swords, tridents | When the item despawns on the ground, it explodes. Higher levels make a bigger blast, which only breaks blocks when `mobGriefing` is on (and the config allows it). Can't be combined with Enduring. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/fading.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Fading** | II | Swords, axes, tridents | Whatever you hit, in melee or with a thrown trident, turns invisible for 2 / 4 seconds. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/ignition.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Ignition** | III | Armor | When you are attacked, you and the attacker both catch fire for 2 / 3 / 4 seconds. Can't be combined with Fire Protection. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/midas.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Midas** | I | Pickaxes | Every block you mine drops a single gold nugget instead of its normal drops. Blocks whose drop remembers something, such as a filled shulker box, a named block or a modded backpack, drop normally. |
+| <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/notoriety.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Notoriety** | I | Helmets | Mobs notice you from 50% farther away and keep hunting you that far. Piglins, hoglins and other mobs that only look around in a fixed area still don't see past it. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/rusting.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Rusting** | I | Anything with durability | While equipped, the item loses durability every 10 seconds. |
 | <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/enchantments/weighing.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Weighing** | I | Boots | You move 15% slower while wearing them. |
 
@@ -88,6 +95,13 @@ villagers don't sell gear that has them. They still come from the enchanting tab
 enchanted books.
 
 <img src="https://raw.githubusercontent.com/ISenseHostility/EnchantmentEnhancements/master/docs/images/headers/whats_new.png" alt="What's new" width="100%">
+
+**1.12.0** adds seven enchantments for every long-term support version. Smelting smelts what you
+mine, Timber fells whole trees, Deflection sends blocked arrows back, Sense shows you the mobs that
+hunt you, and Surefooted is the first answer to Paralysis and Freeze. Curse of Butterfingers makes
+you drop things and Curse of Notoriety draws mobs from farther away. Sickle now goes up to level III
+(7×7), Enduring items survive explosions and cacti, Dropper has loot for illagers, shulkers, wardens
+and more, and on 1.20.1 Paralysis and Curse of Fading also work on sweep attacks.
 
 **1.11.1** fixes bugs on every long-term support version. Explosive Tip arrows explode where they
 land instead of up to 3 blocks short, and no longer destroy the loot and experience of what they
@@ -153,14 +167,15 @@ The full list is in the changelog of each version.
   the enchantments that never go on mob or villager gear.
 - **Enchantment strengths** (1.21.1 and 26.x): Dodge's chance, Reflection's share, Berserker's
   damage, Dropper's cooldown, the explosion powers and the Paralysis and Freeze durations and
-  cooldowns are effect components in the enchantment files, so a data pack can change them or add a
-  `random_chance` requirement. On 1.20.1 they are config options.
+  cooldowns, along with the numbers of the enchantments new in 1.12.0, are effect components
+  in the enchantment files, so a data pack can change them or add a `random_chance` requirement. On
+  1.20.1 they are config options.
 - **Config**: `config/enchantment_enhancements-common.toml`. `explosiveTipBreaksBlocks` and
   `detonationBreaksBlocks` (or `explosionsBreakBlocks` for both) stop the explosions from breaking
   blocks. On 1.20.1 it also holds the strength of every enchantment.
-- **Protection mods**: Sickle breaks crops as the player, so land claims stop it, and takes its
-  replant seed from the crop's loot, so it works with mods that put drops into your inventory. Curse
-  of Detonation follows `mobGriefing`.
+- **Protection mods**: Sickle and Timber break blocks as the player, so land claims stop them.
+  Sickle takes its replant seed from the crop's loot, so it works with mods that put drops into your
+  inventory. Curse of Detonation follows `mobGriefing`.
 
 Examples and the full list are in the [README on GitHub](https://github.com/ISenseHostility/EnchantmentEnhancements#data-packs-and-mods).
 
@@ -177,13 +192,13 @@ Install the mod on the server **and** on every client that joins it.
 
 | Minecraft | Mod version | Fabric | Forge | NeoForge |
 |---|---|:-:|:-:|:-:|
-| 26.4, 26.4.1 | **1.11.1 (LTS)** | ✅ | ✅ | ✅ |
+| 26.4, 26.4.1 | **1.12.0 (LTS)** | ✅ | ✅ | ✅ |
 | 26.3 | 1.8.0 (no longer updated) | ✅ | ✅ | ✅ |
 | 26.2 | 1.8.0 (no longer updated) | ✅ | ❌ | ✅ |
-| 26.1.1, 26.1.2 | **1.11.1 (LTS)** | ✅ | ✅ | ✅ |
-| 26.1 | **1.11.1 (LTS)** | ✅ | ❌ | ✅ |
-| 1.21.1 | **1.11.1 (LTS)** | ✅ | ✅ | ✅ |
-| 1.20.1 | **1.11.1 (LTS)** | ✅ | ✅ | ❌ |
+| 26.1.1, 26.1.2 | **1.12.0 (LTS)** | ✅ | ✅ | ✅ |
+| 26.1 | **1.12.0 (LTS)** | ✅ | ❌ | ✅ |
+| 1.21.1 | **1.12.0 (LTS)** | ✅ | ✅ | ✅ |
+| 1.20.1 | **1.12.0 (LTS)** | ✅ | ✅ | ❌ |
 | 1.19.4 | 1.6.1 (no longer updated) | ❌ | ✅ | ❌ |
 
 **LTS** (long-term support) versions get every new release: features, fixes and compatibility

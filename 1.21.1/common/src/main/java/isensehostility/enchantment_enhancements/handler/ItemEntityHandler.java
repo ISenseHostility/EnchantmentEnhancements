@@ -6,6 +6,7 @@ import isensehostility.enchantment_enhancements.effect.ExplosionEffect;
 import isensehostility.enchantment_enhancements.registry.ModEffects;
 import isensehostility.enchantment_enhancements.registry.ModEnchantments;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -28,6 +29,18 @@ public final class ItemEntityHandler {
 
     /** Enduring: dropped items with it do not burn in fire or lava, like netherite. */
     public static boolean isFireproof(ItemEntity itemEntity) {
+        return isEnduring(itemEntity);
+    }
+
+    /**
+     * Enduring: nothing destroys a dropped item with it, such as an explosion, a cactus or lightning.
+     * Only the void and {@code /kill} still do.
+     */
+    public static boolean isImmuneTo(ItemEntity itemEntity, DamageSource source) {
+        return !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && isEnduring(itemEntity);
+    }
+
+    private static boolean isEnduring(ItemEntity itemEntity) {
         return ModEnchantments.level(itemEntity.level(), ModEnchantments.ENDURING, itemEntity.getItem()) > 0;
     }
 

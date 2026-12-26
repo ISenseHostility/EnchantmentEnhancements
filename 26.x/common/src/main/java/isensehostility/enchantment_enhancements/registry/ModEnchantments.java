@@ -23,6 +23,7 @@ public final class ModEnchantments {
     // Enchantments
     public static final ResourceKey<Enchantment> BEHEADING = key("beheading");
     public static final ResourceKey<Enchantment> BERSERKER = key("berserker");
+    public static final ResourceKey<Enchantment> DEFLECTION = key("deflection");
     public static final ResourceKey<Enchantment> DODGE = key("dodge");
     public static final ResourceKey<Enchantment> DROPPER = key("dropper");
     public static final ResourceKey<Enchantment> ENDURING = key("enduring");
@@ -32,13 +33,19 @@ public final class ModEnchantments {
     public static final ResourceKey<Enchantment> PARALYSIS = key("paralysis");
     public static final ResourceKey<Enchantment> REFLECTION = key("reflection");
     public static final ResourceKey<Enchantment> SCARED = key("scared");
+    public static final ResourceKey<Enchantment> SENSE = key("sense");
     public static final ResourceKey<Enchantment> SICKLE = key("sickle");
+    public static final ResourceKey<Enchantment> SMELTING = key("smelting");
+    public static final ResourceKey<Enchantment> SUREFOOTED = key("surefooted");
+    public static final ResourceKey<Enchantment> TIMBER = key("timber");
 
     // Curses
+    public static final ResourceKey<Enchantment> BUTTERFINGERS = key("butterfingers");
     public static final ResourceKey<Enchantment> DETONATION = key("detonation");
     public static final ResourceKey<Enchantment> FADING = key("fading");
     public static final ResourceKey<Enchantment> IGNITION = key("ignition");
     public static final ResourceKey<Enchantment> MIDAS = key("midas");
+    public static final ResourceKey<Enchantment> NOTORIETY = key("notoriety");
     public static final ResourceKey<Enchantment> RUSTING = key("rusting");
     public static final ResourceKey<Enchantment> WEIGHING = key("weighing");
 

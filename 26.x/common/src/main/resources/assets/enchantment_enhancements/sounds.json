@@ -1,0 +1,13 @@
+{
+  "enchantment.dodge": {
+    "subtitle": "subtitles.enchantment_enhancements.dodge",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.sweep",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.6
+      }
+    ]
+  }
+}

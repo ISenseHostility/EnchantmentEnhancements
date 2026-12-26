@@ -2,9 +2,16 @@ package isensehostility.enchantment_enhancements.handler;
 
 import com.mojang.datafixers.util.Pair;
 import isensehostility.enchantment_enhancements.EnchantmentEnhancementsConfig;
+import isensehostility.enchantment_enhancements.effect.EquipmentEffects;
 import isensehostility.enchantment_enhancements.effect.ExplosionEffect;
+import isensehostility.enchantment_enhancements.mixin.ProjectileAccessor;
 import isensehostility.enchantment_enhancements.registry.ModEffects;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
@@ -13,27 +20,112 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
- * Explosive Tip. Freeze is data driven (see {@code freeze.json}).
+ * Explosive Tip and Deflection. Freeze is data driven (see {@code freeze.json}).
  */
 public final class ProjectileHandler {
     /** How far in front of a block an arrow explodes. Vanilla arrows stick in blocks at the same distance. */
     private static final double DISTANCE_TO_BLOCK = 0.05;
+    /** How fast arrows start to fall, in blocks per tick per tick. */
+    private static final double ARROW_GRAVITY = 0.05;
+
+    /** The last arrow that an entity blocked with a shield. Only looked at right after the hit, so it can't be an old one. */
+    private static @Nullable AbstractArrow blockedArrow;
+
+    /**
+     * An arrow that is about to hit an entity with a Deflection shield.
+     *
+     * @param velocity   the arrow's velocity before the hit
+     * @param deflection share of the speed with which the shield sends it back if it blocks it
+     */
+    public record Hit(LivingEntity target, Vec3 velocity, float deflection) {
+    }
 
     private ProjectileHandler() {
     }
 
     /**
-     * Explosive Tip, arrow hits an entity: called after the normal hit, so the arrow's damage and
-     * the bow's other enchantments (Power, Punch, Flame, Freeze) apply before it explodes. The game
-     * has already moved the arrow to where it touched the entity.
+     * Arrow is about to hit an entity: null if that entity isn't holding up a Deflection shield. Asked
+     * before the hit, as that can break the shield and slows down the arrow.
      */
-    public static void afterArrowHitEntity(AbstractArrow arrow) {
+    public static @Nullable Hit beforeArrowHitEntity(AbstractArrow arrow, Entity target) {
+        blockedArrow = null;
+        if (arrow.level().isClientSide() || !(target instanceof LivingEntity living) || !living.isBlocking()) {
+            return null;
+        }
+        EquipmentSlot hand = living.getUsedItemHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
+        // Never faster than it came, or two shields could speed an arrow up without end.
+        float deflection = Math.min(1.0F, EquipmentEffects.value(living, hand, ModEffects.ARROW_DEFLECTION));
+        return deflection <= 0 ? null : new Hit(living, arrow.getDeltaMovement(), deflection);
+    }
+
+    /**
+     * Called after the normal hit, so the arrow's damage and the bow's other enchantments (Power,
+     * Punch, Flame, Freeze) apply before an Explosive Tip arrow explodes. The game has already moved
+     * the arrow to where it touched the entity. An arrow that a Deflection shield stopped flies back
+     * instead, and can still explode or freeze whoever it hits next.
+     */
+    public static void afterArrowHitEntity(AbstractArrow arrow, @Nullable Hit hit) {
+        boolean blocked = blockedArrow == arrow;
+        blockedArrow = null;
+        // An arrow that got past the shield after all is used up.
+        if (hit != null && blocked && !arrow.isRemoved()) {
+            deflect(arrow, hit);
+            return;
+        }
         float power = explosionPower(arrow);
         if (power > 0) {
             explode(arrow, arrow.position(), power);
         }
+    }
+
+    /** Called when an entity's shield blocks something. */
+    public static void onItemBlocked(DamageSource source) {
+        if (source.getDirectEntity() instanceof AbstractArrow arrow) {
+            blockedArrow = arrow;
+        }
+    }
+
+    /**
+     * Deflection: sends the arrow back to whoever shot it, or where it came from if there is nobody.
+     * It now belongs to the one with the shield, who gets the credit for what it hits. What the arrow
+     * does (Power, Flame, Freeze, Explosive Tip) comes from the bow that shot it, and stays the same.
+     */
+    private static void deflect(AbstractArrow arrow, Hit hit) {
+        Entity shooter = arrow.getOwner();
+        Vec3 velocity = shooter != null && shooter != hit.target() && shooter.isAlive() && shooter.level() == arrow.level()
+                ? aim(arrow.position(), shooter.getBoundingBox().getCenter(), hit.velocity().length() * hit.deflection())
+                : hit.velocity().scale(-hit.deflection());
+
+        arrow.setDeltaMovement(velocity);
+        arrow.setYRot((float) (Mth.atan2(velocity.x, velocity.z) * Mth.RAD_TO_DEG));
+        arrow.setXRot((float) (Mth.atan2(velocity.y, velocity.horizontalDistance()) * Mth.RAD_TO_DEG));
+        arrow.yRotO = arrow.getYRot();
+        arrow.xRotO = arrow.getXRot();
+        arrow.needsSync = true;
+
+        // Taking over an arrow can make it one that can be picked up. It stays what it was, so nobody
+        // collects the arrows of skeletons or of Infinity bows this way.
+        AbstractArrow.Pickup pickup = arrow.pickup;
+        arrow.setOwner(hit.target());
+        arrow.pickup = pickup;
+        // Counts as freshly shot, so it can't hit its new owner on the way out.
+        ((ProjectileAccessor) arrow).enchantmentEnhancements$setLeftOwner(false);
+    }
+
+    /** The velocity that brings an arrow with this speed to the target, as far as it gets if the target is out of reach. */
+    private static Vec3 aim(Vec3 from, Vec3 target, double speed) {
+        Vec3 path = target.subtract(from);
+        double distance = path.horizontalDistance();
+        if (distance < 0.1) {
+            return path.normalize().scale(speed);
+        }
+        double speedSquared = speed * speed;
+        double reach = speedSquared * speedSquared - ARROW_GRAVITY * (ARROW_GRAVITY * distance * distance + 2.0 * path.y * speedSquared);
+        double slope = reach < 0.0 ? 1.0 : (speedSquared - Math.sqrt(reach)) / (ARROW_GRAVITY * distance);
+        return new Vec3(path.x, distance * slope, path.z).normalize().scale(speed);
     }
 
     /**

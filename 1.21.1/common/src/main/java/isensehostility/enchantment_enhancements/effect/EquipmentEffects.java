@@ -12,14 +12,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.ConditionalEffect;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.item.enchantment.LevelBasedValue;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 import java.util.List;
 
 /**
- * Reads the mod's conditional effect components from an entity's equipment, the way vanilla reads
- * {@code minecraft:damage_protection}: every enchanted item counts, but only in the slots its
- * enchantment is active in, and only the effects whose requirements match.
+ * Reads the mod's effect components from an entity's equipment. Conditional ones are read the way
+ * vanilla reads {@code minecraft:damage_protection}: every enchanted item counts, but only in the
+ * slots its enchantment is active in, and only the effects whose requirements match.
  */
 public final class EquipmentEffects {
     private EquipmentEffects() {
@@ -57,5 +58,30 @@ public final class EquipmentEffects {
                 }
             }
         }
+    }
+
+    /**
+     * The number a {@link LevelBasedValue} component has on the item in the given slot: the highest if
+     * several enchantments on it have the component, 0 if none of them does or is active in that slot.
+     */
+    public static float value(LivingEntity entity, EquipmentSlot slot, DataComponentType<LevelBasedValue> type) {
+        float highest = 0.0F;
+        for (Object2IntMap.Entry<Holder<Enchantment>> entry : entity.getItemBySlot(slot).getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY).entrySet()) {
+            Enchantment enchantment = entry.getKey().value();
+            LevelBasedValue value = enchantment.effects().get(type);
+            if (value != null && enchantment.matchingSlot(slot)) {
+                highest = Math.max(highest, value.calculate(entry.getIntValue()));
+            }
+        }
+        return highest;
+    }
+
+    /** The highest {@link #value} of everything the entity has equipped. */
+    public static float highestValue(LivingEntity entity, DataComponentType<LevelBasedValue> type) {
+        float highest = 0.0F;
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            highest = Math.max(highest, value(entity, slot, type));
+        }
+        return highest;
     }
 }

@@ -1,0 +1,32 @@
+{
+  "description": {
+    "translate": "enchantment.enchantment_enhancements.deflection"
+  },
+  "supported_items": "#enchantment_enhancements:enchantable/shield",
+  "weight": 2,
+  "max_level": 2,
+  "min_cost": {
+    "base": 10,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 25,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "hand"
+  ],
+  "effects": {
+    "enchantment_enhancements:arrow_deflection": {
+      "type": "minecraft:clamped",
+      "value": {
+        "type": "minecraft:linear",
+        "base": 0.5,
+        "per_level_above_first": 0.5
+      },
+      "min": 0.0,
+      "max": 1.0
+    }
+  }
+}

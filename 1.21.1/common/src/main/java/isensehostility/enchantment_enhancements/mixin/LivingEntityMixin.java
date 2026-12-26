@@ -1,6 +1,8 @@
 package isensehostility.enchantment_enhancements.mixin;
 
+import isensehostility.enchantment_enhancements.handler.ButterfingersHandler;
 import isensehostility.enchantment_enhancements.handler.CombatHandler;
+import isensehostility.enchantment_enhancements.handler.MobTargetHandler;
 import isensehostility.enchantment_enhancements.handler.RootHandler;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -38,6 +40,16 @@ public abstract class LivingEntityMixin {
     @Inject(method = "aiStep", at = @At("HEAD"))
     private void enchantmentEnhancements$tickFrost(CallbackInfo ci) {
         RootHandler.tick((LivingEntity) (Object) this);
+        ButterfingersHandler.tick((LivingEntity) (Object) this);
+    }
+
+    // Curse of Notoriety: mobs multiply the distance they can see by this.
+    @Inject(method = "getVisibilityPercent", at = @At("RETURN"), cancellable = true)
+    private void enchantmentEnhancements$notoriety(CallbackInfoReturnable<Double> cir) {
+        double range = MobTargetHandler.detectionRange((LivingEntity) (Object) this);
+        if (range != 1.0) {
+            cir.setReturnValue(cir.getReturnValueD() * range);
+        }
     }
 
     @ModifyVariable(method = "hurt", at = @At("HEAD"), argsOnly = true)

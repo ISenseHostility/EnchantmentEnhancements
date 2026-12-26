@@ -1,8 +1,13 @@
 package isensehostility.enchantment_enhancements.handler;
 
+import isensehostility.enchantment_enhancements.effect.EquipmentEffects;
 import isensehostility.enchantment_enhancements.registry.ModEffects;
 import isensehostility.enchantment_enhancements.registry.ModTags;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
@@ -10,11 +15,13 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Paralysis and Freeze: rooting a target in place, the cooldown between roots, and Freeze's frost.
+ * Surefooted, which helps against roots and blocks that hold the wearer back, is here too.
  */
 public final class RootHandler {
     /**
@@ -22,6 +29,10 @@ public final class RootHandler {
      * so the effect running out on its own a tick before the timer is not mistaken for milk.
      */
     private static final int REAPPLY_MARGIN_TICKS = 5;
+    /** How often particles show that an entity is rooted. */
+    private static final int PARTICLE_INTERVAL_TICKS = 5;
+
+    private static final ParticleOptions ROOT_PARTICLES = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState());
 
     /** When each entity was last rooted, for the cooldown. */
     private static final EntityTimers LAST_ROOTED = new EntityTimers();
@@ -36,9 +47,11 @@ public final class RootHandler {
     /**
      * Roots the target for {@code durationTicks}, unless it was rooted less than
      * {@code cooldownTicks} ago. A living mount it rides is rooted with it, so it can't ride away.
-     * With {@code frost}, the target also freezes for as long as it is rooted.
+     * With {@code frost}, the target also freezes for as long as it is rooted. Surefooted on the
+     * target makes all of this shorter.
      */
     public static void root(LivingEntity target, @Nullable Entity source, int durationTicks, int cooldownTicks, boolean frost) {
+        durationTicks = Math.round(durationTicks * (1.0F - Math.min(1.0F, EquipmentEffects.highestValue(target, ModEffects.ROOT_RESISTANCE))));
         if (durationTicks <= 0 || target.level().isClientSide() || !target.isAlive()) {
             return;
         }
@@ -117,7 +130,33 @@ public final class RootHandler {
             ROOTED_UNTIL.remove(entity);
         } else if (!entity.hasEffect(ModEffects.rooted()) && !entity.addEffect(new MobEffectInstance(ModEffects.rooted(), (int) left))) {
             ROOTED_UNTIL.remove(entity);
+        } else if (left % PARTICLE_INTERVAL_TICKS == 0 && entity.level() instanceof ServerLevel level) {
+            showRoots(level, entity);
         }
+    }
+
+    /** Bits of earth and roots around the feet, and snowflakes around an entity that Freeze holds. */
+    private static void showRoots(ServerLevel level, LivingEntity entity) {
+        double spread = entity.getBbWidth() / 2.0;
+        level.sendParticles(ROOT_PARTICLES, entity.getX(), entity.getY() + 0.1, entity.getZ(), 4, spread, 0.05, spread, 0.0);
+        if (isFrozen(entity)) {
+            level.sendParticles(ParticleTypes.SNOWFLAKE, entity.getX(), entity.getY() + entity.getBbHeight() / 2.0, entity.getZ(),
+                    2, spread, entity.getBbHeight() / 4.0, spread, 0.0);
+        }
+    }
+
+    /**
+     * Surefooted: called when a block such as a cobweb or a sweet berry bush slows an entity down.
+     * Returns the speed it has left in each direction, closer to normal than what the block says.
+     */
+    public static Vec3 loosen(Entity entity, Vec3 speed) {
+        double resistance = entity instanceof LivingEntity living ? Math.min(1.0, EquipmentEffects.highestValue(living, ModEffects.STUCK_RESISTANCE)) : 0.0;
+        return resistance <= 0.0 ? speed : new Vec3(loosen(speed.x, resistance), loosen(speed.y, resistance), loosen(speed.z, resistance));
+    }
+
+    /** Powder snow makes jumps higher, so a factor above 1 is no slowdown and stays as it is. */
+    private static double loosen(double factor, double resistance) {
+        return factor < 1.0 ? factor + (1.0 - factor) * resistance : factor;
     }
 
     private static void keepFrozen(LivingEntity entity) {

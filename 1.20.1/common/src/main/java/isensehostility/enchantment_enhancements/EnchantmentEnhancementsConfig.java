@@ -79,6 +79,27 @@ public class EnchantmentEnhancementsConfig implements BalmConfigData {
     @Comment("Curse of Weighing: movement speed lost while the cursed boots are worn, in percent. 15 is as strong as Slowness I.")
     public int weighingSlowdownPercent = 15;
 
+    @Comment("Sickle: how many blocks around the broken crop are harvested, per level (3x3, 5x5 and 7x7 by default), at most 8.")
+    public int sickleRadiusPerLevel = 1;
+
+    @Comment("Timber: how many logs of a tree fall at most, the chopped one included. Looks at 512 logs at most.")
+    public int timberMaxLogs = 128;
+
+    @Comment("Deflection: how much of its speed a blocked arrow keeps when it flies back, in percent per level, at most 100.")
+    public int deflectionSpeedPercentPerLevel = 50;
+
+    @Comment("Sense: how long a mob glows when it starts hunting the wearer, in ticks per level.")
+    public int senseGlowTicksPerLevel = 60;
+
+    @Comment("Surefooted: how much shorter Paralysis and Freeze root the wearer, in percent per level.")
+    public int surefootedRootReductionPercentPerLevel = 25;
+
+    @Comment("Curse of Butterfingers: chance to drop the cursed item on each hit or mined block, in percent.")
+    public double butterfingersDropChancePercent = 1.0;
+
+    @Comment("Curse of Notoriety: how much farther away mobs notice the wearer, in percent.")
+    public int notorietyDetectionRangePercent = 50;
+
     static void register() {
         Balm.getConfig().registerConfig(EnchantmentEnhancementsConfig.class, null);
     }

@@ -10,8 +10,11 @@
     "ItemEntityMixin",
     "LivingEntityAccessor",
     "LivingEntityMixin",
+    "MobMixin",
     "PlayerMixin",
-    "ServerPlayerGameModeMixin"
+    "ProjectileAccessor",
+    "ServerPlayerGameModeMixin",
+    "TargetGoalMixin"
   ],
   "injectors": {
     "defaultRequire": 1

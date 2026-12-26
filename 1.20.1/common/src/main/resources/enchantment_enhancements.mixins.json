@@ -15,8 +15,10 @@
     "LivingEntityMixin",
     "MobMixin",
     "PlayerMixin",
+    "ProjectileAccessor",
     "ServerPlayerGameModeMixin",
     "SkeletonTrapGoalMixin",
+    "TargetGoalMixin",
     "ThrownTridentAccessor"
   ],
   "injectors": {

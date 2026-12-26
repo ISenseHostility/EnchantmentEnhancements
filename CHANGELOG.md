@@ -3,6 +3,52 @@
 All notable changes to Enchantment Enhancements. When a version is published, the publishing
 workflow copies its section from this file into the Modrinth and CurseForge changelog.
 
+## [1.12.0]
+
+Seven new enchantments for every LTS version: Minecraft **1.20.1, 1.21.1, 26.1 (26.1 to 26.1.2) and
+26.4 (with 26.4.1)**. Update the server and its players together, as both need to know the new
+enchantments. Existing items keep what they have.
+
+### Added
+
+- **Smelting** (pickaxes, shovels): blocks drop their items already smelted. It uses the game's own
+  smelting recipes, so ores from other mods and data packs work, and Fortune still applies. Only
+  blocks the tool is made for are smelted, and it gives no furnace experience. Can't be combined
+  with Silk Touch or Curse of Midas.
+- **Timber** (axes): chopping a log fells the rest of the tree, up to 128 logs. Every log costs
+  durability and is broken as if you broke it, so protected land stays protected. It only works on
+  trees with leaves that grew there, so log cabins are safe. Sneak to chop a single log.
+- **Deflection** I and II (shields): arrows you block fly back at whoever shot them, at 50% or 100%
+  of their speed. Explosive Tip and Freeze arrows keep their effect. Shields can't go on the
+  enchanting table, so it comes from books: from the enchanting table, librarians and loot.
+- **Sense** I and II (helmets): a mob that starts hunting you glows for 3 or 6 seconds.
+- **Surefooted** I and II (boots): Paralysis and Freeze hold you 25% or 50% shorter, and cobwebs,
+  berry bushes and powder snow slow you down less by the same amount.
+- **Curse of Butterfingers** (tools, swords, tridents): every hit and every block you mine has a 1%
+  chance to make you drop the item.
+- **Curse of Notoriety** (helmets): mobs notice you from 50% farther away and keep hunting you that
+  far. Mobs that only look around in a fixed area, such as piglins, hoglins and wardens, still don't
+  see past it.
+- **Dropper** loot for eight more mobs: shulkers (a shulker shell at level II), pillagers (arrows),
+  vindicators and evokers (emeralds), ravagers (leather, and a saddle at level II), silverfish
+  (cobblestone, and an iron nugget at level II), endermites (chorus fruit, and an ender pearl at
+  level II) and wardens (sculk, and a sculk catalyst at level II).
+- **Particles** around the feet of whoever is rooted, so you can see it.
+- **A sound** of its own for Dodge, with the subtitle "Attack dodged".
+- **For data packs**: the numbers of the new enchantments and of Sickle are effect components on
+  1.21.1 and newer, and config options on 1.20.1. The README lists them.
+
+### Changed
+
+- **Sickle** goes up to level III: 3×3, 5×5 and 7×7 crops. A hoe that already has Sickle is level I
+  and stays at 3×3; combine two in the anvil for the next level.
+- **Enduring** items on the ground also survive explosions, cacti and lightning.
+
+### Fixed
+
+- **Paralysis** and **Curse of Fading** on 1.20.1 didn't affect the other mobs a sword's sweep attack
+  hits. They do now, as on the other versions.
+
 ## [1.11.1]
 
 A bug-fix release for every LTS version: Minecraft **1.20.1, 1.21.1, 26.1 (26.1 to 26.1.2) and

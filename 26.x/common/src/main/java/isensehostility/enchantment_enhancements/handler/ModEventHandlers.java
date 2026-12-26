@@ -34,9 +34,12 @@ public final class ModEventHandlers {
                 (context, loot, lootTableId) -> ToolHandler.applyMidas(context, loot));
         Balm.lootModifiers().registerLootModifier(EnchantmentEnhancements.id("sickle_replant"),
                 (context, loot, lootTableId) -> ToolHandler.takeReplantSeed(context, loot));
+        Balm.lootModifiers().registerLootModifier(EnchantmentEnhancements.id("smelting"),
+                (context, loot, lootTableId) -> ToolHandler.smeltDrops(context, loot));
         //?} else {
         /*Balm.lootModifiers().registerLootModifier(EnchantmentEnhancements.id("midas"), new LootModifier(ToolHandler::applyMidas));
         Balm.lootModifiers().registerLootModifier(EnchantmentEnhancements.id("sickle_replant"), new LootModifier(ToolHandler::takeReplantSeed));
+        Balm.lootModifiers().registerLootModifier(EnchantmentEnhancements.id("smelting"), new LootModifier(ToolHandler::smeltDrops));
         *///?}
     }
 

@@ -1,6 +1,7 @@
 package isensehostility.enchantment_enhancements.registry;
 
 import com.mojang.serialization.Codec;
+import isensehostility.enchantment_enhancements.EnchantmentEnhancements;
 import isensehostility.enchantment_enhancements.effect.AttackerDrops;
 import isensehostility.enchantment_enhancements.effect.ExplosionEffect;
 import isensehostility.enchantment_enhancements.effect.LowHealthDamage;
@@ -11,8 +12,10 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.enchantment.ConditionalEffect;
+import net.minecraft.world.item.enchantment.LevelBasedValue;
 import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
 import net.minecraft.world.item.enchantment.effects.EnchantmentValueEffect;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -30,6 +33,9 @@ import java.util.function.Supplier;
  * Conditional components are evaluated with the {@code minecraft:enchanted_damage} loot context,
  * like {@code minecraft:damage_protection}: {@code this} is the entity that is hurt, and
  * {@code attacker} and {@code direct_attacker} are the entities that hurt it.
+ * <p>
+ * The components made with {@link #value()} are a single number per level, such as
+ * {@code {"type": "minecraft:linear", "base": 0.25, "per_level_above_first": 0.25}} or just {@code 128}.
  */
 public final class ModEffects {
     /**
@@ -63,6 +69,36 @@ public final class ModEffects {
     /** {@code enchantment_enhancements:despawn_explosion}: the item explodes when it despawns as a dropped item. */
     public static final DataComponentType<ExplosionEffect> DESPAWN_EXPLOSION = DataComponentType.<ExplosionEffect>builder().persistent(ExplosionEffect.CODEC).build();
 
+    /** {@code enchantment_enhancements:crop_harvest_radius}: how many blocks around a broken crop Sickle harvests. */
+    public static final DataComponentType<LevelBasedValue> CROP_HARVEST_RADIUS = value();
+
+    /** {@code enchantment_enhancements:max_felled_logs}: the most logs Timber fells at once, counting the one that was chopped. */
+    public static final DataComponentType<LevelBasedValue> MAX_FELLED_LOGS = value();
+
+    /** {@code enchantment_enhancements:arrow_deflection}: share (0 to 1) of its speed with which an arrow blocked by the shield flies back. */
+    public static final DataComponentType<LevelBasedValue> ARROW_DEFLECTION = value();
+
+    /** {@code enchantment_enhancements:reveal_hunters}: seconds a mob glows for when it starts hunting the wearer. */
+    public static final DataComponentType<LevelBasedValue> REVEAL_HUNTERS = value();
+
+    /** {@code enchantment_enhancements:root_resistance}: share (0 to 1) taken off the time the wearer is rooted for. */
+    public static final DataComponentType<LevelBasedValue> ROOT_RESISTANCE = value();
+
+    /**
+     * {@code enchantment_enhancements:stuck_resistance}: share (0 to 1) taken off the slowdown of
+     * blocks the wearer gets stuck in, such as cobwebs and sweet berry bushes.
+     */
+    public static final DataComponentType<LevelBasedValue> STUCK_RESISTANCE = value();
+
+    /** {@code enchantment_enhancements:drop_chance}: chance (0 to 1) that a player drops the item after hitting something or mining a block with it. */
+    public static final DataComponentType<LevelBasedValue> DROP_CHANCE = value();
+
+    /** {@code enchantment_enhancements:extra_detection_range}: how much farther away mobs notice the wearer, 0.5 for 50% farther. */
+    public static final DataComponentType<LevelBasedValue> EXTRA_DETECTION_RANGE = value();
+
+    /** Played when Dodge avoids an attack. */
+    public static final SoundEvent DODGE_SOUND = SoundEvent.createVariableRangeEvent(EnchantmentEnhancements.id("enchantment.dodge"));
+
     /** Looks up the Rooted mob effect: set when it is registered, see {@link #rooted()}. */
     private static @Nullable Supplier<Holder<MobEffect>> rootedLookup;
     private static @Nullable Holder<MobEffect> rooted;
@@ -76,6 +112,10 @@ public final class ModEffects {
                 .build();
     }
 
+    private static DataComponentType<LevelBasedValue> value() {
+        return DataComponentType.<LevelBasedValue>builder().persistent(LevelBasedValue.CODEC).build();
+    }
+
     public static void register(BalmRegistrars registrars) {
         registrars.registrar(Registries.ENCHANTMENT_EFFECT_COMPONENT_TYPE, registrar -> {
             registrar.register("dodge_chance", id -> DODGE_CHANCE);
@@ -85,7 +125,16 @@ public final class ModEffects {
             registrar.register("when_attacked", id -> WHEN_ATTACKED);
             registrar.register("projectile_explosion", id -> PROJECTILE_EXPLOSION);
             registrar.register("despawn_explosion", id -> DESPAWN_EXPLOSION);
+            registrar.register("crop_harvest_radius", id -> CROP_HARVEST_RADIUS);
+            registrar.register("max_felled_logs", id -> MAX_FELLED_LOGS);
+            registrar.register("arrow_deflection", id -> ARROW_DEFLECTION);
+            registrar.register("reveal_hunters", id -> REVEAL_HUNTERS);
+            registrar.register("root_resistance", id -> ROOT_RESISTANCE);
+            registrar.register("stuck_resistance", id -> STUCK_RESISTANCE);
+            registrar.register("drop_chance", id -> DROP_CHANCE);
+            registrar.register("extra_detection_range", id -> EXTRA_DETECTION_RANGE);
         });
+        registrars.registrar(Registries.SOUND_EVENT, registrar -> registrar.register("enchantment.dodge", id -> DODGE_SOUND));
         registrars.registrar(Registries.ENCHANTMENT_ENTITY_EFFECT_TYPE, registrar -> registrar.register("root", id -> RootEffect.CODEC));
         registrars.registrar(Registries.MOB_EFFECT, registrar -> {
             Holder<MobEffect> holder = registrar.register("rooted", id -> new RootedMobEffect());

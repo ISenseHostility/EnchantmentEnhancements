@@ -1,0 +1,23 @@
+{
+  "description": {
+    "translate": "enchantment.enchantment_enhancements.butterfingers"
+  },
+  "supported_items": "#enchantment_enhancements:enchantable/tool_or_melee",
+  "weight": 1,
+  "max_level": 1,
+  "min_cost": {
+    "base": 25,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 8,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {
+    "enchantment_enhancements:drop_chance": 0.01
+  }
+}

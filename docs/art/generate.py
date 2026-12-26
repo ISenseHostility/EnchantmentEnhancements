@@ -411,8 +411,8 @@ def make_banner() -> Image.Image:
         draw_text(c, text, x, y, scale=2, fill=gradient_fill(top, bottom), outline=INK, shadow=SHADOW,
                   shadow_offset=(0, 2))
 
-    # Subtitle: "18 NEW ENCHANTMENTS & CURSES" with the number in gold.
-    parts = [('18', hex_color('ffd94a')), (' NEW ENCHANTMENTS & CURSES', hex_color('ffffff'))]
+    # Subtitle: "25 NEW ENCHANTMENTS & CURSES" with the number in gold.
+    parts = [('25', hex_color('ffd94a')), (' NEW ENCHANTMENTS & CURSES', hex_color('ffffff'))]
     total = BIG.width(''.join(p for p, _ in parts))
     x = (w - total) // 2
     for text, color in parts:

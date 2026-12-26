@@ -418,6 +418,134 @@ def weight() -> list[str]:
     ]
 
 
+def furnace() -> list[str]:
+    return [
+        'WWWWWWWWWWWW',
+        'WgggggggggGG',
+        'WgGddddddGGG',
+        'WgGddddddGGG',
+        'WgggggggggGG',
+        'WGGGGGGGGGGG',
+        'WggkkkkkkgGG',
+        'WgkkkokkkkGG',
+        'WgkkookokkGG',
+        'WgkoyyookkGG',
+        'WgkoylyyokGG',
+        'GGGGGGGGGGGG',
+    ]
+
+
+def axe() -> list[str]:
+    return [
+        '......WW......',
+        '.....WWWW.....',
+        '....WWWggW.t..',
+        '...WWWggggte..',
+        '...WWgggGte...',
+        '...WgggGte....',
+        '....WGGteG....',
+        '.....GteGGG...',
+        '.....te.GG....',
+        '....te........',
+        '...te.........',
+        '..te..........',
+        '.te...........',
+        '.E............',
+    ]
+
+
+def deflecting_shield() -> list[str]:
+    return [
+        '......WWWWWWW.',
+        '......WttettG.',
+        '.....3WttettG.',
+        '..W...WttettG.',
+        '.Wg..3WteWtgG.',
+        'WWeeteWtWWggG.',
+        '.Wg..3WtWWggG.',
+        '..W...WteggtG.',
+        '.....3WttettG.',
+        '......WttettG.',
+        '......WttettG.',
+        '.......WtetG..',
+        '........WtG...',
+        '.........G....',
+    ]
+
+
+def glowing_mob() -> list[str]:
+    return [
+        '..3333333333..',
+        '.3kkkkkkkkkk3.',
+        '3kmnnnnnnnnNk3',
+        '3knnnnnnnnnNk3',
+        '3knddnnnnddNk3',
+        '3knddnnnnddNk3',
+        '3knnnnddnnnNk3',
+        '3knnnddddnnNk3',
+        '3knnnddddnnNk3',
+        '3knnndnndnnNk3',
+        '3kNNNNNNNNNNk3',
+        '.3kkkkkkkkkk3.',
+        '..3333333333..',
+    ]
+
+
+def rooted_boot() -> list[str]:
+    return [
+        '.....WWWWW...',
+        '.....WgggG...',
+        '.....WgggG...',
+        '.....WgggG...',
+        '.....WgggG...',
+        '....WWgggG...',
+        '..WWWggggG...',
+        '.WWgggWggG...',
+        '.WggggggGG...',
+        '.dddddddddd..',
+        '..N.n..N.n...',
+        '.n..N.n..NN..',
+        'N..n..N.....n',
+    ]
+
+
+def butter() -> list[str]:
+    return [
+        '...llllllllll.',
+        '..llllllllllY.',
+        '.llllllllllYY.',
+        'yyyyyyyyyyyYY.',
+        'yywwwwwyyyyYY.',
+        'yybbbbbyyyyY..',
+        'yywwwwwyyyyy..',
+        'yyyyyyyyyyyy..',
+        '.yY.yy..yY....',
+        '.y...y..y.....',
+        '.....y........',
+        '..............',
+        '.y............',
+    ]
+
+
+def wanted_poster() -> list[str]:
+    return [
+        'ttssssRssssS.',
+        'tsssssRsssssS',
+        'tsrrrrrrrrrsS',
+        'tsssssssssssS',
+        'tsssnnnnnsssS',
+        'tssnnnnnnnssS',
+        'tssnkknkknssS',
+        'tssnnnknnnssS',
+        'tsssnkkknsssS',
+        'tsssssssssssS',
+        'tseeeseeeeesS',
+        'tsssssssssssS',
+        'tsseeeeessssS',
+        '.SSSSSSSSSSS.',
+    ]
+
+
 # --------------------------------------------------------------------------
 # Section and badge icons
 # --------------------------------------------------------------------------
@@ -634,6 +762,7 @@ def fading_eye() -> Image.Image:
 ENCHANTMENT_ICONS = {
     'beheading': lambda: finish(skull()),
     'berserker': lambda: finish(cracked_heart()),
+    'deflection': lambda: finish(deflecting_shield()),
     'dodge': lambda: finish(boot()),
     'dropper': lambda: finish(slimeball()),
     'enduring': lambda: finish(hourglass()),
@@ -643,11 +772,17 @@ ENCHANTMENT_ICONS = {
     'paralysis': lambda: finish(lightning()),
     'reflection': lambda: finish(mirror()),
     'scared': lambda: finish(ghost()),
+    'sense': lambda: finish(glowing_mob()),
     'sickle': lambda: finish(sickle()),
+    'smelting': lambda: finish(furnace()),
+    'surefooted': lambda: finish(rooted_boot()),
+    'timber': lambda: finish(axe()),
+    'butterfingers': lambda: finish(butter()),
     'detonation': lambda: finish(bomb()),
     'fading': fading_eye,
     'ignition': lambda: finish(flame()),
     'midas': lambda: finish(gold_ingot()),
+    'notoriety': lambda: finish(wanted_poster()),
     'rusting': lambda: finish(rusty_gear()),
     'weighing': lambda: finish(weight()),
 }

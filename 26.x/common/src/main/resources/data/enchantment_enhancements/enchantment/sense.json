@@ -1,0 +1,27 @@
+{
+  "description": {
+    "translate": "enchantment.enchantment_enhancements.sense"
+  },
+  "supported_items": "#minecraft:enchantable/head_armor",
+  "weight": 5,
+  "max_level": 2,
+  "min_cost": {
+    "base": 10,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 25,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "head"
+  ],
+  "effects": {
+    "enchantment_enhancements:reveal_hunters": {
+      "type": "minecraft:linear",
+      "base": 3.0,
+      "per_level_above_first": 3.0
+    }
+  }
+}

@@ -8,7 +8,8 @@
   "environment": "*",
   "entrypoints": {
     "fabric-gametest": [
-      "isensehostility.enchantment_enhancements.gametest.EnchantmentGameTests"
+      "isensehostility.enchantment_enhancements.gametest.EnchantmentGameTests",
+      "isensehostility.enchantment_enhancements.gametest.TimberGameTests"
     ]
   },
   "depends": {

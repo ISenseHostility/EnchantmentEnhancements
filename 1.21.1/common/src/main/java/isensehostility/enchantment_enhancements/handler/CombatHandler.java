@@ -6,7 +6,6 @@ import isensehostility.enchantment_enhancements.registry.ModEffects;
 import isensehostility.enchantment_enhancements.registry.ModEnchantments;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -72,7 +71,7 @@ public final class CombatHandler {
             return false;
         }
         level.sendParticles(ParticleTypes.CLOUD, victim.getX(), victim.getY() + victim.getBbHeight() / 2, victim.getZ(), 20, 0.4, 0.5, 0.4, 0.05);
-        level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, victim.getSoundSource(), 1.0F, 1.4F);
+        level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), ModEffects.DODGE_SOUND, victim.getSoundSource(), 1.0F, 1.0F);
         return true;
     }
 
@@ -114,6 +113,9 @@ public final class CombatHandler {
             return;
         }
 
+        if (source.is(DamageTypeTags.IS_PLAYER_ATTACK) && attacker instanceof Player player) {
+            ButterfingersHandler.onToolUsed(player);
+        }
         dropAttackerLoot(level, victim, attacker, source);
 
         // Scared: any hit from an attacker counts, as for Dropper.

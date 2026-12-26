@@ -22,5 +22,6 @@ public final class ModEventHandlers {
 
         Balm.getLootTables().registerLootModifier(EnchantmentEnhancements.id("midas"), ToolHandler::applyMidas);
         Balm.getLootTables().registerLootModifier(EnchantmentEnhancements.id("sickle_replant"), ToolHandler::takeReplantSeed);
+        Balm.getLootTables().registerLootModifier(EnchantmentEnhancements.id("smelting"), ToolHandler::smeltDrops);
     }
 }

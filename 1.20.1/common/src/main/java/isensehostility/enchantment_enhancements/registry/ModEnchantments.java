@@ -37,6 +37,7 @@ public final class ModEnchantments {
     // Enchantments
     public static DeferredObject<Enchantment> BEHEADING;
     public static DeferredObject<Enchantment> BERSERKER;
+    public static DeferredObject<Enchantment> DEFLECTION;
     public static DeferredObject<Enchantment> DODGE;
     public static DeferredObject<Enchantment> DROPPER;
     public static DeferredObject<Enchantment> ENDURING;
@@ -46,13 +47,19 @@ public final class ModEnchantments {
     public static DeferredObject<Enchantment> PARALYSIS;
     public static DeferredObject<Enchantment> REFLECTION;
     public static DeferredObject<Enchantment> SCARED;
+    public static DeferredObject<Enchantment> SENSE;
     public static DeferredObject<Enchantment> SICKLE;
+    public static DeferredObject<Enchantment> SMELTING;
+    public static DeferredObject<Enchantment> SUREFOOTED;
+    public static DeferredObject<Enchantment> TIMBER;
 
     // Curses
+    public static DeferredObject<Enchantment> BUTTERFINGERS;
     public static DeferredObject<Enchantment> DETONATION;
     public static DeferredObject<Enchantment> FADING;
     public static DeferredObject<Enchantment> IGNITION;
     public static DeferredObject<Enchantment> MIDAS;
+    public static DeferredObject<Enchantment> NOTORIETY;
     public static DeferredObject<Enchantment> RUSTING;
     public static DeferredObject<Enchantment> WEIGHING;
 
@@ -64,6 +71,10 @@ public final class ModEnchantments {
                 .maxLevel(3).cost(Cost.STANDARD).applicableTo(ItemPredicates::isMeleeWeapon));
         BERSERKER = register("berserker", ModEnchantment::new, Properties.of(Rarity.UNCOMMON, EnchantmentCategory.WEAPON, MAINHAND)
                 .maxLevel(3).cost(Cost.STANDARD).applicableTo(ItemPredicates::isMeleeWeapon));
+        // Vanilla has no shield category either. No enchanting table offers anything for a shield, so this
+        // comes from books.
+        DEFLECTION = register("deflection", ModEnchantment::new, Properties.of(Rarity.RARE, EnchantmentCategory.BREAKABLE, MAINHAND, OFFHAND)
+                .maxLevel(2).cost(Cost.STANDARD).applicableTo(ItemPredicates::isShield));
         DODGE = register("dodge", ModEnchantment::new, Properties.of(Rarity.RARE, EnchantmentCategory.ARMOR_LEGS, LEGS)
                 .maxLevel(2).cost(Cost.STANDARD));
         DROPPER = register("dropper", DropperEnchantment::new, Properties.of(Rarity.VERY_RARE, EnchantmentCategory.ARMOR_CHEST, CHEST)
@@ -83,11 +94,21 @@ public final class ModEnchantments {
                 .maxLevel(2).cost(Cost.SCALING));
         SCARED = register("scared", ModEnchantment::new, Properties.of(Rarity.COMMON, EnchantmentCategory.ARMOR_LEGS, LEGS)
                 .maxLevel(2).cost(Cost.STANDARD));
-        // Vanilla has no hoe category, so the table offers it for digging tools and the filter
-        // in EnchantingTableHandler narrows it down to hoes.
+        SENSE = register("sense", ModEnchantment::new, Properties.of(Rarity.UNCOMMON, EnchantmentCategory.ARMOR_HEAD, HEAD)
+                .maxLevel(2).cost(Cost.STANDARD));
+        // Vanilla has no category for a single kind of tool, so the table offers these for digging tools
+        // and the filter in EnchantingTableHandler narrows them down to the right ones.
         SICKLE = register("sickle", ModEnchantment::new, Properties.of(Rarity.UNCOMMON, EnchantmentCategory.DIGGER, MAINHAND)
-                .cost(Cost.FIXED).applicableTo(ItemPredicates::isHoe));
+                .maxLevel(3).cost(new Cost(level -> 15 + (level - 1) * 9, level -> 65 + (level - 1) * 9)).applicableTo(ItemPredicates::isHoe));
+        SMELTING = register("smelting", ModEnchantment::new, Properties.of(Rarity.RARE, EnchantmentCategory.DIGGER, MAINHAND)
+                .cost(Cost.FIXED).applicableTo(ItemPredicates::isPickaxeOrShovel).incompatibleWith(() -> Enchantments.SILK_TOUCH, () -> MIDAS.get()));
+        SUREFOOTED = register("surefooted", ModEnchantment::new, Properties.of(Rarity.UNCOMMON, EnchantmentCategory.ARMOR_FEET, FEET)
+                .maxLevel(2).cost(Cost.STANDARD));
+        TIMBER = register("timber", ModEnchantment::new, Properties.of(Rarity.RARE, EnchantmentCategory.DIGGER, MAINHAND)
+                .cost(Cost.FIXED).applicableTo(ItemPredicates::isAxe));
 
+        BUTTERFINGERS = register("butterfingers", ModEnchantment::new, Properties.of(Rarity.VERY_RARE, EnchantmentCategory.BREAKABLE, MAINHAND)
+                .cost(Cost.FIXED).curse().applicableTo(ItemPredicates::isToolOrMeleeWeapon));
         DETONATION = register("detonation", ModEnchantment::new, Properties.of(Rarity.VERY_RARE, EnchantmentCategory.BREAKABLE, MAINHAND)
                 .maxLevel(3).cost(Cost.STANDARD).curse().applicableTo(ItemPredicates::isToolOrMeleeWeapon));
         FADING = register("fading", FadingEnchantment::new, Properties.of(Rarity.VERY_RARE, EnchantmentCategory.WEAPON, MAINHAND)
@@ -96,6 +117,8 @@ public final class ModEnchantments {
                 .maxLevel(3).cost(Cost.STANDARD).curse().incompatibleWith(() -> Enchantments.FIRE_PROTECTION));
         MIDAS = register("midas", ModEnchantment::new, Properties.of(Rarity.VERY_RARE, EnchantmentCategory.DIGGER, MAINHAND)
                 .cost(Cost.FIXED).curse().applicableTo(ItemPredicates::isPickaxe));
+        NOTORIETY = register("notoriety", ModEnchantment::new, Properties.of(Rarity.VERY_RARE, EnchantmentCategory.ARMOR_HEAD, HEAD)
+                .cost(Cost.FIXED).curse());
         RUSTING = register("rusting", ModEnchantment::new, Properties.of(Rarity.VERY_RARE, EnchantmentCategory.BREAKABLE, ALL)
                 .cost(Cost.FIXED).curse());
         WEIGHING = register("weighing", ModEnchantment::new, Properties.of(Rarity.VERY_RARE, EnchantmentCategory.ARMOR_FEET, FEET)

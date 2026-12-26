@@ -9,6 +9,8 @@ import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TridentItem;
 
@@ -47,6 +49,18 @@ public final class ItemPredicates {
 
     public static boolean isPickaxe(ItemStack stack) {
         return stack.getItem() instanceof PickaxeItem || stack.is(ModTags.PICKAXE);
+    }
+
+    public static boolean isPickaxeOrShovel(ItemStack stack) {
+        return isPickaxe(stack) || stack.getItem() instanceof ShovelItem || stack.is(ModTags.PICKAXE_OR_SHOVEL);
+    }
+
+    public static boolean isAxe(ItemStack stack) {
+        return stack.getItem() instanceof AxeItem || stack.is(ModTags.AXE);
+    }
+
+    public static boolean isShield(ItemStack stack) {
+        return stack.getItem() instanceof ShieldItem || stack.is(ModTags.SHIELD);
     }
 
     public static boolean isHoe(ItemStack stack) {

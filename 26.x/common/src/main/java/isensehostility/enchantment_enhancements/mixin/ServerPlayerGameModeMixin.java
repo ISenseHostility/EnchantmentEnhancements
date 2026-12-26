@@ -12,7 +12,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Sickle replanting: around every block a player breaks, so the crop and its drops can be checked after. */
+/**
+ * Around every block a player breaks: Sickle replanting, so the crop and its drops can be checked
+ * after, and Curse of Butterfingers.
+ */
 @Mixin(ServerPlayerGameMode.class)
 public abstract class ServerPlayerGameModeMixin {
     @Shadow
@@ -30,5 +33,8 @@ public abstract class ServerPlayerGameModeMixin {
     @Inject(method = "destroyBlock", at = @At("RETURN"))
     private void enchantmentEnhancements$afterDestroyBlock(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
         ToolHandler.afterPlayerBreaksBlock(level, pos);
+        if (cir.getReturnValueZ()) {
+            ToolHandler.onBlockMined(player);
+        }
     }
 }

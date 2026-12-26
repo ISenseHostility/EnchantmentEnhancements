@@ -1,9 +1,11 @@
 {
   "values": [
+    "enchantment_enhancements:butterfingers",
     "enchantment_enhancements:detonation",
     "enchantment_enhancements:fading",
     "enchantment_enhancements:ignition",
     "enchantment_enhancements:midas",
+    "enchantment_enhancements:notoriety",
     "enchantment_enhancements:rusting",
     "enchantment_enhancements:weighing"
   ]

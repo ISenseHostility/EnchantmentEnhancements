@@ -5,12 +5,12 @@ import isensehostility.enchantment_enhancements.enchantment.FadingEnchantment;
 import isensehostility.enchantment_enhancements.enchantment.ParalysisEnchantment;
 import isensehostility.enchantment_enhancements.mixin.LivingEntityAccessor;
 import isensehostility.enchantment_enhancements.mixin.ThrownTridentAccessor;
+import isensehostility.enchantment_enhancements.registry.ModEffects;
 import isensehostility.enchantment_enhancements.registry.ModEnchantments;
 import isensehostility.enchantment_enhancements.registry.ModTags;
 import net.blay09.mods.balm.api.DeferredObject;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -87,7 +87,7 @@ public final class CombatHandler {
             return false;
         }
         level.sendParticles(ParticleTypes.CLOUD, victim.getX(), victim.getY() + victim.getBbHeight() / 2, victim.getZ(), 20, 0.4, 0.5, 0.4, 0.05);
-        level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, victim.getSoundSource(), 1.0F, 1.4F);
+        level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), ModEffects.DODGE_SOUND.get(), victim.getSoundSource(), 1.0F, 1.0F);
         return true;
     }
 
@@ -135,6 +135,13 @@ public final class CombatHandler {
             return;
         }
 
+        if (source.is(DamageTypes.PLAYER_ATTACK) && attacker instanceof Player player) {
+            ButterfingersHandler.onToolUsed(player);
+            // The game only tells the enchantments about the mob the player aimed at, not about the
+            // others a sweep hits. For that first mob this changes nothing the second time.
+            applyParalysisAndFading(player, victim, player.getMainHandItem());
+        }
+
         // Dropper: any hit from an attacker counts (melee, arrows, fireballs, potions, explosions),
         // as on 1.21 and later.
         if (ModEnchantments.level(ModEnchantments.DROPPER, victim, EquipmentSlot.CHEST) > 0) {
@@ -143,11 +150,7 @@ public final class CombatHandler {
 
         // A thrown trident's Paralysis and Curse of Fading work as they do when it hits in melee.
         if (source.getDirectEntity() instanceof ThrownTrident trident) {
-            ItemStack weapon = ((ThrownTridentAccessor) trident).enchantmentEnhancements$getTridentItem();
-            if (ModEnchantments.level(ModEnchantments.PARALYSIS, weapon) > 0) {
-                ParalysisEnchantment.root(attacker, victim);
-            }
-            FadingEnchantment.hide(attacker, victim, ModEnchantments.level(ModEnchantments.FADING, weapon));
+            applyParalysisAndFading(attacker, victim, ((ThrownTridentAccessor) trident).enchantmentEnhancements$getTridentItem());
         }
 
         // Scared: being attacked grants a burst of speed.
@@ -172,6 +175,14 @@ public final class CombatHandler {
                 }
             }
         }
+    }
+
+    /** What Paralysis and Curse of Fading on the weapon do to whoever it hits. */
+    private static void applyParalysisAndFading(LivingEntity attacker, LivingEntity victim, ItemStack weapon) {
+        if (ModEnchantments.level(ModEnchantments.PARALYSIS, weapon) > 0) {
+            ParalysisEnchantment.root(attacker, victim);
+        }
+        FadingEnchantment.hide(attacker, victim, ModEnchantments.level(ModEnchantments.FADING, weapon));
     }
 
     /**
