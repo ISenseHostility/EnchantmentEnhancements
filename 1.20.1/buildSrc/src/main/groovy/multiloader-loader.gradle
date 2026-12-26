@@ -42,9 +42,9 @@ tasks.named('sourcesJar', Jar) {
 }
 
 // ---------------------------------------------------------------------------
-// Publishing to Modrinth and CurseForge (./gradlew publishMods)
-// Tokens come from the MODRINTH_TOKEN and CURSEFORGE_TOKEN environment variables (blank counts as unset).
-// Without them the task runs as a dry run, which is handy for checking output.
+// Publishing to CurseForge (./gradlew publishMods)
+// The token comes from the CURSEFORGE_TOKEN environment variable (blank counts as unset).
+// Without it the task runs as a dry run, which is handy for checking output.
 // ---------------------------------------------------------------------------
 
 /** Returns the CHANGELOG.md section for the given version, without its heading. */
@@ -70,10 +70,7 @@ static String changelogSection(File file, String version) {
 def loaderDisplayNames = [fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge']
 def loaderDisplay = loaderDisplayNames.getOrDefault(project.name, project.name.capitalize())
 def gameVersions = publish_game_versions.split(',').collect { it.trim() }.findAll { !it.isEmpty() }
-def modrinthToken = providers.environmentVariable('MODRINTH_TOKEN').filter { !it.isBlank() }
 def curseforgeToken = providers.environmentVariable('CURSEFORGE_TOKEN').filter { !it.isBlank() }
-// Publish to every platform that has a token. With no token at all, dry run both.
-def dryRunAll = !modrinthToken.isPresent() && !curseforgeToken.isPresent()
 def requiredMods = project.name == 'fabric' ? ['balm', 'fabric-api'] : ['balm']
 
 // release_label (e.g. LTS) goes into the release name: "Enchantment Enhancements 1.9.0 LTS (Fabric 1.21.1)".
@@ -86,28 +83,17 @@ publishMods {
     version = "${mod_version}+${project.name}-${minecraft_version}"
     displayName = "${mod_name} ${mod_version}${releaseLabel} (${loaderDisplay} ${minecraft_version})"
     modLoaders.add(project.name)
-    dryRun = dryRunAll
+    dryRun = !curseforgeToken.isPresent()
 
-    if (dryRunAll || modrinthToken.isPresent()) {
-        modrinth {
-            accessToken = modrinthToken
-            projectId = modrinth_project_id
-            minecraftVersions.addAll(gameVersions)
-            requiredMods.each { requires it }
-        }
-    }
-
-    if (dryRunAll || curseforgeToken.isPresent()) {
-        curseforge {
-            accessToken = curseforgeToken
-            projectId = curseforge_project_id
-            projectSlug = curseforge_project_slug
-            minecraftVersions.addAll(gameVersions)
-            javaVersions.add(JavaVersion.toVersion(java_version))
-            clientRequired = true
-            serverRequired = true
-            changelogType = 'markdown'
-            requiredMods.each { requires it }
-        }
+    curseforge {
+        accessToken = curseforgeToken
+        projectId = curseforge_project_id
+        projectSlug = curseforge_project_slug
+        minecraftVersions.addAll(gameVersions)
+        javaVersions.add(JavaVersion.toVersion(java_version))
+        clientRequired = true
+        serverRequired = true
+        changelogType = 'markdown'
+        requiredMods.each { requires it }
     }
 }

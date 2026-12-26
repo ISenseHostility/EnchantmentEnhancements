@@ -1,4 +1,4 @@
-"""Generates every image used by the README and the mod pages.
+"""Generates every image used by the README and the CurseForge page.
 
     python docs/art/generate.py
 
@@ -552,7 +552,6 @@ BADGES = {
     'requires_fabric_api': ('REQUIRES ON FABRIC', 'FABRIC API', 'spool', 'c9b48a', '7a6440', '2a1f14',
                             '5e4c30'),
     'source_github': ('SOURCE ON', 'GITHUB', 'code', '3d4250', '1c1e26', 'ffffff', 'b8bcc8'),
-    'download_modrinth': ('DOWNLOAD ON', 'MODRINTH', 'download', '27b560', '12683a', 'ffffff', 'd0f8e0'),
     'download_curseforge': ('DOWNLOAD ON', 'CURSEFORGE', 'download_orange', 'eb6a32', '8f3414', 'ffffff',
                             'ffdccc'),
 }
@@ -560,7 +559,7 @@ BADGES = {
 PILLS = {
     'minecraft': ('MINECRAFT', '1.20.1 * 1.21.1 * 26.1-26.4.1', '5ab552', '2c6a28', 'ffffff'),
     'loaders': ('LOADERS', 'FABRIC * FORGE * NEOFORGE', 'f0c040', '9a7414', '2a1f08'),
-    'license': ('LICENSE', 'GPL-3.0', 'a070e8', '5a2fa0', 'ffffff'),
+    'license': ('LICENSE', 'MIT', 'a070e8', '5a2fa0', 'ffffff'),
     'side': ('SIDE', 'CLIENT & SERVER', '45a8d0', '1f5f7f', 'ffffff'),
     'lts': ('LTS', '1.20.1 * 1.21.1 * 26.1 * 26.4', 'f39a2b', '8f4f10', 'ffffff'),
 }

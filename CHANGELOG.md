@@ -1,7 +1,14 @@
 # Changelog
 
 All notable changes to Enchantment Enhancements. When a version is published, the publishing
-workflow copies its section from this file into the Modrinth and CurseForge changelog.
+workflow copies its section from this file into the CurseForge changelog.
+
+## [Unreleased]
+
+### Changed
+
+- The mod is now licensed under the MIT License.
+- New versions are published on CurseForge only, and the homepage link in the mod's details goes there.
 
 ## [1.12.0]
 
@@ -326,8 +333,7 @@ bugs from 1.6.1 were fixed.
 
 ### Changed
 
-- Requires [Balm](https://modrinth.com/mod/balm) on every loader.
-- The mod metadata now lists the GPL-3.0 license used by the source repository.
+- Requires [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) on every loader.
 
 ## [1.6.1]
 

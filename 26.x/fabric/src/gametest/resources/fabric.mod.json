@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "name": "Enchantment Enhancements GameTests",
   "description": "Development-only game tests. Not shipped in the mod jar.",
-  "license": "GPL-3.0-only",
+  "license": "MIT",
   "environment": "*",
   "entrypoints": {
     "fabric-gametest": [

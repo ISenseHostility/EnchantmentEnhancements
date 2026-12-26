@@ -5,7 +5,6 @@
 </p>
 
 <p>
-<a href="https://modrinth.com/mod/enchantment-enhancements"><img src="docs/images/badges/download_modrinth.png" alt="Download on Modrinth" width="156" height="44"></a>
 <a href="https://www.curseforge.com/minecraft/mc-mods/enchantment-enhancements"><img src="docs/images/badges/download_curseforge.png" alt="Download on CurseForge" width="182" height="44"></a>
 </p>
 
@@ -13,8 +12,8 @@
 <a href="https://fabricmc.net/"><img src="docs/images/badges/runs_on_fabric.png" alt="Runs on Fabric" width="130" height="44"></a>
 <a href="https://files.minecraftforge.net/"><img src="docs/images/badges/runs_on_forge.png" alt="Runs on Forge" width="122" height="44"></a>
 <a href="https://neoforged.net/"><img src="docs/images/badges/runs_on_neoforge.png" alt="Runs on NeoForge" width="158" height="44"></a>
-<a href="https://modrinth.com/mod/balm"><img src="docs/images/badges/requires_balm.png" alt="Requires Balm" width="126" height="44"></a>
-<a href="https://modrinth.com/mod/fabric-api"><img src="docs/images/badges/requires_fabric_api.png" alt="Requires Fabric API on Fabric" width="204" height="44"></a>
+<a href="https://www.curseforge.com/minecraft/mc-mods/balm"><img src="docs/images/badges/requires_balm.png" alt="Requires Balm" width="126" height="44"></a>
+<a href="https://www.curseforge.com/minecraft/mc-mods/fabric-api"><img src="docs/images/badges/requires_fabric_api.png" alt="Requires Fabric API on Fabric" width="204" height="44"></a>
 </p>
 
 <p>
@@ -22,7 +21,7 @@
 <img src="docs/images/badges/pill_lts.png" alt="LTS: 1.20.1, 1.21.1, 26.1 and 26.4" width="306" height="30">
 <img src="docs/images/badges/pill_loaders.png" alt="Loaders: Fabric, Forge, NeoForge" width="390" height="30">
 <img src="docs/images/badges/pill_side.png" alt="Install on client and server" width="254" height="30">
-<img src="docs/images/badges/pill_license.png" alt="License: GPL-3.0" width="194" height="30">
+<img src="docs/images/badges/pill_license.png" alt="License: MIT" width="154" height="30">
 </p>
 
 </div>
@@ -43,7 +42,7 @@ before you pick that third option.
 - **25 new enchantments**: 17 to hunt for and 8 curses to avoid.
 - **Plays like vanilla**: enchanting table, anvil, villager trades and loot all work as you'd expect,
   and each enchantment only goes on the items it makes sense for.
-- **Fabric, Forge and NeoForge** from a single codebase, built on [Balm](https://modrinth.com/mod/balm).
+- **Fabric, Forge and NeoForge** from a single codebase, built on [Balm](https://www.curseforge.com/minecraft/mc-mods/balm).
 - **Data-driven on 1.21.1 and 26.x**: levels, costs, weights, items and strengths (Dodge's chance,
   Berserker's damage, explosion power, cooldowns and more) live in JSON, so a data pack can
   rebalance anything. On 1.20.1 the strengths are config options.
@@ -161,12 +160,11 @@ See the [changelog](CHANGELOG.md) for everything.
 
 <img src="docs/images/headers/download.png" alt="Download" width="100%">
 
-Get the mod from [Modrinth](https://modrinth.com/mod/enchantment-enhancements) or
-[CurseForge](https://www.curseforge.com/minecraft/mc-mods/enchantment-enhancements) and pick the file
-for your Minecraft version and loader. You also need:
+Get the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/enchantment-enhancements)
+and pick the file for your Minecraft version and loader. You also need:
 
-- [Balm](https://modrinth.com/mod/balm) for the same Minecraft version and loader.
-- [Fabric API](https://modrinth.com/mod/fabric-api), on Fabric only.
+- [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) for the same Minecraft version and loader.
+- [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api), on Fabric only.
 
 Install the mod on the server **and** on every client that joins it.
 
@@ -388,7 +386,7 @@ Each build uses the MultiLoader layout: shared code lives in `common`, and `fabr
 1.21.1/   common · fabric · forge · neoforge   Java 21
 26.x/     common · fabric · forge · neoforge   Java 25   (26.1 to 26.1.2, and 26.4 to 26.4.1)
 tools/    generator for the Beheading and Dropper loot tables
-docs/     page sources (Modrinth, CurseForge) and the pixel-art generator
+docs/     CurseForge page source and the pixel-art generator
 ```
 
 The 1.20.1 and 1.21.1 builds need a JDK 21 to run Gradle, plus a JDK 17 installed for 1.20.1. To
@@ -425,23 +423,20 @@ after changing it to refresh `docs/images/` and the in-game mod icon.
 
 ### Publishing
 
-Releases go to Modrinth and CurseForge through the **Publish** GitHub Actions workflow, which runs
+Releases go to CurseForge through the **Publish** GitHub Actions workflow, which runs
 `./gradlew publishMods` for every Minecraft version and loader, uses the matching `## [x.y.z]`
 section of [CHANGELOG.md](CHANGELOG.md) as the release notes and attaches the jars to the GitHub
 release.
 
-1. Add the repository secrets `MODRINTH_TOKEN` (a Modrinth personal access token with the
-   *Create versions* scope) and `CURSEFORGE_TOKEN` (a CurseForge API token). A platform without a
-   token is skipped; with neither, the workflow only does a dry run.
+1. Add the repository secret `CURSEFORGE_TOKEN` (a CurseForge API token). Without it, the workflow
+   only does a dry run.
 2. Bump `mod_version` in every version's `gradle.properties` and add a section for it to `CHANGELOG.md`.
 3. Publish a GitHub release whose tag is the new version (`1.10.0` or `v1.10.0`), or run the workflow
    by hand from the Actions tab.
 
-The mod page texts live in [`docs/modrinth.md`](docs/modrinth.md) and
-[`docs/curseforge.html`](docs/curseforge.html). The **Update Modrinth description** workflow pushes
-`docs/modrinth.md` to Modrinth (the token also needs the *Write projects* scope). CurseForge has no
-API for this, so paste `docs/curseforge.html` into the description editor's source view.
+The mod page text lives in [`docs/curseforge.html`](docs/curseforge.html). CurseForge has no API for
+descriptions, so paste that file into the description editor's source view.
 
 <img src="docs/images/headers/license.png" alt="License" width="100%">
 
-Enchantment Enhancements is licensed under the [GNU General Public License v3.0](LICENSE).
+Enchantment Enhancements is licensed under the [MIT License](LICENSE).
