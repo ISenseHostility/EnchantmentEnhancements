@@ -4,9 +4,10 @@ name: Publish
 #
 # Runs when a GitHub release is published (the tag must match mod_version, with or
 # without a leading "v") or by hand from the Actions tab, where it can also publish a
-# single Minecraft version (for a release that only one of them gets). Needs the repository secrets
-# MODRINTH_TOKEN and/or CURSEFORGE_TOKEN; a platform without a token is skipped, and
-# with neither token the run is a dry run. Release notes come from CHANGELOG.md.
+# single Minecraft version (for a release that only one of them gets) or to a single
+# platform. Needs the repository secrets MODRINTH_TOKEN and/or CURSEFORGE_TOKEN; a platform
+# without a token is skipped, and with neither token the run is a dry run. Release notes
+# come from CHANGELOG.md.
 
 on:
   release:
@@ -17,6 +18,11 @@ on:
         description: Minecraft version to publish
         type: choice
         options: [all, '1.20.1', '1.21.1', '26.1', '26.4']
+        default: all
+      platform:
+        description: Platform to publish to
+        type: choice
+        options: [all, curseforge, modrinth]
         default: all
       dry_run:
         description: Dry run (build and check, but upload nothing)
@@ -106,8 +112,8 @@ jobs:
       - name: Publish to Modrinth and CurseForge
         if: env.SELECTED == 'true'
         env:
-          MODRINTH_TOKEN: ${{ inputs.dry_run != true && secrets.MODRINTH_TOKEN || '' }}
-          CURSEFORGE_TOKEN: ${{ inputs.dry_run != true && secrets.CURSEFORGE_TOKEN || '' }}
+          MODRINTH_TOKEN: ${{ inputs.dry_run != true && inputs.platform != 'curseforge' && secrets.MODRINTH_TOKEN || '' }}
+          CURSEFORGE_TOKEN: ${{ inputs.dry_run != true && inputs.platform != 'modrinth' && secrets.CURSEFORGE_TOKEN || '' }}
         run: ./gradlew ${{ matrix.publish }}
 
       - name: Attach the jars to the GitHub release
