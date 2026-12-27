@@ -32,6 +32,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
@@ -77,8 +78,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.NetherWartBlock;
+import net.minecraft.world.level.block.RailBlock;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -525,6 +528,23 @@ public class EnchantmentGameTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY_STRUCTURE)
+    public void dropperCooldownNeedsADrop(GameTestHelper helper) {
+        Player wearer = helper.makeMockPlayer();
+        wearer.setItemSlot(EquipmentSlot.CHEST, enchanted(Items.LEATHER_CHESTPLATE, ModEnchantments.DROPPER, 1));
+        // Wolves have no Dropper loot, and shulkers only from level II on.
+        for (Mob empty : List.of(helper.spawn(EntityType.WOLF, 2, 1, 6), helper.spawn(EntityType.SHULKER, 6, 1, 2))) {
+            empty.setNoAi(true);
+            helper.assertTrue(wearer.hurt(helper.getLevel().damageSources().mobAttack(empty), 1), "Attack should land");
+            wearer.invulnerableTime = 0;
+        }
+        Spider spider = helper.spawn(EntityType.SPIDER, 2, 1, 2);
+        spider.setNoAi(true);
+        helper.assertTrue(spider.doHurtTarget(wearer), "Attack should land");
+        helper.assertItemEntityPresent(Items.STRING, new BlockPos(2, 1, 2), 2);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
     public void magicProtectionOnlyReducesMagic(GameTestHelper helper) {
         List<ItemStack> armor = List.of(enchanted(Items.IRON_CHESTPLATE, ModEnchantments.MAGIC_PROTECTION, 4));
         var sources = helper.getLevel().damageSources();
@@ -765,6 +785,49 @@ public class EnchantmentGameTests implements FabricGameTest {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void rootingARiderHoldsItsBoatOrMinecart(GameTestHelper helper) {
+        for (int x = 0; x < 8; x++) {
+            for (int z : new int[]{1, 3, 5, 7}) {
+                helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+            }
+            helper.setBlock(new BlockPos(x, 1, 5), Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.EAST_WEST));
+            helper.setBlock(new BlockPos(x, 1, 7), Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.EAST_WEST));
+        }
+        Entity heldBoat = riddenVehicle(helper, EntityType.BOAT, 1, true);
+        Entity freeBoat = riddenVehicle(helper, EntityType.BOAT, 3, false);
+        Entity heldCart = riddenVehicle(helper, EntityType.MINECART, 5, true);
+        Entity freeCart = riddenVehicle(helper, EntityType.MINECART, 7, false);
+        double start = helper.absoluteVec(new Vec3(1.5, 1, 1)).x;
+        helper.startSequence()
+                .thenExecuteAfter(10, () -> {
+                    helper.assertTrue(Math.abs(heldBoat.getX() - start) < 0.01, "A rooted rider's boat must not move, went " + (heldBoat.getX() - start));
+                    helper.assertTrue(Math.abs(heldCart.getX() - start) < 0.01, "A rooted rider's minecart must not move, went " + (heldCart.getX() - start));
+                    helper.assertTrue(freeBoat.getX() - start > 0.3, "Other boats should still move, went " + (freeBoat.getX() - start));
+                    helper.assertTrue(freeCart.getX() - start > 0.3, "Other minecarts should still move, went " + (freeCart.getX() - start));
+                })
+                .thenExecuteAfter(20, () -> {
+                    helper.assertTrue(!((LivingEntity) heldBoat.getFirstPassenger()).hasEffect(ModEffects.ROOTED.get()), "The root should be over");
+                    heldBoat.setDeltaMovement(0.4, 0, 0);
+                })
+                .thenExecuteAfter(5, () -> helper.assertTrue(heldBoat.getX() - start > 0.3, "The boat should move again after the root"))
+                .thenSucceed();
+    }
+
+    /** A boat or minecart at x = 1 that rides east with a pig in it, which is rooted for a second or not at all. */
+    private static Entity riddenVehicle(GameTestHelper helper, EntityType<?> type, int z, boolean rooted) {
+        Entity vehicle = helper.spawn(type, new Vec3(1.5, 1, z + 0.5));
+        vehicle.setYRot(0);
+        Pig rider = helper.spawn(EntityType.PIG, 1, 1, z);
+        rider.setNoAi(true);
+        helper.assertTrue(rider.startRiding(vehicle), "The pig should ride");
+        if (rooted) {
+            RootHandler.root(rider, null, 25, 0, false);
+        }
+        vehicle.setDeltaMovement(0.4, 0, 0);
+        return vehicle;
+    }
+
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
     public void freezeFrostIsOnlyForShow(GameTestHelper helper) {
         helper.setBlock(3, 0, 3, Blocks.STONE);
@@ -872,6 +935,22 @@ public class EnchantmentGameTests implements FabricGameTest {
             helper.assertTrue(item.isRemoved(), "Item should have despawned");
             helper.assertBlockNotPresent(Blocks.DIRT, 3, 1, 3);
         });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void detonationIgnoresTheItemShownByGive(GameTestHelper helper) {
+        // The /give command drops a copy of the item that nobody can pick up and that despawns on the next tick.
+        helper.setBlock(new BlockPos(3, 1, 3), Blocks.DIRT);
+        Vec3 pos = helper.absoluteVec(new Vec3(3.5, 2, 3.5));
+        ItemEntity item = new ItemEntity(helper.getLevel(), pos.x, pos.y, pos.z, enchanted(Items.IRON_PICKAXE, ModEnchantments.DETONATION, 3));
+        item.makeFakeItem();
+        helper.getLevel().addFreshEntity(item);
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    helper.assertTrue(item.isRemoved(), "The copy should be gone");
+                    helper.assertBlockPresent(Blocks.DIRT, 3, 1, 3);
+                })
+                .thenSucceed();
     }
 
     @GameTest(template = EMPTY_STRUCTURE)

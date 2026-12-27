@@ -152,9 +152,11 @@ public final class CombatHandler {
             if (dropped[0] || (cooldown > 0 && DROPPER_COOLDOWN.isWithin(wearer, now, cooldown))) {
                 return;
             }
-            dropped[0] = true;
-            DROPPER_COOLDOWN.set(wearer, now);
-            MobLootHandler.dropDropperLoot(level, attacker, stack);
+            // An attacker without loot doesn't use up the cooldown.
+            if (MobLootHandler.dropDropperLoot(level, attacker, stack)) {
+                dropped[0] = true;
+                DROPPER_COOLDOWN.set(wearer, now);
+            }
         });
     }
 

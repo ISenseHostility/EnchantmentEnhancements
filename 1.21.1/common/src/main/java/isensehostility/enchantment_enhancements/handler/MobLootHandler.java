@@ -180,16 +180,25 @@ public final class MobLootHandler {
     /**
      * Dropper: rolls the attacker's Dropper table. The chestplate is the loot context's tool, so a
      * {@code table_bonus} condition can read the level of Dropper on it.
+     *
+     * @return whether the attacker dropped anything
      */
-    public static void dropDropperLoot(ServerLevel level, LivingEntity attacker, ItemStack chestplate) {
-        table(level, attacker, DROPPER, DROPPER_FALLBACKS).ifPresent(key -> {
-            LootParams params = new LootParams.Builder(level)
-                    .withParameter(LootContextParams.THIS_ENTITY, attacker)
-                    .withParameter(LootContextParams.ORIGIN, attacker.position())
-                    .withParameter(LootContextParams.TOOL, chestplate)
-                    .create(DROPPER_PARAMS);
-            lootTable(level, key).getRandomItems(params, attacker::spawnAtLocation);
+    public static boolean dropDropperLoot(ServerLevel level, LivingEntity attacker, ItemStack chestplate) {
+        Optional<ResourceKey<LootTable>> table = table(level, attacker, DROPPER, DROPPER_FALLBACKS);
+        if (table.isEmpty()) {
+            return false;
+        }
+        LootParams params = new LootParams.Builder(level)
+                .withParameter(LootContextParams.THIS_ENTITY, attacker)
+                .withParameter(LootContextParams.ORIGIN, attacker.position())
+                .withParameter(LootContextParams.TOOL, chestplate)
+                .create(DROPPER_PARAMS);
+        boolean[] dropped = {false};
+        lootTable(level, table.get()).getRandomItems(params, stack -> {
+            attacker.spawnAtLocation(stack);
+            dropped[0] = true;
         });
+        return dropped[0];
     }
 
     /** The loot table for this entity, its own or the one of the vanilla mob it extends. */

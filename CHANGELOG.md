@@ -3,12 +3,25 @@
 All notable changes to Enchantment Enhancements. When a version is published, the publishing
 workflow copies its section from this file into the CurseForge changelog.
 
-## [Unreleased]
+## [1.12.1]
+
+A bug-fix release for every LTS version: Minecraft **1.20.1, 1.21.1, 26.1 (26.1 to 26.1.2) and
+26.4 (with 26.4.1)**. Update the server and its players together: the boat fix needs both.
 
 ### Changed
 
 - The mod is now licensed under the MIT License.
 - New versions are published on CurseForge only, and the homepage link in the mod's details goes there.
+
+### Fixed
+
+- **Paralysis** and **Freeze** didn't stop a target in a boat or minecart, which could just ride
+  away. The boat or minecart now stays in place until the root ends. It still floats and falls. In
+  a boat, only a target in the front seat counts.
+- **Curse of Detonation** exploded on you when you were given a cursed item with the `/give` command.
+  The command shows a copy of the item for a moment, and that copy blew up when it vanished.
+- **Dropper** started its 10-second cooldown even when the attacker had nothing to drop, such as a
+  wolf, another player, or a shulker at level I. The cooldown now only starts when something drops.
 
 ## [1.12.0]
 

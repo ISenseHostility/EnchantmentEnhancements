@@ -90,16 +90,34 @@ public final class RootHandler {
     /**
      * Called at the start of {@code Entity.move}. A rooted entity can't move itself sideways or up,
      * whatever is moving it: walking, swimming, flying, gliding, climbing, being knocked back or
-     * pushed by water. It can still fall. Pistons, shulkers and teleports still move it.
+     * pushed by water. It can still fall. Pistons, shulkers and teleports still move it. A boat or
+     * minecart with a rooted rider can't move sideways either, but still floats, sinks and falls.
      */
     public static Vec3 limitMovement(Entity entity, MoverType type, Vec3 movement) {
-        if (type != MoverType.SELF || !isRooted(entity)) {
+        if (type != MoverType.SELF) {
+            return movement;
+        }
+        if (isHeldVehicle(entity)) {
+            entity.setDeltaMovement(0.0, entity.getDeltaMovement().y, 0.0);
+            return new Vec3(0.0, movement.y, 0.0);
+        }
+        if (!isRooted(entity)) {
             return movement;
         }
         // Also drop the stored velocity, so the entity does not shoot off when the root ends.
         Vec3 velocity = entity.getDeltaMovement();
         entity.setDeltaMovement(0.0, Math.min(velocity.y, 0.0), 0.0);
         return new Vec3(0.0, Math.min(movement.y, 0.0), 0.0);
+    }
+
+    /**
+     * Whether a rooted rider holds this boat, minecart or other vehicle in place. A living mount is
+     * rooted itself instead. Only the first rider counts: it steers a boat, and its own game, which
+     * moves the boat, doesn't know the effects of the others in it.
+     */
+    private static boolean isHeldVehicle(Entity vehicle) {
+        return !(vehicle instanceof LivingEntity) && vehicle.getFirstPassenger() instanceof LivingEntity rider && isRooted(rider)
+                && !vehicle.getType().is(ModTags.IMMUNE_TO_ROOTING);
     }
 
     /** Whether the entity is frozen by Freeze right now. */

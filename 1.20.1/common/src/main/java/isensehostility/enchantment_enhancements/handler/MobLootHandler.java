@@ -143,16 +143,27 @@ public final class MobLootHandler {
         });
     }
 
-    /** Dropper: rolls the attacker's Dropper table with the wearer's chestplate as the tool. */
-    public static void dropDropperLoot(ServerLevel level, Entity attacker, ItemStack chestplate) {
-        table(level, attacker, DROPPER, DROPPER_FALLBACKS).ifPresent(id -> {
-            LootParams params = new LootParams.Builder(level)
-                    .withParameter(LootContextParams.THIS_ENTITY, attacker)
-                    .withParameter(LootContextParams.ORIGIN, attacker.position())
-                    .withParameter(LootContextParams.TOOL, chestplate)
-                    .create(DROPPER_PARAMS);
-            lootTable(level, id).getRandomItems(params, attacker::spawnAtLocation);
+    /**
+     * Dropper: rolls the attacker's Dropper table with the wearer's chestplate as the tool.
+     *
+     * @return whether the attacker dropped anything
+     */
+    public static boolean dropDropperLoot(ServerLevel level, Entity attacker, ItemStack chestplate) {
+        Optional<ResourceLocation> table = table(level, attacker, DROPPER, DROPPER_FALLBACKS);
+        if (table.isEmpty()) {
+            return false;
+        }
+        LootParams params = new LootParams.Builder(level)
+                .withParameter(LootContextParams.THIS_ENTITY, attacker)
+                .withParameter(LootContextParams.ORIGIN, attacker.position())
+                .withParameter(LootContextParams.TOOL, chestplate)
+                .create(DROPPER_PARAMS);
+        boolean[] dropped = {false};
+        lootTable(level, table.get()).getRandomItems(params, stack -> {
+            attacker.spawnAtLocation(stack);
+            dropped[0] = true;
         });
+        return dropped[0];
     }
 
     /** The loot table for this entity, its own or the one of the vanilla mob it extends. */

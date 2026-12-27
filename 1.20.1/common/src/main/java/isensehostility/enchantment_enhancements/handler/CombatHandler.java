@@ -197,8 +197,10 @@ public final class CombatHandler {
         if (DROPPER_COOLDOWN.isWithin(wearer, now, EnchantmentEnhancementsConfig.get().dropperCooldownTicks)) {
             return;
         }
-        DROPPER_COOLDOWN.set(wearer, now);
-        MobLootHandler.dropDropperLoot(level, attacker, wearer.getItemBySlot(EquipmentSlot.CHEST));
+        // An attacker without loot doesn't use up the cooldown.
+        if (MobLootHandler.dropDropperLoot(level, attacker, wearer.getItemBySlot(EquipmentSlot.CHEST))) {
+            DROPPER_COOLDOWN.set(wearer, now);
+        }
     }
 
     /**

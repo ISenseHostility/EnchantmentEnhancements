@@ -92,13 +92,18 @@ On Minecraft 26.1 and newer, everything that goes on swords also goes on spears.
 
 **Rooted.** Paralysis and Freeze root their target: it can't walk, jump, fly, swim, glide or be
 knocked back, but it still falls, and drinking milk doesn't end it early. A mount is rooted with its
-rider. Bits of earth and roots around the feet show who is rooted.
+rider, and a boat or minecart stays put. Bits of earth and roots around the feet show who is rooted.
 
 **Mob and villager gear.** Mobs never spawn with Dodge, Explosive Tip, Freeze or Paralysis, and
 villagers don't sell gear that has them. They still come from the enchanting table, loot and
 enchanted books.
 
 <img src="docs/images/headers/whats_new.png" alt="What's new" width="100%">
+
+**1.12.1** fixes bugs on every long-term support version. Paralysis and Freeze also hold the boat or
+minecart their target rides, Curse of Detonation no longer explodes on you when `/give` hands you a
+cursed item, and an attacker with nothing to drop no longer uses up Dropper's cooldown. See the
+[changelog](CHANGELOG.md#1121) for details.
 
 **1.12.0** adds seven enchantments for every long-term support version. Smelting smelts what you
 mine, Timber fells whole trees, Deflection sends blocked arrows back, Sense shows you the mobs that
@@ -172,13 +177,13 @@ Install the mod on the server **and** on every client that joins it.
 
 | Minecraft | Mod version | Fabric | Forge | NeoForge | Java |
 |---|---|:-:|:-:|:-:|:-:|
-| 26.4, 26.4.1 | **1.12.0 (LTS)** | ✅ | ✅ | ✅ | 25 |
+| 26.4, 26.4.1 | **1.12.1 (LTS)** | ✅ | ✅ | ✅ | 25 |
 | 26.3 | 1.8.0 (no longer updated) | ✅ | ✅ | ✅ | 25 |
 | 26.2 | 1.8.0 (no longer updated) | ✅ | ❌ | ✅ | 25 |
-| 26.1.1, 26.1.2 | **1.12.0 (LTS)** | ✅ | ✅ | ✅ | 25 |
-| 26.1 | **1.12.0 (LTS)** | ✅ | ❌ | ✅ | 25 |
-| 1.21.1 | **1.12.0 (LTS)** | ✅ | ✅ | ✅ | 21 |
-| 1.20.1 | **1.12.0 (LTS)** | ✅ | ✅ | ❌ | 17 |
+| 26.1.1, 26.1.2 | **1.12.1 (LTS)** | ✅ | ✅ | ✅ | 25 |
+| 26.1 | **1.12.1 (LTS)** | ✅ | ❌ | ✅ | 25 |
+| 1.21.1 | **1.12.1 (LTS)** | ✅ | ✅ | ✅ | 21 |
+| 1.20.1 | **1.12.1 (LTS)** | ✅ | ✅ | ❌ | 17 |
 | 1.19.4 | 1.6.1 (no longer updated) | ❌ | ✅ | ❌ | 17 |
 
 **LTS** (long-term support) versions get every new release: features, fixes and compatibility
@@ -241,7 +246,7 @@ Heads only drop when the `doMobLoot` game rule is on.
 | `sickle_crops` | Blocks | Extra crops Sickle harvests, once their `age` property is at its highest. Crops built on vanilla's crop block are harvested anyway. | Nether wart, cocoa |
 | `sickle_ignores` | Blocks | Crops Sickle never harvests or replants, even when they are built on vanilla's crop block. | Farmer's Delight's tomato vines |
 | `midas_immune` | Blocks | Blocks Curse of Midas leaves alone. A block whose drop carries data of its own, such as a filled shulker box, a name or a modded backpack's contents, is always left alone. | All shulker boxes, Sophisticated Backpacks, Traveler's Backpack |
-| `immune_to_rooting` | Entity types | Mobs Freeze and Paralysis can't root. A rooted rider's mount in this tag isn't rooted either. | Ender Dragon, Wither, `#c:bosses`, `#forge:bosses`, `#twilightforest:bosses`, and the bosses of L_Ender's Cataclysm, Bosses of Mass Destruction and Mowzie's Mobs |
+| `immune_to_rooting` | Entity types | Mobs Freeze and Paralysis can't root. A rooted rider's mount or vehicle in this tag isn't held either. | Ender Dragon, Wither, `#c:bosses`, `#forge:bosses`, `#twilightforest:bosses`, and the bosses of L_Ender's Cataclysm, Bosses of Mass Destruction and Mowzie's Mobs |
 | `is_magic` | Damage types | Damage Magic Protection reduces. | Magic, indirect magic, dragon's breath, `#neoforge:is_magic`, `#c:is_magic`, and the spells of Iron's Spells 'n Spellbooks and Ars Nouveau |
 | `bypasses_magic_protection` | Damage types | Damage Magic Protection never reduces, even when it is in `is_magic`. | Thorns, Wither effect, wither skulls |
 | `enchantable/...` | Items | Which items take which enchantments. | Vanilla's item tags, plus `c:` and `forge:` weapon tags on 1.20.1 |
@@ -300,7 +305,7 @@ vanilla's, and the list components also take `requirements`. To make Dodge 10% p
 | `enchantment_enhancements:dodge_chance` | Dodge | Chance (0 to 1) to dodge an attack from an entity, as a value effect. Adds up across the items worn. |
 | `enchantment_enhancements:damage_reflection` | Reflection | Share (0 to 1) of the damage sent back and healed, as a value effect. The best item counts. |
 | `enchantment_enhancements:low_health_damage` | Berserker | `health_threshold` (share of max health, default 0.5) and `damage`, a value effect on a player's melee damage while their health is at or below it. |
-| `enchantment_enhancements:attacker_drops` | Dropper | `cooldown` in seconds (level-based) before the wearer's attackers drop loot again. The drops come from the Dropper loot tables. |
+| `enchantment_enhancements:attacker_drops` | Dropper | `cooldown` in seconds (level-based) before the wearer's attackers drop loot again. It starts when something drops. The drops come from the Dropper loot tables. |
 | `enchantment_enhancements:when_attacked` | Scared | An entity effect, such as `minecraft:apply_mob_effect`, on the wearer whenever an entity hurts it. `minecraft:post_attack` only covers melee hits and projectiles; this also covers explosions, potions and beams. |
 | `enchantment_enhancements:projectile_explosion` | Explosive Tip | `power` (level-based) of the explosion when an arrow fired by the weapon lands. |
 | `enchantment_enhancements:despawn_explosion` | Curse of Detonation | `power` (level-based) of the explosion when the item despawns. |
@@ -327,7 +332,8 @@ these numbers are config options (see below).
 and flying speed to zero and stops everything else that moves an entity on its own: jumping,
 swimming, gliding, knockback, water currents and mobs that steer themselves, such as phantoms. The
 entity still falls, and pistons and teleports still move it. Milk doesn't end it early. When the
-target rides something, its mount is rooted too, unless the mount is in `immune_to_rooting`.
+target rides something, its mount is rooted too, unless the mount is in `immune_to_rooting`. A boat,
+minecart or other vehicle can't move sideways while its first rider is rooted, with the same exception.
 
 **Config.** `config/enchantment_enhancements-common.toml` is made the first time the game or server
 starts. Every option defaults to the mod's normal behaviour.
