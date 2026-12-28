@@ -19,7 +19,8 @@
     "ServerPlayerGameModeMixin",
     "SkeletonTrapGoalMixin",
     "TargetGoalMixin",
-    "ThrownTridentAccessor"
+    "ThrownTridentAccessor",
+    "ThrownTridentMixin"
   ],
   "injectors": {
     "defaultRequire": 1

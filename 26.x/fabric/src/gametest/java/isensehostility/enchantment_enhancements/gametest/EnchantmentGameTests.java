@@ -82,6 +82,7 @@ import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.RailBlock;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -1024,6 +1025,41 @@ public class EnchantmentGameTests {
         helper.succeed();
     }
 
+    /** A trident stuck in the ground, after more than the minute it takes one to despawn. */
+    private static ThrownTrident oldTrident(GameTestHelper helper, LivingEntity thrower, ItemStack stack) {
+        ThrownTrident trident = new ThrownTrident(helper.getLevel(), thrower, stack);
+        trident.setPos(helper.absoluteVec(new Vec3(3.5, 2, 3.5)));
+        helper.setBlock(new BlockPos(3, 1, 3), Blocks.DIRT);
+        for (int i = 0; i < 1300 && !trident.isRemoved(); i++) {
+            trident.tickDespawn();
+        }
+        return trident;
+    }
+
+    @GameTest
+    public void enduringTridentsStayWhereTheyLand(GameTestHelper helper) {
+        Player player = mockPlayer(helper);
+        ThrownTrident plain = oldTrident(helper, player, new ItemStack(Items.TRIDENT));
+        helper.assertTrue(plain.isRemoved(), "A plain trident should despawn after a minute");
+        ItemStack enduring = enchanted(helper, Items.TRIDENT, ModEnchantments.ENDURING, 1);
+        helper.assertTrue(!oldTrident(helper, player, enduring).isRemoved(), "An Enduring trident should never despawn");
+        // Nobody can pick up a trident that a mob threw, so those must not pile up.
+        Husk husk = helper.spawn(EntityTypes.HUSK, 1, 1, 1);
+        helper.assertTrue(oldTrident(helper, husk, enduring).isRemoved(), "A mob's trident should despawn");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void detonationExplodesWhenAThrownTridentDespawns(GameTestHelper helper) {
+        ItemStack cursed = enchanted(helper, Items.TRIDENT, ModEnchantments.DETONATION, 2);
+        Husk husk = helper.spawn(EntityTypes.HUSK, 1, 1, 1);
+        helper.assertTrue(oldTrident(helper, husk, cursed).isRemoved(), "A mob's trident should despawn");
+        helper.assertBlockPresent(Blocks.DIRT, 3, 1, 3);
+        helper.assertTrue(oldTrident(helper, mockPlayer(helper), cursed).isRemoved(), "The trident should despawn");
+        helper.assertBlockNotPresent(Blocks.DIRT, 3, 1, 3);
+        helper.succeed();
+    }
+
     @GameTest
     public void enduringItemsSurviveFireAndLava(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -1650,6 +1686,26 @@ public class EnchantmentGameTests {
                     helper.assertTrue(arrow.isRemoved(), "Arrow should be consumed by the explosion");
                     helper.assertTrue(bystander.isAlive(), "The arrow must explode at the wall, not where it was shot from");
                     helper.assertBlockNotPresent(Blocks.DIRT, dirt);
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(environment = "enchantment_enhancements_gametest:no_mob_griefing")
+    public void explosiveTipTriggersTargetBlocks(GameTestHelper helper) {
+        BlockPos target = new BlockPos(6, 2, 3);
+        helper.setBlock(target, Blocks.TARGET);
+        // Without mobGriefing, a mob's arrow leaves the block standing.
+        IronGolem shooter = shooter(helper);
+        Arrow arrow = new Arrow(helper.getLevel(), shooter, new ItemStack(Items.ARROW), enchanted(helper, Items.BOW, ModEnchantments.EXPLOSIVE_TIP, 1));
+        Vec3 start = helper.absoluteVec(new Vec3(4.4, 2.5, 3.5));
+        arrow.snapTo(start.x, start.y, start.z, -90, 0);
+        arrow.setDeltaMovement(3, 0, 0);
+        // Flies into the block within its first tick.
+        helper.getLevel().addFreshEntity(arrow);
+        helper.startSequence()
+                .thenExecuteAfter(3, () -> {
+                    helper.assertTrue(arrow.isRemoved(), "Arrow should be consumed by the explosion");
+                    helper.assertTrue(helper.getBlockState(target).getValue(BlockStateProperties.POWER) > 0, "The target block should notice the arrow");
                 })
                 .thenSucceed();
     }

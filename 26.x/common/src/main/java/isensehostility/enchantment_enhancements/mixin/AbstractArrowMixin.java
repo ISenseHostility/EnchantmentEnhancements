@@ -1,7 +1,9 @@
 package isensehostility.enchantment_enhancements.mixin;
 
+import isensehostility.enchantment_enhancements.handler.ItemEntityHandler;
 import isensehostility.enchantment_enhancements.handler.ProjectileHandler;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import org.jspecify.annotations.Nullable;
@@ -33,6 +35,14 @@ public abstract class AbstractArrowMixin {
     private void enchantmentEnhancements$onHitBlock(BlockHitResult result, CallbackInfo ci) {
         if (ProjectileHandler.onArrowHitBlock((AbstractArrow) (Object) this, result)) {
             ci.cancel();
+        }
+    }
+
+    // Curse of Detonation: a thrown trident that has been stuck in a block for a minute.
+    @Inject(method = "tickDespawn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/arrow/AbstractArrow;discard()V"))
+    private void enchantmentEnhancements$beforeDespawn(CallbackInfo ci) {
+        if ((Object) this instanceof ThrownTrident trident) {
+            ItemEntityHandler.beforeDespawn(trident);
         }
     }
 }

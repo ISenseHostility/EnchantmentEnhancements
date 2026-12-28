@@ -14,7 +14,8 @@
     "PlayerMixin",
     "ProjectileAccessor",
     "ServerPlayerGameModeMixin",
-    "TargetGoalMixin"
+    "TargetGoalMixin",
+    "ThrownTridentMixin"
   ],
   "injectors": {
     "defaultRequire": 1

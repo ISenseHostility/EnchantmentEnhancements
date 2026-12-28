@@ -1,16 +1,21 @@
 package isensehostility.enchantment_enhancements.handler;
 
 import isensehostility.enchantment_enhancements.EnchantmentEnhancementsConfig;
+import isensehostility.enchantment_enhancements.mixin.ThrownTridentAccessor;
 import isensehostility.enchantment_enhancements.registry.ModEnchantments;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Enduring and Curse of Detonation, both of which act on dropped items.
+ * Enduring and Curse of Detonation, both of which act on dropped items and on thrown tridents.
  */
 public final class ItemEntityHandler {
     private ItemEntityHandler() {
@@ -42,23 +47,38 @@ public final class ItemEntityHandler {
 
     /** Curse of Detonation: called right before a dropped item despawns. */
     public static void beforeDespawn(ItemEntity itemEntity) {
-        if (!(itemEntity.level() instanceof ServerLevel level)) {
-            return;
+        explode(itemEntity, itemEntity.getItem(), itemEntity.getOwner());
+    }
+
+    /**
+     * Enduring: called on every tick that brings a trident stuck in a block closer to despawning.
+     * Only for tridents that can be picked up, so the ones thrown by drowned don't pile up.
+     */
+    public static boolean neverDespawns(ThrownTrident trident) {
+        return trident.pickup == AbstractArrow.Pickup.ALLOWED && ModEnchantments.level(ModEnchantments.ENDURING, ((ThrownTridentAccessor) trident).enchantmentEnhancements$getTridentItem()) > 0;
+    }
+
+    /** Curse of Detonation: called right before a trident stuck in a block despawns. */
+    public static void beforeDespawn(ThrownTrident trident) {
+        if (trident.pickup == AbstractArrow.Pickup.ALLOWED) {
+            explode(trident, ((ThrownTridentAccessor) trident).enchantmentEnhancements$getTridentItem(), trident.getOwner());
         }
-        ItemStack stack = itemEntity.getItem();
-        if (stack.isEmpty()) {
+    }
+
+    private static void explode(Entity entity, ItemStack stack, @Nullable Entity owner) {
+        if (!(entity.level() instanceof ServerLevel level) || stack.isEmpty()) {
             return;
         }
         int detonation = ModEnchantments.level(ModEnchantments.DETONATION, stack);
         if (detonation > 0) {
             EnchantmentEnhancementsConfig config = EnchantmentEnhancementsConfig.get();
             float power = EnchantmentEnhancementsConfig.explosionPower(config.detonationBasePower + config.detonationPowerPerLevel * detonation);
-            // The player who dropped the item is the explosion's attacker, so protection mods can
+            // The player who dropped or threw the item is the explosion's attacker, so protection mods can
             // tell whose explosion it is. Like a creeper, it only breaks blocks while mobGriefing is on.
-            DamageSource source = level.damageSources().explosion(itemEntity, itemEntity.getOwner());
+            DamageSource source = level.damageSources().explosion(entity, owner);
             Level.ExplosionInteraction interaction = EnchantmentEnhancementsConfig.detonationBreaksBlocks()
                     ? Level.ExplosionInteraction.MOB : Level.ExplosionInteraction.NONE;
-            level.explode(itemEntity, source, null, itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), power, false, interaction);
+            level.explode(entity, source, null, entity.getX(), entity.getY(), entity.getZ(), power, false, interaction);
         }
     }
 }

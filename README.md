@@ -62,7 +62,7 @@ before you pick that third option.
 | <img src="docs/images/enchantments/deflection.png" alt="" width="32" height="32" align="absmiddle"> **Deflection** | II | Shields | Arrows you block fly back at whoever shot them, at 50% / 100% of their speed. Explosive Tip and Freeze arrows keep their effect. No enchanting table takes shields, so put it on from a book in the anvil. |
 | <img src="docs/images/enchantments/dodge.png" alt="" width="32" height="32" align="absmiddle"> **Dodge** | II | Leggings | 15% chance per level to dodge an attack completely: no damage and no knockback. Never more than 60%, even at levels raised by commands or other mods. |
 | <img src="docs/images/enchantments/dropper.png" alt="" width="32" height="32" align="absmiddle"> **Dropper** | II | Chestplates | Mobs that hit you drop some of their loot: string from spiders, bones from skeletons, ender pearls from endermen, blaze powder from blazes, redstone from witches, emeralds from evokers and vindicators, and more. Level II drops extra items. At most once every 10 seconds. Can't be combined with Thorns. |
-| <img src="docs/images/enchantments/enduring.png" alt="" width="32" height="32" align="absmiddle"> **Enduring** | I | Tools, weapons, armor | The item never despawns when dropped, and fire, lava, explosions, cacti and lightning don't destroy it. |
+| <img src="docs/images/enchantments/enduring.png" alt="" width="32" height="32" align="absmiddle"> **Enduring** | I | Tools, weapons, armor | The item never despawns when dropped, and fire, lava, explosions, cacti and lightning don't destroy it. A trident you throw doesn't vanish either. |
 | <img src="docs/images/enchantments/explosive_tip.png" alt="" width="32" height="32" align="absmiddle"> **Explosive&nbsp;Tip** | I | Bows, crossbows | Arrows explode where they land, after their normal hit, so Power, Punch, Flame and Freeze still work. Can't be combined with Infinity. |
 | <img src="docs/images/enchantments/freeze.png" alt="" width="32" height="32" align="absmiddle"> **Freeze** | I | Bows, crossbows | Arrows root their target for 5 seconds, covered in frost (for show: no freezing damage), at most once every 10 seconds per target. Bosses are immune. |
 | <img src="docs/images/enchantments/magic_protection.png" alt="" width="32" height="32" align="absmiddle"> **Magic&nbsp;Protection** | IV | Armor | Reduces magic damage (potions, poison, evoker fangs, guardian beams, dragon's breath) by 10% per level, adding up across pieces to the vanilla 80% cap. Can't be combined with the other protection enchantments, except Feather Falling. |
@@ -80,7 +80,7 @@ before you pick that third option.
 | Curse | Max | Goes on | What it does |
 |---|:-:|---|---|
 | <img src="docs/images/enchantments/butterfingers.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Butterfingers** | I | Tools, swords, tridents | Every hit and every block you mine has a 1% chance to make you drop the item. Nasty together with Curse of Detonation. |
-| <img src="docs/images/enchantments/detonation.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Detonation** | III | Tools, swords, tridents | When the item despawns on the ground, it explodes. Higher levels make a bigger blast, which only breaks blocks when `mobGriefing` is on (and the config allows it). Can't be combined with Enduring. |
+| <img src="docs/images/enchantments/detonation.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Detonation** | III | Tools, swords, tridents | When the item despawns on the ground, or as a thrown trident stuck in a block, it explodes. Higher levels make a bigger blast, which only breaks blocks when `mobGriefing` is on (and the config allows it). Can't be combined with Enduring. |
 | <img src="docs/images/enchantments/fading.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Fading** | II | Swords, axes, tridents | Whatever you hit, in melee or with a thrown trident, turns invisible for 2 / 4 seconds. |
 | <img src="docs/images/enchantments/ignition.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Ignition** | III | Armor | When you are attacked, you and the attacker both catch fire for 2 / 3 / 4 seconds. Can't be combined with Fire Protection. |
 | <img src="docs/images/enchantments/midas.png" alt="" width="32" height="32" align="absmiddle"> **Curse&nbsp;of&nbsp;Midas** | I | Pickaxes | Every block you mine drops a single gold nugget instead of its normal drops. Blocks whose drop remembers something, such as a filled shulker box, a named block or a modded backpack, drop normally. |
@@ -99,6 +99,10 @@ villagers don't sell gear that has them. They still come from the enchanting tab
 enchanted books.
 
 <img src="docs/images/headers/whats_new.png" alt="What's new" width="100%">
+
+**1.12.2** fixes three bugs on every long-term support version. A thrown Enduring trident no longer
+vanishes after a minute stuck in a block, a trident with Curse of Detonation explodes when it does,
+and Explosive Tip arrows set off target blocks. See the [changelog](CHANGELOG.md#1122) for details.
 
 **1.12.1** fixes bugs on every long-term support version. Paralysis and Freeze also hold the boat or
 minecart their target rides, Curse of Detonation no longer explodes on you when `/give` hands you a
@@ -177,13 +181,13 @@ Install the mod on the server **and** on every client that joins it.
 
 | Minecraft | Mod version | Fabric | Forge | NeoForge | Java |
 |---|---|:-:|:-:|:-:|:-:|
-| 26.4, 26.4.1 | **1.12.1 (LTS)** | ✅ | ✅ | ✅ | 25 |
+| 26.4, 26.4.1 | **1.12.2 (LTS)** | ✅ | ✅ | ✅ | 25 |
 | 26.3 | 1.8.0 (no longer updated) | ✅ | ✅ | ✅ | 25 |
 | 26.2 | 1.8.0 (no longer updated) | ✅ | ❌ | ✅ | 25 |
-| 26.1.1, 26.1.2 | **1.12.1 (LTS)** | ✅ | ✅ | ✅ | 25 |
-| 26.1 | **1.12.1 (LTS)** | ✅ | ❌ | ✅ | 25 |
-| 1.21.1 | **1.12.1 (LTS)** | ✅ | ✅ | ✅ | 21 |
-| 1.20.1 | **1.12.1 (LTS)** | ✅ | ✅ | ❌ | 17 |
+| 26.1.1, 26.1.2 | **1.12.2 (LTS)** | ✅ | ✅ | ✅ | 25 |
+| 26.1 | **1.12.2 (LTS)** | ✅ | ❌ | ✅ | 25 |
+| 1.21.1 | **1.12.2 (LTS)** | ✅ | ✅ | ✅ | 21 |
+| 1.20.1 | **1.12.2 (LTS)** | ✅ | ✅ | ❌ | 17 |
 | 1.19.4 | 1.6.1 (no longer updated) | ❌ | ✅ | ❌ | 17 |
 
 **LTS** (long-term support) versions get every new release: features, fixes and compatibility
@@ -308,7 +312,7 @@ vanilla's, and the list components also take `requirements`. To make Dodge 10% p
 | `enchantment_enhancements:attacker_drops` | Dropper | `cooldown` in seconds (level-based) before the wearer's attackers drop loot again. It starts when something drops. The drops come from the Dropper loot tables. |
 | `enchantment_enhancements:when_attacked` | Scared | An entity effect, such as `minecraft:apply_mob_effect`, on the wearer whenever an entity hurts it. `minecraft:post_attack` only covers melee hits and projectiles; this also covers explosions, potions and beams. |
 | `enchantment_enhancements:projectile_explosion` | Explosive Tip | `power` (level-based) of the explosion when an arrow fired by the weapon lands. |
-| `enchantment_enhancements:despawn_explosion` | Curse of Detonation | `power` (level-based) of the explosion when the item despawns. |
+| `enchantment_enhancements:despawn_explosion` | Curse of Detonation | `power` (level-based) of the explosion when the item, or a thrown trident, despawns. |
 | `enchantment_enhancements:crop_harvest_radius` | Sickle | How many blocks around the broken crop are harvested, at most 8. |
 | `enchantment_enhancements:max_felled_logs` | Timber | How many logs fall at most, the chopped one included. |
 | `enchantment_enhancements:arrow_deflection` | Deflection | Share (0 to 1) of its speed a blocked arrow keeps when it flies back. |

@@ -3,6 +3,22 @@
 All notable changes to Enchantment Enhancements. When a version is published, the publishing
 workflow copies its section from this file into the CurseForge changelog.
 
+## [1.12.2]
+
+A bug-fix release for every LTS version: Minecraft **1.20.1, 1.21.1, 26.1 (26.1 to 26.1.2) and
+26.4 (with 26.4.1)**.
+
+### Fixed
+
+- **Enduring** didn't work on a thrown trident: without Loyalty, it still vanished after a minute
+  stuck in a block. An Enduring trident now stays where it landed until you pick it up. Tridents
+  thrown by drowned, which nobody can pick up, still vanish.
+- **Curse of Detonation** did nothing on a thrown trident that vanished that way. It now explodes, as
+  the item does when it despawns on the ground.
+- **Explosive Tip** arrows skipped what a block does when an arrow hits it. They now set off target
+  blocks, for example. You notice it most where explosions don't break blocks, such as with
+  `explosiveTipBreaksBlocks` off.
+
 ## [1.12.1]
 
 A bug-fix release for every LTS version: Minecraft **1.20.1, 1.21.1, 26.1 (26.1 to 26.1.2) and

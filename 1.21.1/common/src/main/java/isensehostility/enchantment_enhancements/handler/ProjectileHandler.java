@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -156,6 +157,10 @@ public final class ProjectileHandler {
         if (power <= 0) {
             return false;
         }
+        // The block still notices the arrow, as with any other: a target block gives a signal, for example.
+        Level level = arrow.level();
+        BlockState state = level.getBlockState(hit.getBlockPos());
+        state.onProjectileHit(level, state, hit, arrow);
         Vec3 direction = arrow.getDeltaMovement().normalize();
         explode(arrow, hit.getLocation().subtract(direction.scale(DISTANCE_TO_BLOCK)), power);
         return true;
