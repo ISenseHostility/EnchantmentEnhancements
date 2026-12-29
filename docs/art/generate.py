@@ -5,10 +5,15 @@
 Requires Pillow. Writes to docs/images/ and refreshes the mod icon in
 each version's common resources. The output is deterministic, so running
 it again only changes files whose drawing code changed.
+
+The icon, the banner and the headers move. They are drawn frame by frame,
+and frame 0 is the still picture: it is the PNG, and the first frame of the
+GIF. Don't delete those PNGs, older versions of the CurseForge page load them.
 """
 
 from __future__ import annotations
 
+import itertools
 import math
 from pathlib import Path
 
@@ -24,6 +29,7 @@ ICON_TARGETS = [ROOT / v / 'common' / 'src' / 'main' / 'resources' / 'enchantmen
                 for v in ('1.20.1', '1.21.1', '26.x')]
 
 SCALE = 4
+FRAME_MS = 80
 
 INK = hex_color('140a24')
 SHADOW = hex_color('0a0514')
@@ -61,48 +67,86 @@ def save(image: Image.Image, name: str, scale: int = SCALE) -> None:
     image.resize((image.width * scale, image.height * scale), Image.NEAREST).save(path, optimize=True)
 
 
+def save_moving(draw, name: str, frames: int, scale: int = SCALE) -> None:
+    """Saves name.png, which is frame 0, and name.gif, which is the whole loop."""
+    pictures = [draw(frame) for frame in range(frames)]
+    save(pictures[0], f'{name}.png', scale)
+    save_gif(pictures, OUT / f'{name}.gif', scale, FRAME_MS)
+
+
 def save_gif(frames: list[Image.Image], path: Path, scale: int, delay: int) -> None:
-    """Saves RGBA images as an endless GIF, scaled up, in exactly the colours they have."""
-    colors = sorted({c for f in frames for _, c in f.getcolors(f.width * f.height) if c[3]})
-    if len(colors) > 255:
-        raise ValueError(f'{len(colors)} colours do not fit in a GIF')
+    """Saves RGBA images as an endless GIF, scaled up. All frames share one palette, or colours would flicker."""
+    seen, still = {}, 0
+    for f in frames:
+        for count, c in f.getcolors(f.width * f.height):
+            if c[3]:
+                seen[c] = seen.get(c, 0) + count
+        still = still or len(seen)
+    # The colours of the still picture come first, because those have to stay as they are.
+    first = {c: i for i, c in enumerate(seen)}
+    palette, index = shared_palette(sorted(seen, key=lambda c: (first[c] >= still, -seen[c], c)), still)
     # 0 is see-through: the corners, and in later frames also whatever did not change.
-    index = {c: i + 1 for i, c in enumerate(colors)}
     indexed = [[index.get(p, 0) for p in zip(*[iter(f.tobytes())] * 4)] for f in frames]
     out = []
     for i, pixels in enumerate(indexed):
         if i:
             pixels = [0 if p == before else p for p, before in zip(pixels, indexed[i - 1])]
         image = Image.frombytes('P', frames[i].size, bytes(pixels))
-        image.putpalette([0, 0, 0] + [v for c in colors for v in c[:3]])
+        image.putpalette([0, 0, 0] + [v for c in palette for v in c[:3]])
         out.append(image.resize((image.width * scale, image.height * scale), Image.NEAREST))
     out[0].save(path, save_all=True, append_images=out[1:], duration=delay, loop=0, transparency=0, disposal=1,
                 optimize=False)
+
+
+def shared_palette(colors: list[Color], still: int) -> tuple[list[Color], dict[Color, int]]:
+    """At most 255 colours, and the entry (from 1) of each of the given ones. If there are more, colours after the
+    first `still` share the entry of an earlier one that looks nearly the same."""
+    for apart in itertools.count(0, 2):
+        same, palette = {}, []
+        for i, c in enumerate(colors):
+            near = min(palette, key=lambda p: math.dist(p, c)) if apart and (i >= still or still > 255) else None
+            if near and math.dist(near, c) <= apart:
+                same[c] = near
+            else:
+                same[c] = c
+                palette.append(c)
+        if len(palette) < 256:
+            palette.sort()
+            return palette, {c: palette.index(near) + 1 for c, near in same.items()}
 
 
 # --------------------------------------------------------------------------
 # Shared scenery
 # --------------------------------------------------------------------------
 
+def blink(frame: int, frames: int, number: int) -> int:
+    """How far out a star is: 0 is fully lit, 3 is gone. Each star goes out once per loop, never on frame 0."""
+    age = frame - 1 - number * 7 % (frames - 7)
+    return (1, 2, 3, 3, 2, 1)[age] if frame and 0 <= age < 6 else 0
+
+
 def starfield(canvas: Canvas, seed: int, count: int, area: tuple[int, int, int, int],
-              twinkles: int = 0, avoid=None) -> None:
+              twinkles: int = 0, avoid=None, frame: int = 0, frames: int = 24) -> None:
     r = rng(seed)
     x0, y0, x1, y1 = area
-    for _ in range(count):
+    for i in range(count):
         x, y = r.randrange(x0, x1), r.randrange(y0, y1)
         if avoid and avoid(x, y):
             continue
         color = r.choice(STAR_COLORS)
-        canvas.px(x, y, color[:3] + (r.choice([110, 170, 255]),))
-    for _ in range(twinkles):
+        alpha = r.choice([110, 170, 255])
+        canvas.px(x, y, color[:3] + (alpha - alpha * blink(frame, frames, i) // 3,))
+    for i in range(twinkles):
         x, y = r.randrange(x0 + 2, x1 - 2), r.randrange(y0 + 2, y1 - 2)
         if avoid and avoid(x, y):
             continue
-        twinkle(canvas, x, y, r.choice([1, 1, 2]))
+        twinkle(canvas, x, y, r.choice([1, 1, 2]) - blink(frame, frames, i * 2 + 1))
 
 
 def twinkle(canvas: Canvas, x: int, y: int, size: int = 1, color: Color = hex_color('e9dcff')) -> None:
-    canvas.px(x, y, hex_color('ffffff'))
+    """A star with four arms. Size 0 is only its middle, and less is nothing at all."""
+    if size >= 0:
+        canvas.px(x, y, hex_color('ffffff'))
     for d in range(1, size + 1):
         alpha = 255 if d < size else 150
         for dx, dy in ((d, 0), (-d, 0), (0, d), (0, -d)):
@@ -142,8 +186,13 @@ def glow(canvas: Canvas, cx: float, cy: float, radius: float, color: Color, stre
                 canvas.px(x, y, mix(base, color[:3] + (base[3],), min(1.0, level)))
 
 
-def open_book(width: int, page_height: int, curve: int, seed: int) -> Image.Image:
-    """An open book with glowing enchanted script, outlined."""
+def open_book(width: int, page_height: int, curve: int, seed: int, shine: float | None = None,
+              turning: float = 0) -> Image.Image:
+    """An open book with glowing enchanted script, outlined.
+
+    shine is the column where a light runs over the script. turning is how far (0 to 1) a page is on its way from
+    right to left; the picture gets higher for it, so place the book by its lower edge.
+    """
     r = rng(seed)
     height = page_height + curve + 4
     c = Canvas(width, height)
@@ -176,8 +225,13 @@ def open_book(width: int, page_height: int, curve: int, seed: int) -> Image.Imag
             while x < xs[-1]:
                 run = r.randrange(1, 4)
                 for xx in range(x, min(x + run, xs[-1] + 1)):
-                    c.px(xx, tops[xx] + row, r.choice(script))
+                    color = r.choice(script)
+                    lit = shine is not None and 0 <= shine - xx - row // 3 < 4
+                    c.px(xx, tops[xx] + row, hex_color('e6c8ff') if lit else color)
                 x += run + r.randrange(1, 3)
+    if turning:
+        c = turning_page(c, spine, tops, page_height, turning)
+        height = c.height
     # Outline.
     alpha = c.image.getchannel('A').point(lambda a: 255 if a else 0)
     ring = outline_mask(alpha)
@@ -190,8 +244,26 @@ def open_book(width: int, page_height: int, curve: int, seed: int) -> Image.Imag
     return out
 
 
-def big_sword(length: int) -> Image.Image:
-    """A vertical, point-down enchanted sword with a purple glint."""
+def turning_page(book: Canvas, spine: float, tops: list[int], page_height: int, turning: float) -> Canvas:
+    """The book with a page halfway in the air, and with room above it for that page."""
+    room = 10
+    c = Canvas(book.width, book.height + room)
+    c.blit(book.image, 0, room)
+    reach, rise = math.cos(turning * math.pi), math.sin(turning * math.pi)
+    paper, edge = (hex_color(c) for c in (('fffaf0', 'd9ccab') if turning < 0.5 else ('e6dbc0', 'b8a888')))
+    length = int(spine) - 1
+    for step in range(length * 3 + 1):
+        along = step / 3
+        x = int(spine + along * reach - (reach < 0))
+        curl = math.sin(along / length * math.pi)
+        top = round(tops[int(spine) - 1] - along * rise * 0.8 - curl * 1.5)
+        for y in range(top, top + page_height - 1):
+            c.px(x, y + room, edge if along > length - 1 or y in (top, top + page_height - 2) else paper)
+    return c
+
+
+def big_sword(length: int, shift: float = 0) -> Image.Image:
+    """A vertical, point-down enchanted sword with a purple glint. The glint is `shift` pixels further down."""
     width = 13
     height = length
     c = Canvas(width, height)
@@ -234,7 +306,7 @@ def big_sword(length: int) -> Image.Image:
     for y in range(11, height):
         for x in range(width):
             color = c.get(x, y)
-            if color[3] and (y - x) % 9 in (0, 1, 2):
+            if color[3] and (y - x - int(shift)) % 9 in (0, 1, 2):
                 c.px(x, y, mix(color, glint, 0.55))
     alpha = c.image.getchannel('A').point(lambda a: 255 if a else 0)
     ring = outline_mask(alpha)
@@ -366,8 +438,32 @@ def chip(canvas: Canvas, x: int, y: int, text: str, fill: Color, text_color: Col
     return width
 
 
-def make_banner() -> Image.Image:
+BANNER_FRAMES = 48
+
+
+def flowing_runes(c: Canvas, frame: int) -> None:
+    """Runes that rise from the book. In one loop each of them moves on to the place of the second one after it."""
+    r = rng(99)
+    places = []
+    for i in range(14):
+        t = i / 13
+        x = int(36 + t * 44 + r.randrange(-3, 4))
+        y = int(50 - t * 34 - math.sin(t * math.pi) * 8 + r.randrange(-3, 4))
+        places.append((r.randrange(len(RUNES)), x, y, int(250 - t * 150)))
+    # They come out of the pages, and fade away at the other end.
+    places = [(4, 38, 58, 0), (7, 41, 54, 0)] + places + [(1, 85, 7, 0), (8, 90, 4, 0)]
+    for i in range(len(places) - 2):
+        way = i + frame / BANNER_FRAMES * 2
+        t = way % 1
+        (glyph, *start), (next_glyph, *end) = places[int(way)], places[int(way) + 1]
+        x, y, alpha = (round(a + (b - a) * t) for a, b in zip(start, end))
+        rune(c, glyph if t < 0.5 else next_glyph, x, y, hex_color('e9d6ff', alpha))
+
+
+def make_banner(frame: int = 0) -> Image.Image:
+    """The banner. Frame 0 is the still one, the others are only for banner.gif."""
     w, h = 320, 112
+    turn = frame / BANNER_FRAMES * math.tau
     c = Canvas(w, h)
     c.vertical_gradient(0, 0, w, h, [hex_color('0c0619'), hex_color('1f0f3d'), hex_color('3d1d68'),
                                       hex_color('5a2a8a')], steps=9)
@@ -377,10 +473,10 @@ def make_banner() -> Image.Image:
     def avoid(x, y):
         return title_box[0] <= x <= title_box[2] and title_box[1] <= y <= title_box[3]
 
-    starfield(c, 3, 140, (0, 0, w, 80), twinkles=12, avoid=avoid)
-    big_sparkle(c, 300, 12, 3)
-    big_sparkle(c, 70, 9, 2)
-    big_sparkle(c, 248, 26, 2)
+    starfield(c, 3, 140, (0, 0, w, 80), twinkles=12, avoid=avoid, frame=frame, frames=BANNER_FRAMES)
+    big_sparkle(c, 300, 12, SPARKLE[frame % 24])
+    big_sparkle(c, 70, 9, SPARKLE[(frame + 9) % 24] - 1)
+    big_sparkle(c, 248, 26, SPARKLE[(frame + 20) % 24] - 1)
 
     # Floor of bookshelves.
     bookshelf_row(c, h - 16, w, 21, hex_color('1a0c30'), 0.55)
@@ -401,28 +497,32 @@ def make_banner() -> Image.Image:
     c.hline(altar_x, altar_y, 46, hex_color('c24456'))
     c.hline(altar_x, altar_y + 4, 46, hex_color('5a1626'))
     for i, rx in enumerate(range(altar_x + 6, altar_x + 42, 6)):
-        rune(c, i + 2, rx, altar_y + 9, rune_glow)
-        rune(c, i + 5, rx, altar_y + 16, hex_color('8f62d8'))
+        # A light runs around: to the right over the upper runes, and back over the lower ones.
+        upper, lower = (max(0, 3 - abs(frame - lit)) / 3 for lit in (8 + i * 3, 41 - i * 3))
+        rune(c, i + 2, rx, altar_y + 9, mix(rune_glow, hex_color('ffffff'), upper))
+        rune(c, i + 5, rx, altar_y + 16, mix(hex_color('8f62d8'), hex_color('f1e2ff'), lower))
     for corner in (altar_x - 1, altar_x + 42):
         c.rect(corner, altar_y - 3, 5, 3, INK)
         c.rect(corner + 1, altar_y - 2, 3, 2, hex_color('7af0f5'))
         c.px(corner + 1, altar_y - 2, hex_color('e0ffff'))
-    glow(c, 41, 56, 22, hex_color('b884ff'), 0.55)
-    book = open_book(30, 11, 4, 5)
+    pulse = (1 - math.cos(turn * 2)) / 2
+    glow(c, 41, 56, 22 + round(3 * pulse), hex_color('b884ff'), 0.55)
+    # The book floats, a light runs over its script, and once per loop a page turns.
+    book = open_book(30, 11, 4, 5, shine=frame * 1.5 - 4, turning=max(0, min(1, (frame - 27) / 9)) % 1)
     book = book.crop(book.getbbox())
-    c.blit(book, 41 - book.width // 2, altar_y - 6 - book.height)
-    r = rng(99)
-    for i in range(14):
-        t = i / 13
-        x = int(36 + t * 44 + r.randrange(-3, 4))
-        y = int(50 - t * 34 - math.sin(t * math.pi) * 8 + r.randrange(-3, 4))
-        rune(c, r.randrange(len(RUNES)), x, y, hex_color('e9d6ff', int(250 - t * 150)))
+    c.blit(book, 41 - book.width // 2, altar_y - 6 - book.height - round(1.4 * math.sin(turn)))
+    flowing_runes(c, frame)
 
     # Right: sword in a stone.
     stone, stone_light, stone_dark = hex_color('6d6488'), hex_color('968bb4'), hex_color('453d5e')
     sx = 276
-    glow(c, sx, 54, 24, hex_color('d070ff'), 0.4, squash=0.9)
-    sword_img = big_sword(56)
+    glow(c, sx, 54, 24 + round(3 * pulse), hex_color('d070ff'), 0.4, squash=0.9)
+    # Loose magic that rises along the blade.
+    for i, dx in enumerate((-9, 8, -13, 11, -6, 14)):
+        age = frame - 2 - i * 5
+        if 0 <= age < 20:
+            c.px(sx + dx + age // 5 % 2, 72 - age * 3 // 2, hex_color('f0c8ff', 255 - 10 * age))
+    sword_img = big_sword(56, frame * 27 / BANNER_FRAMES)
     c.blit(sword_img, sx - sword_img.width // 2, 28)
     rock = [(-15, 4), (-13, 2), (-10, 1), (-6, 0), (6, 0), (10, 1), (13, 2), (15, 4)]
     base_y = h - 17
@@ -450,9 +550,9 @@ def make_banner() -> Image.Image:
         c.px(sx + 16, y, INK)
     for dx in range(-3, 4):
         c.px(sx + dx, top_y - 1, INK)
-    twinkle(c, sx - 12, 40, 2)
-    twinkle(c, sx + 13, 50, 1)
-    twinkle(c, sx + 9, 32, 1)
+    twinkle(c, sx - 12, 40, 2 - blink(frame, BANNER_FRAMES, 1))
+    twinkle(c, sx + 13, 50, 1 - blink(frame, BANNER_FRAMES, 3))
+    twinkle(c, sx + 9, 32, 1 - blink(frame, BANNER_FRAMES, 5))
 
     # Title.
     line1, line2 = 'ENCHANTMENT', 'ENHANCEMENTS'
@@ -496,7 +596,11 @@ def make_banner() -> Image.Image:
 # Section headers
 # --------------------------------------------------------------------------
 
-def make_header(title: str, icon: Image.Image, seed: int) -> Image.Image:
+HEADER_FRAMES = 24
+
+
+def make_header(title: str, icon: Image.Image, seed: int, frame: int = 0) -> Image.Image:
+    """A section header. Frame 0 is the still one, the others are only for the GIF."""
     w, h = 320, 28
     c = Canvas(w, h)
     c.vertical_gradient(1, 1, w - 2, h - 2, [hex_color('35195e'), hex_color('241040'), hex_color('180a2e')],
@@ -521,14 +625,17 @@ def make_header(title: str, icon: Image.Image, seed: int) -> Image.Image:
     def avoid(x, y):
         return x < text_end + 6
 
-    starfield(c, seed, 70, (2, 2, w - 2, h - 2), twinkles=5, avoid=avoid)
+    starfield(c, seed, 70, (2, 2, w - 2, h - 2), twinkles=5, avoid=avoid, frame=frame, frames=HEADER_FRAMES)
     r = rng(seed * 7 + 1)
     x = text_end + 12
     while x < w - 26:
         alpha = max(60, 220 - int((x - text_end) * 0.9))
-        rune(c, r.randrange(len(RUNES)), x, r.randrange(8, 16), hex_color('cfb2ff', alpha))
+        # A wave of magic runs from the title to the sparkle: the runes hop and light up.
+        lit = max(0, 3 - abs(frame - 3 - (x - text_end) * 15 // (w - text_end))) if frame else 0
+        rune(c, r.randrange(len(RUNES)), x, r.randrange(8, 16) - (lit > 1),
+             mix(hex_color('cfb2ff', alpha), hex_color('f6ecff'), lit / 4))
         x += r.randrange(9, 17)
-    big_sparkle(c, w - 15, 13, 3)
+    big_sparkle(c, w - 15, 13, {17: 4, 18: 5, 19: 5, 20: 4, 21: 4, 7: 2, 8: 2, 9: 2, 10: 2}.get(frame, 3))
 
     # Icon frame.
     c.rect(5, 3, 22, 22, INK)
@@ -632,17 +739,16 @@ HEADERS = {
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
 
-    icon = make_icon()
-    save(icon, 'icon.png', 16)
-    save_gif([make_icon(i) for i in range(ICON_FRAMES)], OUT / 'icon.gif', 16, 80)
+    save_moving(make_icon, 'icon', ICON_FRAMES, 16)
     for target in ICON_TARGETS:
         if target.parent.exists():
-            icon.resize((256, 256), Image.NEAREST).save(target, optimize=True)
+            make_icon().resize((256, 256), Image.NEAREST).save(target, optimize=True)
 
-    save(make_banner(), 'banner.png')
+    save_moving(make_banner, 'banner', BANNER_FRAMES)
 
     for i, (key, (title, icon_name)) in enumerate(HEADERS.items()):
-        save(make_header(title, sprites.SECTION_ICONS[icon_name](), 40 + i), f'headers/{key}.png')
+        save_moving(lambda frame: make_header(title, sprites.moving_icon(icon_name, frame), 40 + i, frame),
+                    f'headers/{key}', HEADER_FRAMES)
 
     for key, (label, name, icon_name, fill, dark, text, label_color) in BADGES.items():
         image = make_badge(label, name, sprites.SECTION_ICONS[icon_name](), hex_color(fill), hex_color(dark),
