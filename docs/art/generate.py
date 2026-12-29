@@ -61,6 +61,25 @@ def save(image: Image.Image, name: str, scale: int = SCALE) -> None:
     image.resize((image.width * scale, image.height * scale), Image.NEAREST).save(path, optimize=True)
 
 
+def save_gif(frames: list[Image.Image], path: Path, scale: int, delay: int) -> None:
+    """Saves RGBA images as an endless GIF, scaled up, in exactly the colours they have."""
+    colors = sorted({c for f in frames for _, c in f.getcolors(f.width * f.height) if c[3]})
+    if len(colors) > 255:
+        raise ValueError(f'{len(colors)} colours do not fit in a GIF')
+    # 0 is see-through: the corners, and in later frames also whatever did not change.
+    index = {c: i + 1 for i, c in enumerate(colors)}
+    indexed = [[index.get(p, 0) for p in zip(*[iter(f.tobytes())] * 4)] for f in frames]
+    out = []
+    for i, pixels in enumerate(indexed):
+        if i:
+            pixels = [0 if p == before else p for p, before in zip(pixels, indexed[i - 1])]
+        image = Image.frombytes('P', frames[i].size, bytes(pixels))
+        image.putpalette([0, 0, 0] + [v for c in colors for v in c[:3]])
+        out.append(image.resize((image.width * scale, image.height * scale), Image.NEAREST))
+    out[0].save(path, save_all=True, append_images=out[1:], duration=delay, loop=0, transparency=0, disposal=1,
+                optimize=False)
+
+
 # --------------------------------------------------------------------------
 # Shared scenery
 # --------------------------------------------------------------------------
@@ -262,21 +281,52 @@ def bookshelf_row(canvas: Canvas, y: int, width: int, seed: int, tint: Color, ti
 # Icon
 # --------------------------------------------------------------------------
 
-def make_icon() -> Image.Image:
+ICON_FRAMES = 24
+# How long the arms of the big sparkle are in each frame.
+SPARKLE = [3] * 4 + [4] * 5 + [3] * 3 + [2] * 5 + [3] * 7
+SCRIPT = [hex_color('9d63f0'), hex_color('7a46d0'), hex_color('c48cff')]
+
+
+def rising_runes(c: Canvas, frame: int, low: tuple[int, int, int], high: tuple[int, int, int]) -> None:
+    """One rune floats from low to high (glyph, x, y) and turns into the other glyph, just when the next one arrives."""
+    t = frame / ICON_FRAMES
+    if t < 0.5:
+        rune(c, high[0], high[1], high[2] - round(t * 6), hex_color('eadbff', 150 - 25 * int(t * 12)))
+    if t > 0.6:
+        rune(c, low[0], low[1], low[2] + round((1 - t) * 10), hex_color('eadbff', 50 * int((t - 0.6) * 12.5)))
+    rune(c, low[0] if t < 0.5 else high[0], round(low[1] + (high[1] - low[1]) * t), round(low[2] + (high[2] - low[2]) * t),
+         hex_color('eadbff', 255 - 15 * int(t * 7)))
+
+
+def make_icon(frame: int = 0) -> Image.Image:
+    """The icon. Frame 0 is the still one, the others are only for icon.gif."""
     size = 32
+    pulse = (1 - math.cos(frame / ICON_FRAMES * math.tau)) / 2
     c = Canvas(size, size)
     c.vertical_gradient(1, 1, size - 2, size - 2,
                         [hex_color('120926'), hex_color('2a1450'), hex_color('4e2588')], steps=5)
-    glow(c, 16, 15, 12, hex_color('a670f0'), 0.5, dither=False)
+    glow(c, 16, 15, 12, hex_color('a670f0'), 0.5 + 0.2 * pulse, dither=False)
+    sky = c.image.copy()
     starfield(c, 7, 9, (3, 3, 29, 12))
     twinkle(c, 5, 6, 1)
     twinkle(c, 26, 5, 1)
+    stars = [(x, y) for y in range(size) for x in range(size) if c.get(x, y) != sky.getpixel((x, y))]
+    for i, (x, y) in enumerate(stars):
+        # The two larger stars go out as a whole, the rest one by one.
+        phase = 4 if abs(x - 5) + abs(y - 6) < 2 else 15 if abs(x - 26) + abs(y - 5) < 2 else i * 7
+        if frame and (frame - phase) % ICON_FRAMES < 5:
+            c.image.putpixel((x, y), sky.getpixel((x, y)))
     book = open_book(24, 8, 3, 11)
     book = book.crop(book.getbbox())
+    # A shine runs over the script, from left to right.
+    for y in range(book.height):
+        for x in range(book.width):
+            if frame and book.getpixel((x, y)) in SCRIPT and 0 <= frame * 2 - 4 - x - y // 3 < 4:
+                book.putpixel((x, y), hex_color('e6c8ff'))
     c.blit(book, (size - book.width) // 2, size - 4 - book.height)
-    for index, x, y, alpha in ((1, 7, 10, 255), (7, 22, 10, 255), (4, 10, 4, 150), (2, 19, 3, 150)):
-        rune(c, index, x, y, hex_color('eadbff', alpha))
-    big_sparkle(c, 16, 9, 3)
+    rising_runes(c, frame, (1, 7, 10), (4, 10, 4))
+    rising_runes(c, frame, (7, 22, 10), (2, 19, 3))
+    big_sparkle(c, 16, 9, SPARKLE[frame])
     # Frame: outline, gold rim, inner shadow.
     gold, gold_dark, gold_light = hex_color('e8b54a'), hex_color('9a6a1e'), hex_color('fff0a8')
     for i in range(size):
@@ -584,6 +634,7 @@ def main() -> None:
 
     icon = make_icon()
     save(icon, 'icon.png', 16)
+    save_gif([make_icon(i) for i in range(ICON_FRAMES)], OUT / 'icon.gif', 16, 80)
     for target in ICON_TARGETS:
         if target.parent.exists():
             icon.resize((256, 256), Image.NEAREST).save(target, optimize=True)
