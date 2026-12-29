@@ -1,7 +1,7 @@
 <div align="center">
 
 <p>
-<img src="docs/images/banner.png" alt="Enchantment Enhancements: 25 new enchantments and curses for Fabric, Forge and NeoForge" width="100%">
+<img src="docs/images/banner.gif" alt="Enchantment Enhancements: 25 new enchantments and curses for Fabric, Forge and NeoForge" width="100%">
 </p>
 
 <p>
@@ -26,7 +26,7 @@
 
 </div>
 
-<img src="docs/images/headers/about.png" alt="About" width="100%">
+<img src="docs/images/headers/about.gif" alt="About" width="100%">
 
 **Enchantment Enhancements** adds **17 enchantments** and **8 curses** that slot right into
 survival. They come from the enchanting table, villagers and loot like any vanilla enchantment,
@@ -37,7 +37,7 @@ The curses are the price of a lucky roll at the table. A cursed pickaxe that tur
 a gold nugget, armor that sets you on fire, a sword that slips out of your hands: think twice
 before you pick that third option.
 
-<img src="docs/images/headers/features.png" alt="Features" width="100%">
+<img src="docs/images/headers/features.gif" alt="Features" width="100%">
 
 - **25 new enchantments**: 17 to hunt for and 8 curses to avoid.
 - **Plays like vanilla**: enchanting table, anvil, villager trades and loot all work as you'd expect,
@@ -53,7 +53,7 @@ before you pick that third option.
 - **No new blocks or items**: drop it in and play. An optional server config can stop the explosions
   from breaking blocks. Install the mod on both the client and the server.
 
-<img src="docs/images/headers/enchantments.png" alt="Enchantments" width="100%">
+<img src="docs/images/headers/enchantments.gif" alt="Enchantments" width="100%">
 
 | Enchantment | Max | Goes on | What it does |
 |---|:-:|---|---|
@@ -75,7 +75,7 @@ before you pick that third option.
 | <img src="docs/images/enchantments/surefooted.png" alt="" width="32" height="32" align="absmiddle"> **Surefooted** | II | Boots | Paralysis and Freeze hold you 25% / 50% shorter, and cobwebs, berry bushes and powder snow slow you down 25% / 50% less. |
 | <img src="docs/images/enchantments/timber.png" alt="" width="32" height="32" align="absmiddle"> **Timber** | I | Axes | Chopping a log fells the rest of the tree, up to 128 logs. Every log costs durability. Only trees with leaves that grew there fall, so log cabins are safe. Sneak to chop a single log. |
 
-<img src="docs/images/headers/curses.png" alt="Curses" width="100%">
+<img src="docs/images/headers/curses.gif" alt="Curses" width="100%">
 
 | Curse | Max | Goes on | What it does |
 |---|:-:|---|---|
@@ -98,7 +98,7 @@ rider, and a boat or minecart stays put. Bits of earth and roots around the feet
 villagers don't sell gear that has them. They still come from the enchanting table, loot and
 enchanted books.
 
-<img src="docs/images/headers/whats_new.png" alt="What's new" width="100%">
+<img src="docs/images/headers/whats_new.gif" alt="What's new" width="100%">
 
 **1.12.2** fixes three bugs on every long-term support version. A thrown Enduring trident no longer
 vanishes after a minute stuck in a block, a trident with Curse of Detonation explodes when it does,
@@ -167,7 +167,7 @@ long list of bugs from 1.6.1. Beheading and Curse of Weighing finally work, Refl
 stacks to 200%, Dodge only dodges real attacks, and Explosive Tip and Freeze work with every arrow.
 See the [changelog](CHANGELOG.md) for everything.
 
-<img src="docs/images/headers/download.png" alt="Download" width="100%">
+<img src="docs/images/headers/download.gif" alt="Download" width="100%">
 
 Get the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/enchantment-enhancements)
 and pick the file for your Minecraft version and loader. You also need:
@@ -177,7 +177,7 @@ and pick the file for your Minecraft version and loader. You also need:
 
 Install the mod on the server **and** on every client that joins it.
 
-<img src="docs/images/headers/versions.png" alt="Supported versions" width="100%">
+<img src="docs/images/headers/versions.gif" alt="Supported versions" width="100%">
 
 | Minecraft | Mod version | Fabric | Forge | NeoForge | Java |
 |---|---|:-:|:-:|:-:|:-:|
@@ -199,7 +199,7 @@ for 26.1 isn't supported either: Balm's last build for it fails to start, and la
 26.1.1. The 26.1 files work on 26.1, 26.1.1 and 26.1.2 (on Forge, 26.1.1 and 26.1.2), and the 26.4
 files on 26.4 and 26.4.1.
 
-<img src="docs/images/headers/data_packs.png" alt="Data packs and mods" width="100%">
+<img src="docs/images/headers/data_packs.gif" alt="Data packs and mods" width="100%">
 
 <a id="data-packs-and-mods"></a>
 Everything the mod decides about other mods' content comes from loot tables and tags, so a data pack
@@ -386,7 +386,7 @@ which is the same file in every version folder (`1.20.1`, `1.21.1` and `26.x`, u
 `pt_br.json`, ...), translate the values, keep the keys, and open a pull request with the file in
 all three folders.
 
-<img src="docs/images/headers/building.png" alt="Building" width="100%">
+<img src="docs/images/headers/building.gif" alt="Building" width="100%">
 
 Each build uses the MultiLoader layout: shared code lives in `common`, and `fabric`, `forge` and
 `neoforge` add the loader entry points.
@@ -431,6 +431,9 @@ NeoForge, which fails if a mixin no longer applies there.
 All artwork is drawn by `docs/art/generate.py` (needs Pillow). Run `python3 docs/art/generate.py`
 after changing it to refresh `docs/images/` and the in-game mod icon.
 
+The banner and the section headers are GIFs. Next to each of them is a PNG of its first frame. Don't
+delete those, because older versions of the CurseForge page load them.
+
 ### Publishing
 
 Releases go to CurseForge through the **Publish** GitHub Actions workflow, which runs
@@ -447,6 +450,6 @@ release.
 The mod page text lives in [`docs/curseforge.html`](docs/curseforge.html). CurseForge has no API for
 descriptions, so paste that file into the description editor's source view.
 
-<img src="docs/images/headers/license.png" alt="License" width="100%">
+<img src="docs/images/headers/license.gif" alt="License" width="100%">
 
 Enchantment Enhancements is licensed under the [MIT License](LICENSE).

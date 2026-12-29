@@ -11,7 +11,7 @@ import math
 
 from PIL import Image
 
-from pixelart import TRANSPARENT, hex_color, outline_mask, sprite, recolor
+from pixelart import TRANSPARENT, hex_color, mix, outline_mask, sprite, recolor
 
 PALETTE = {
     'k': hex_color('1b1024'),  # outline
@@ -567,8 +567,9 @@ def closed_book() -> list[str]:
     ]
 
 
-def sparkle() -> list[str]:
-    return [
+def sparkle(reach: int = 9) -> list[str]:
+    """`reach` cuts off its arms."""
+    rows = [
         '......y......',
         '......y......',
         '.....yly.....',
@@ -583,10 +584,12 @@ def sparkle() -> list[str]:
         '......y......',
         '......y......',
     ]
+    return [''.join(ch if abs(x - 6) + abs(y - 6) <= reach else '.' for x, ch in enumerate(row))
+            for y, row in enumerate(rows)]
 
 
-def sword() -> list[str]:
-    """Diagonal sword, handle bottom-left, with an enchantment glint."""
+def sword(shift: int = 0) -> list[str]:
+    """Diagonal sword, handle bottom-left, with an enchantment glint that is `shift` pixels further up."""
     cells = grid(14, 14)
     for i in range(9):
         x, y = 4 + i, 9 - i
@@ -604,7 +607,7 @@ def sword() -> list[str]:
     cells[13][0] = 'Y'
     for y in range(14):
         for x in range(14):
-            if cells[y][x] in 'Wg' and (x - y) % 5 in (0, 1):
+            if cells[y][x] in 'Wg' and (x - y - shift) % 5 in (0, 1):
                 cells[y][x] = 'u' if cells[y][x] == 'W' else 'v'
     return rows_of(cells)
 
@@ -624,7 +627,8 @@ def anvil() -> list[str]:
     ]
 
 
-def download_box(color: str = 'n', shade: str = 'N') -> list[str]:
+def download_box(color: str = 'n', shade: str = 'N', drop: bool = False) -> list[str]:
+    """An arrow above a tray. After its drop the arrow is one pixel lower, in the tray."""
     rows = [
         '.....aaaa.....',
         '.....aaaA.....',
@@ -640,6 +644,8 @@ def download_box(color: str = 'n', shade: str = 'N') -> list[str]:
         'gWWWWWWWWWWWWg',
         'gggggggggggggg',
     ]
+    if drop:
+        rows = ['.' * 14] + rows[:8] + ['gg....AA....gg'] + rows[10:]
     return [r.replace('a', color).replace('A', shade) for r in rows]
 
 
@@ -660,16 +666,17 @@ def puzzle() -> list[str]:
     ]
 
 
-def code_brackets() -> list[str]:
+def code_brackets(apart: int = 0) -> list[str]:
+    """A window with </> in it. `apart` moves the brackets away from the slash."""
     cells = grid(13, 11)
     for y in range(11):
         for x in range(13):
             edge = x in (0, 12) or y in (0, 10)
             cells[y][x] = ('W' if x == 0 or y == 0 else 'G') if edge else 'd'
     for x, y in ((4, 3), (3, 4), (2, 5), (3, 6), (4, 7)):
-        cells[y][x] = 'c'
+        cells[y][x - apart] = 'i' if apart else 'c'
     for x, y in ((8, 3), (9, 4), (10, 5), (9, 6), (8, 7)):
-        cells[y][x] = 'c'
+        cells[y][x + apart] = 'i' if apart else 'c'
     for x, y in ((7, 2), (7, 3), (6, 4), (6, 5), (6, 6), (5, 7), (5, 8)):
         cells[y][x] = 'w'
     return rows_of(cells)
@@ -803,3 +810,80 @@ SECTION_ICONS = {
     'balm': lambda: finish(balm_jar()),
     'download_orange': lambda: finish(download_box('o', 'O')),
 }
+
+
+# --------------------------------------------------------------------------
+# Section icons that move
+# --------------------------------------------------------------------------
+
+def shine(tile: Image.Image, at: int) -> Image.Image:
+    """A shine from the top left. `at` is where it is, counted in pixels along both sides."""
+    out = tile.copy()
+    for y in range(tile.height):
+        for x in range(tile.width):
+            color = tile.getpixel((x, y))
+            if color[3] and color != OUTLINE and 0 <= at - x - y < 3:
+                out.putpixel((x, y), mix(color, PALETTE['w'], (0.4, 0.8, 0.4)[at - x - y]))
+    return out
+
+
+def shifted(tile: Image.Image, dx: int, dy: int) -> Image.Image:
+    out = Image.new('RGBA', tile.size, TRANSPARENT)
+    out.paste(tile, (dx, dy))
+    return out
+
+
+def moving_icon(name: str, frame: int) -> Image.Image:
+    """The icon of a section header on this frame of 24. Each one moves in its own way, and frame 0 is SECTION_ICONS."""
+    tile = SECTION_ICONS[name]()
+    beat = frame % 12
+
+    def dots(points, *colors: str) -> None:
+        """Loose pixels on top of the icon, as (x, y, age): they take the next colour every other frame."""
+        for x, y, age in points:
+            if 0 <= age < 2 * len(colors) and 0 <= x < 16 and 0 <= y < 16:
+                tile.putpixel((x, y), PALETTE[colors[age // 2]])
+
+    if name == 'book':  # the star on its cover flares up, and a shine runs over it
+        tile = shine(tile, frame * 2 - 20)
+        reach = {3: 1, 4: 2, 5: 2, 6: 2, 7: 1}.get(frame, 0)
+        for d in range(1, reach + 1):
+            dots([(7 + dx * d, 6 + dy * d, 0) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))], 'l' if d < 2 else 'y')
+    elif name == 'sparkle':  # it shrinks, and flares up again
+        reach = {4: 5, 5: 4, 6: 3, 7: 2, 8: 2, 9: 3, 10: 4, 11: 5}.get(frame, 9)
+        if reach < 9:
+            tile = shifted(finish(sparkle(reach)), 1, 0)
+        dots([(8 + dx * d, 8 + dy * d, frame - 9 - d) for d in range(3, 7) for dx in (1, -1) for dy in (1, -1)],
+             'w', 'y')
+    elif name == 'sword':  # the glint runs along the blade
+        tile = finish(sword(frame * 10 // 24))
+        dots([(14, 1, frame - 12)] + [(x, y, frame - 14) for x, y in ((13, 1), (15, 1), (14, 0), (14, 2))], 'w', 'u')
+    elif name == 'cursed_skull':  # its eyes light up, and it chatters its teeth
+        if frame in (8, 9, 12, 13, 16, 17):
+            tile.paste(tile.crop((0, 12, 16, 15)), (0, 13))
+            tile.paste(OUTLINE, (3, 12, 13, 13))
+        glow = {4: 'V', 5: 'v', 19: 'v', 20: 'V'}.get(frame, 'U' if 5 < frame < 19 else None)
+        if glow:
+            dots([(x, 7, 0) for x in (4, 5, 10, 11)], glow)
+    elif name == 'anvil':  # sparks fly from two blows
+        age = beat - 4
+        dots([(x + way * age, 2 - (0, 1, 2, 2, 1, 1)[age % 6], age) for x, way in ((5, -1), (7, 0), (9, 1))],
+             'w', 'y', 'o')
+        if age in (0, 1):
+            tile.paste(PALETTE['w' if age else 'l'], (4, 3, 11, 4))
+    elif name == 'download':
+        if beat in (5, 6, 7):
+            tile = shifted(finish(download_box(drop=True)), 0, 1)
+    elif name == 'puzzle':  # it is lifted out, clicks back into place and shines
+        if 2 <= frame < 8:
+            tile = shifted(tile, 1, -1)
+        tile = shine(tile, frame * 2 - 18)
+    elif name == 'code':
+        tile = finish(code_brackets(1 if beat in (4, 5, 6) else 0))
+    elif name == 'scroll':  # its lines are written again
+        written = (frame - 3) * 2
+        for line, y in enumerate((5, 7, 9, 11)):
+            for x in range(4, 11):
+                if frame > 1 and tile.getpixel((x, y)) == PALETTE['S'] and line * 8 + x - 4 >= written:
+                    tile.putpixel((x, y), PALETTE['s'])
+    return tile
