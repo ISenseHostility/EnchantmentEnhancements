@@ -17,6 +17,7 @@ import isensehostility.enchantment_enhancements.registry.ModEnchantments;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
@@ -77,9 +78,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BeetrootBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CocoaBlock;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.RailBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -1025,6 +1028,19 @@ public class EnchantmentGameTests {
         helper.succeed();
     }
 
+    @GameTest
+    public void enduringGoesOnEverythingWithDurability(GameTestHelper helper) {
+        for (Item item : List.of(Items.ELYTRA, Items.SHIELD, Items.FISHING_ROD, Items.SHEARS, Items.FLINT_AND_STEEL, Items.BRUSH, Items.MACE,
+                Items.DIAMOND_SWORD, Items.IRON_HOE, Items.TRIDENT, Items.CROSSBOW, Items.LEATHER_BOOTS, Items.TURTLE_HELMET)) {
+            helper.assertTrue(holder(helper, ModEnchantments.ENDURING).value().canEnchant(new ItemStack(item)), "Enduring should go on " + item);
+        }
+        helper.assertTrue(!holder(helper, ModEnchantments.ENDURING).value().canEnchant(new ItemStack(Items.STICK)), "Enduring is only for items with durability");
+
+        ItemEntity elytra = new ItemEntity(helper.getLevel(), 0, 0, 0, enchanted(helper, Items.ELYTRA, ModEnchantments.ENDURING, 1));
+        helper.assertTrue(elytra.getAge() == Short.MIN_VALUE && elytra.fireImmune(), "An Enduring elytra should neither despawn nor burn");
+        helper.succeed();
+    }
+
     /** A trident stuck in the ground, after more than the minute it takes one to despawn. */
     private static ThrownTrident oldTrident(GameTestHelper helper, LivingEntity thrower, ItemStack stack) {
         ThrownTrident trident = new ThrownTrident(helper.getLevel(), thrower, stack);
@@ -1631,6 +1647,52 @@ public class EnchantmentGameTests {
             }
         }
         helper.assertItemEntityPresent(Items.NETHER_WART, new BlockPos(2, 2, 2), 3);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void sickleHarvestsSweetBerries(GameTestHelper helper) {
+        for (int x = 1; x <= 3; x++) {
+            for (int z = 1; z <= 3; z++) {
+                helper.setBlock(x, 1, z, Blocks.GRASS_BLOCK);
+                helper.setBlock(x, 2, z, Blocks.SWEET_BERRY_BUSH.defaultBlockState().setValue(SweetBerryBushBlock.AGE, SweetBerryBushBlock.MAX_AGE));
+            }
+        }
+        // Has berries, but isn't fully grown.
+        helper.setBlock(1, 2, 1, Blocks.SWEET_BERRY_BUSH.defaultBlockState().setValue(SweetBerryBushBlock.AGE, 2));
+
+        FakePlayer player = fakePlayer(helper, "ee-sickle-berries");
+        player.setItemInHand(InteractionHand.MAIN_HAND, enchanted(helper, Items.IRON_HOE, ModEnchantments.SICKLE, 1));
+        player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(2, 2, 2)));
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+
+        for (int x = 1; x <= 3; x++) {
+            for (int z = 1; z <= 3; z++) {
+                helper.assertBlockProperty(new BlockPos(x, 2, z), SweetBerryBushBlock.AGE, x == 1 && z == 1 ? 2 : 0);
+            }
+        }
+        helper.assertItemEntityPresent(Items.SWEET_BERRIES, new BlockPos(2, 2, 2), 3);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void sickleStopsWhenTheHoeBreaks(GameTestHelper helper) {
+        // Unlike other crops, cocoa costs the hoe durability.
+        for (int x = 1; x <= 3; x++) {
+            helper.setBlock(x, 2, 1, Blocks.JUNGLE_LOG);
+            helper.setBlock(x, 2, 2, Blocks.COCOA.defaultBlockState().setValue(CocoaBlock.FACING, Direction.NORTH).setValue(CocoaBlock.AGE, CocoaBlock.MAX_AGE));
+        }
+        FakePlayer player = fakePlayer(helper, "ee-sickle-breaks");
+        ItemStack hoe = enchanted(helper, Items.IRON_HOE, ModEnchantments.SICKLE, 1);
+        hoe.setDamageValue(hoe.getMaxDamage() - 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, hoe);
+        player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(2, 2, 2)));
+        helper.assertTrue(player.getMainHandItem().isEmpty(), "The hoe should have broken");
+
+        helper.assertBlockProperty(new BlockPos(1, 2, 2), CocoaBlock.AGE, 0);
+        helper.assertBlockProperty(new BlockPos(2, 2, 2), CocoaBlock.AGE, 0);
+        // Without the hoe it would be broken by hand, and not replanted.
+        helper.assertBlockProperty(new BlockPos(3, 2, 2), CocoaBlock.AGE, CocoaBlock.MAX_AGE);
         helper.succeed();
     }
 

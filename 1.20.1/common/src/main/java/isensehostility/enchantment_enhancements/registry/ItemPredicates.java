@@ -43,8 +43,10 @@ public final class ItemPredicates {
         return item instanceof BowItem || item instanceof CrossbowItem || stack.is(ModTags.RANGED_WEAPON);
     }
 
+    /** Everything with durability, such as elytra and shields, and whatever the tags add to it. */
     public static boolean isGear(ItemStack stack) {
-        return isToolOrMeleeWeapon(stack) || isRangedWeapon(stack) || stack.getItem() instanceof ArmorItem || stack.is(ModTags.GEAR);
+        return stack.getItem().canBeDepleted() || isToolOrMeleeWeapon(stack) || isRangedWeapon(stack)
+                || stack.getItem() instanceof ArmorItem || stack.is(ModTags.GEAR);
     }
 
     public static boolean isPickaxe(ItemStack stack) {

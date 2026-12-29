@@ -25,7 +25,7 @@ public final class ModTags {
 
     /** Blocks whose drops Curse of Midas leaves alone. Contains {@code #minecraft:shulker_boxes}. */
     public static final TagKey<Block> MIDAS_IMMUNE = create(Registries.BLOCK, "midas_immune");
-    /** Crops Sickle harvests on top of every {@code CropBlock}. Contains nether wart and cocoa. */
+    /** Crops Sickle harvests on top of every {@code CropBlock}. Contains nether wart, cocoa and sweet berry bushes. */
     public static final TagKey<Block> SICKLE_CROPS = create(Registries.BLOCK, "sickle_crops");
     /**
      * Crops Sickle never harvests or replants, though they are crops: Farmer's Delight tomato vines,

@@ -3,6 +3,29 @@
 All notable changes to Enchantment Enhancements. When a version is published, the publishing
 workflow copies its section from this file into the CurseForge changelog.
 
+## [1.13.0]
+
+More uses for two enchantments, for every LTS version: Minecraft **1.20.1, 1.21.1, 26.1 (26.1 to
+26.1.2) and 26.4 (with 26.4.1)**.
+
+### Added
+
+- **Sickle** also harvests sweet berry bushes. As with other crops, only fully grown bushes count,
+  Fortune applies, and one berry of each is planted again. For data packs, they are in the
+  `enchantment_enhancements:sickle_crops` block tag.
+
+### Changed
+
+- **Enduring** goes on everything with durability, not only tools, weapons and armor. That adds
+  elytra, shields, fishing rods, shears, flint and steel and brushes, and most items of other mods
+  that wear out. The enchanting table can offer it for fishing rods. For the others, use an enchanted
+  book in the anvil.
+
+### Fixed
+
+- **Sickle** kept going when the hoe broke halfway, which can happen with cocoa, as it costs
+  durability. The rest was harvested by hand and not replanted. It now stops when the hoe breaks.
+
 ## [1.12.2]
 
 A bug-fix release for every LTS version: Minecraft **1.20.1, 1.21.1, 26.1 (26.1 to 26.1.2) and

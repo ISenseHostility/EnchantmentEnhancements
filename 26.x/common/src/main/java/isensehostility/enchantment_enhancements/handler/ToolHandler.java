@@ -112,6 +112,10 @@ public final class ToolHandler {
             if (mutablePos.equals(center)) {
                 continue;
             }
+            // Cocoa costs durability, so the hoe can break before all of it is harvested.
+            if (ModEnchantments.level(level, ModEnchantments.SICKLE, player.getMainHandItem()) <= 0) {
+                return;
+            }
             BlockPos pos = mutablePos.immutable();
             BlockState state = level.getBlockState(pos);
             if (isCrop(state) && isRipe(state) && level.mayInteract(player, pos)) {
