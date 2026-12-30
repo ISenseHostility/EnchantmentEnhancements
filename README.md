@@ -59,7 +59,7 @@ before you pick that third option.
 |---|:-:|---|---|
 | <img src="docs/images/enchantments/beheading.png" alt="" width="32" height="32" align="absmiddle"> **Beheading** | III | Swords, axes, tridents | Mobs and players you kill, in melee or with a thrown trident, have a 20% chance per level to drop their head. Wither skeletons get +3% per level on top of the normal skull chance, and the Ender Dragon drops its head 50% / 75% / 100% of the time. |
 | <img src="docs/images/enchantments/berserker.png" alt="" width="32" height="32" align="absmiddle"> **Berserker** | III | Swords, axes, tridents | While you are at half health or less, your melee hits deal ×1.2 / ×1.5 / ×1.8 damage. |
-| <img src="docs/images/enchantments/deflection.png" alt="" width="32" height="32" align="absmiddle"> **Deflection** | II | Shields | Arrows you block fly back at whoever shot them, at 50% / 100% of their speed. Explosive Tip and Freeze arrows keep their effect. No enchanting table takes shields, so put it on from a book in the anvil. |
+| <img src="docs/images/enchantments/deflection.png" alt="" width="32" height="32" align="absmiddle"> **Deflection** | II | Shields | Arrows, ghast and blaze fireballs and wither skulls you block fly back at whoever shot them, at 50% / 100% of their speed. Explosive Tip and Freeze arrows keep their effect. No enchanting table takes shields, so put it on from a book in the anvil. |
 | <img src="docs/images/enchantments/dodge.png" alt="" width="32" height="32" align="absmiddle"> **Dodge** | II | Leggings | 15% chance per level to dodge an attack completely: no damage and no knockback. Never more than 60%, even at levels raised by commands or other mods. |
 | <img src="docs/images/enchantments/dropper.png" alt="" width="32" height="32" align="absmiddle"> **Dropper** | II | Chestplates | Mobs that hit you drop some of their loot: string from spiders, bones from skeletons, ender pearls from endermen, blaze powder from blazes, redstone from witches, emeralds from evokers and vindicators, and more. Level II drops extra items. At most once every 10 seconds. Can't be combined with Thorns. |
 | <img src="docs/images/enchantments/enduring.png" alt="" width="32" height="32" align="absmiddle"> **Enduring** | I | Anything with durability: tools, weapons, armor, elytra, shields and more | The item never despawns when dropped, and fire, lava, explosions, cacti and lightning don't destroy it. A trident you throw doesn't vanish either. |
@@ -73,7 +73,7 @@ before you pick that third option.
 | <img src="docs/images/enchantments/sickle.png" alt="" width="32" height="32" align="absmiddle"> **Sickle** | III | Hoes | Harvesting a crop also harvests every fully grown crop around it (3×3 / 5×5 / 7×7), nether wart, cocoa and sweet berries included, and replants them with a seed from their drops. Unripe crops are left alone and Fortune applies to all of them. |
 | <img src="docs/images/enchantments/smelting.png" alt="" width="32" height="32" align="absmiddle"> **Smelting** | I | Pickaxes, shovels | Blocks drop their items already smelted: ingots from ores, glass from sand. It uses the game's smelting recipes, so modded ores work, and Fortune still applies. Only for blocks the tool is made for, and it gives no furnace experience. Can't be combined with Silk Touch or Curse of Midas. |
 | <img src="docs/images/enchantments/surefooted.png" alt="" width="32" height="32" align="absmiddle"> **Surefooted** | II | Boots | Paralysis and Freeze hold you 25% / 50% shorter, and cobwebs, berry bushes and powder snow slow you down 25% / 50% less. |
-| <img src="docs/images/enchantments/timber.png" alt="" width="32" height="32" align="absmiddle"> **Timber** | I | Axes | Chopping a log fells the rest of the tree, up to 128 logs. Every log costs durability. Only trees with leaves that grew there fall, so log cabins are safe. Sneak to chop a single log. |
+| <img src="docs/images/enchantments/timber.png" alt="" width="32" height="32" align="absmiddle"> **Timber** | I | Axes | Chopping a log fells the rest of the tree, or the stem of a huge Nether fungus, up to 128 logs. Every log costs durability. Only trees with leaves that grew there and upright fungus stems on nylium or netherrack fall, so log cabins are safe. Sneak to chop a single log. |
 
 <img src="docs/images/headers/curses.gif" alt="Curses" width="100%">
 
@@ -99,6 +99,11 @@ villagers don't sell gear that has them. They still come from the enchanting tab
 enchanted books.
 
 <img src="docs/images/headers/whats_new.gif" alt="What's new" width="100%">
+
+**1.14.0** adds to two enchantments on every long-term support version, both handy in the Nether.
+Deflection also sends back the fireballs of ghasts and blazes and the skulls of withers, instead of
+letting them explode on your shield, and Timber also fells huge crimson and warped fungi. See the
+[changelog](CHANGELOG.md#1140) for details.
 
 **1.13.0** adds to two enchantments on every long-term support version. Enduring goes on everything with
 durability, so your elytra, shield or fishing rod can survive a fall into lava too, and Sickle also
@@ -187,13 +192,13 @@ Install the mod on the server **and** on every client that joins it.
 
 | Minecraft | Mod version | Fabric | Forge | NeoForge | Java |
 |---|---|:-:|:-:|:-:|:-:|
-| 26.4, 26.4.1 | **1.13.0 (LTS)** | ✅ | ✅ | ✅ | 25 |
+| 26.4, 26.4.1 | **1.14.0 (LTS)** | ✅ | ✅ | ✅ | 25 |
 | 26.3 | 1.8.0 (no longer updated) | ✅ | ✅ | ✅ | 25 |
 | 26.2 | 1.8.0 (no longer updated) | ✅ | ❌ | ✅ | 25 |
-| 26.1.1, 26.1.2 | **1.13.0 (LTS)** | ✅ | ✅ | ✅ | 25 |
-| 26.1 | **1.13.0 (LTS)** | ✅ | ❌ | ✅ | 25 |
-| 1.21.1 | **1.13.0 (LTS)** | ✅ | ✅ | ✅ | 21 |
-| 1.20.1 | **1.13.0 (LTS)** | ✅ | ✅ | ❌ | 17 |
+| 26.1.1, 26.1.2 | **1.14.0 (LTS)** | ✅ | ✅ | ✅ | 25 |
+| 26.1 | **1.14.0 (LTS)** | ✅ | ❌ | ✅ | 25 |
+| 1.21.1 | **1.14.0 (LTS)** | ✅ | ✅ | ✅ | 21 |
+| 1.20.1 | **1.14.0 (LTS)** | ✅ | ✅ | ❌ | 17 |
 | 1.19.4 | 1.6.1 (no longer updated) | ❌ | ✅ | ❌ | 17 |
 
 **LTS** (long-term support) versions get every new release: features, fixes and compatibility
@@ -255,6 +260,7 @@ Heads only drop when the `doMobLoot` game rule is on.
 |---|---|---|---|
 | `sickle_crops` | Blocks | Extra crops Sickle harvests, once their `age` property is at its highest. Crops built on vanilla's crop block are harvested anyway. | Nether wart, cocoa, sweet berry bushes |
 | `sickle_ignores` | Blocks | Crops Sickle never harvests or replants, even when they are built on vanilla's crop block. | Farmer's Delight's tomato vines |
+| `fungus_caps` | Blocks | What the cap of a huge fungus is made of, by which Timber recognises one. | Nether wart blocks, warped wart blocks, shroomlights |
 | `midas_immune` | Blocks | Blocks Curse of Midas leaves alone. A block whose drop carries data of its own, such as a filled shulker box, a name or a modded backpack's contents, is always left alone. | All shulker boxes, Sophisticated Backpacks, Traveler's Backpack |
 | `immune_to_rooting` | Entity types | Mobs Freeze and Paralysis can't root. A rooted rider's mount or vehicle in this tag isn't held either. | Ender Dragon, Wither, `#c:bosses`, `#forge:bosses`, `#twilightforest:bosses`, and the bosses of L_Ender's Cataclysm, Bosses of Mass Destruction and Mowzie's Mobs |
 | `is_magic` | Damage types | Damage Magic Protection reduces. | Magic, indirect magic, dragon's breath, `#neoforge:is_magic`, `#c:is_magic`, and the spells of Iron's Spells 'n Spellbooks and Ars Nouveau |
@@ -268,7 +274,12 @@ Entries for other mods are optional, so they do nothing when the mod isn't insta
 same wood (`x_log` and `x_wood` count as one). The top of the tree must touch at least three blocks
 in `#minecraft:leaves` whose `persistent` property is `false`, as leaves that grew are and leaves
 that a player placed aren't. Modded trees that follow these rules, as nearly all do, work without
-data. Huge Nether fungi have no such leaves, so they stay up.
+data.
+
+Huge Nether fungi have no such leaves, so other rules tell them from a building. The stem has to be
+upright, at most 3 blocks wide and deep, and stand on `#minecraft:nylium` or netherrack, which nylium
+turns into under a stem. Its top must touch at least three blocks in `fungus_caps`. Only the stem falls;
+the cap stays.
 
 **Mob and villager gear** (1.21.1 and 26.x). Vanilla's enchantment tags decide this:
 `#minecraft:on_mob_spawn_equipment` and `#minecraft:on_traded_equipment` hold
@@ -321,7 +332,7 @@ vanilla's, and the list components also take `requirements`. To make Dodge 10% p
 | `enchantment_enhancements:despawn_explosion` | Curse of Detonation | `power` (level-based) of the explosion when the item, or a thrown trident, despawns. |
 | `enchantment_enhancements:crop_harvest_radius` | Sickle | How many blocks around the broken crop are harvested, at most 8. |
 | `enchantment_enhancements:max_felled_logs` | Timber | How many logs fall at most, the chopped one included. |
-| `enchantment_enhancements:arrow_deflection` | Deflection | Share (0 to 1) of its speed a blocked arrow keeps when it flies back. |
+| `enchantment_enhancements:arrow_deflection` | Deflection | Share (0 to 1) of its speed a blocked arrow or fireball keeps when it flies back. |
 | `enchantment_enhancements:reveal_hunters` | Sense | How many seconds a mob glows when it starts hunting the wearer. |
 | `enchantment_enhancements:root_resistance` | Surefooted | Share (0 to 1) taken off the time Paralysis and Freeze root the wearer. |
 | `enchantment_enhancements:stuck_resistance` | Surefooted | Share (0 to 1) taken off the slowdown of cobwebs, berry bushes and the like. |
@@ -373,7 +384,7 @@ ticks (20 ticks = 1 second).
 | `weighingSlowdownPercent` | `15` | How much slower Curse of Weighing makes you, in percent. |
 | `sickleRadiusPerLevel` | `1` | How many blocks around the broken crop Sickle harvests, per level (at most 8). |
 | `timberMaxLogs` | `128` | How many logs Timber fells at most, the chopped one included. |
-| `deflectionSpeedPercentPerLevel` | `50` | How much of its speed a deflected arrow keeps, in percent per level (at most 100). |
+| `deflectionSpeedPercentPerLevel` | `50` | How much of its speed a deflected arrow or fireball keeps, in percent per level (at most 100). |
 | `senseGlowTicksPerLevel` | `60` | How long Sense makes a hunting mob glow, per level. |
 | `surefootedRootReductionPercentPerLevel` | `25` | How much shorter Surefooted makes roots, in percent per level. |
 | `butterfingersDropChancePercent` | `1.0` | Curse of Butterfingers' chance to drop the item on each hit or mined block, in percent. |

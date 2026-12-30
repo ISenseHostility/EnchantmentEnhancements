@@ -2,14 +2,18 @@ package isensehostility.enchantment_enhancements.handler;
 
 import isensehostility.enchantment_enhancements.EnchantmentEnhancementsConfig;
 import isensehostility.enchantment_enhancements.registry.ModEnchantments;
+import isensehostility.enchantment_enhancements.registry.ModTags;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
@@ -19,13 +23,17 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Timber: chopping a log of a tree fells the rest of it.
+ * Timber: chopping a log of a tree or a stem of a huge fungus fells the rest of it.
  */
 final class TreeFeller {
     /** How many logs are looked at to find the top of the tree. More than Timber fells at once. */
     private static final int MAX_TREE_SIZE = 512;
     /** How many natural leaves the top of the tree has to touch. A log in a wall under a tree touches fewer. */
     private static final int MIN_LEAVES = 3;
+    /** The same for the wart blocks and shroomlights around the top of a huge fungus. */
+    private static final int MIN_CAP_BLOCKS = 3;
+    /** How many blocks wide the thickest stem of a huge fungus is. */
+    private static final int MAX_STEM_WIDTH = 3;
 
     private TreeFeller() {
     }
@@ -41,7 +49,7 @@ final class TreeFeller {
             return;
         }
         List<BlockPos> tree = findLogs(level, start, log);
-        if (!hasNaturalLeaves(level, tree)) {
+        if (!hasNaturalLeaves(level, tree) && !isHugeFungus(level, tree)) {
             return;
         }
         List<BlockPos> toFell = tree.stream().skip(1).sorted(Comparator.comparingInt(Vec3i::getY).reversed()).limit(limit - 1L).toList();
@@ -106,6 +114,53 @@ final class TreeFeller {
                         && ++leaves >= MIN_LEAVES) {
                     return true;
                 }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether the logs are the stem of a huge crimson or warped fungus. Its cap looks the same whether it
+     * grew or a player built it, so the stem has to look grown as well: one upright trunk that stands on
+     * nylium, or on the netherrack that nylium turns into under a stem. Walls, beams and rows of pillars
+     * don't, so buildings are safe.
+     */
+    private static boolean isHugeFungus(ServerLevel level, List<BlockPos> stem) {
+        BlockPos first = stem.get(0);
+        int minX = first.getX(), maxX = minX, minY = first.getY(), maxY = minY, minZ = first.getZ(), maxZ = minZ;
+        for (BlockPos pos : stem) {
+            BlockState state = level.getBlockState(pos);
+            if (!state.hasProperty(RotatedPillarBlock.AXIS) || state.getValue(RotatedPillarBlock.AXIS) != Direction.Axis.Y) {
+                return false;
+            }
+            minX = Math.min(minX, pos.getX());
+            maxX = Math.max(maxX, pos.getX());
+            minY = Math.min(minY, pos.getY());
+            maxY = Math.max(maxY, pos.getY());
+            minZ = Math.min(minZ, pos.getZ());
+            maxZ = Math.max(maxZ, pos.getZ());
+        }
+        if (maxX - minX >= MAX_STEM_WIDTH || maxZ - minZ >= MAX_STEM_WIDTH) {
+            return false;
+        }
+        boolean onFungusSoil = false;
+        boolean hasCap = false;
+        for (BlockPos pos : stem) {
+            onFungusSoil |= pos.getY() == minY && isFungusSoil(level.getBlockState(pos.below()));
+            hasCap |= pos.getY() == maxY && touchesCap(level, pos);
+        }
+        return onFungusSoil && hasCap;
+    }
+
+    private static boolean isFungusSoil(BlockState state) {
+        return state.is(BlockTags.NYLIUM) || state.is(Blocks.NETHERRACK);
+    }
+
+    private static boolean touchesCap(ServerLevel level, BlockPos log) {
+        int blocks = 0;
+        for (BlockPos next : BlockPos.betweenClosed(log.offset(-1, -1, -1), log.offset(1, 1, 1))) {
+            if (level.getBlockState(next).is(ModTags.FUNGUS_CAPS) && ++blocks >= MIN_CAP_BLOCKS) {
+                return true;
             }
         }
         return false;

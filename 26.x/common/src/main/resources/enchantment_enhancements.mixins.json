@@ -7,6 +7,7 @@
     "AbstractArrowMixin",
     "EnchantmentHelperMixin",
     "EntityMixin",
+    "FireballMixin",
     "ItemEntityMixin",
     "LivingEntityAccessor",
     "LivingEntityMixin",
@@ -15,7 +16,8 @@
     "ProjectileAccessor",
     "ServerPlayerGameModeMixin",
     "TargetGoalMixin",
-    "ThrownTridentMixin"
+    "ThrownTridentMixin",
+    "WitherSkullMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -8,16 +8,21 @@ import isensehostility.enchantment_enhancements.registry.ModEnchantments;
 import net.blay09.mods.balm.api.Balm;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -37,11 +42,11 @@ public final class ProjectileHandler {
     private static final double ARROW_GRAVITY = 0.05;
 
     /**
-     * An arrow that is about to hit an entity and does something special afterwards.
+     * An arrow or fireball that is about to hit an entity and does something special afterwards.
      *
      * @param impact     where the arrow touches the entity. The game only moves an arrow at the end of
      *                   its tick, so during the hit it is still up to 3 blocks away.
-     * @param velocity   the arrow's velocity before the hit
+     * @param velocity   the projectile's velocity before the hit
      * @param deflection share of the speed with which the entity's shield sends it back, 0 if it doesn't
      */
     public record Hit(Entity target, Vec3 impact, Vec3 velocity, float deflection) {
@@ -106,8 +111,33 @@ public final class ProjectileHandler {
         }
     }
 
-    /** Deflection: the share of its speed an arrow keeps when the target's shield blocks it, 0 if it doesn't. */
-    private static float deflection(AbstractArrow arrow, Entity target) {
+    /**
+     * Fireball or wither skull is about to hit something: null if no Deflection shield blocks it. Asked
+     * before the hit, as that can break the shield.
+     */
+    public static @Nullable Hit beforeFireballHit(AbstractHurtingProjectile fireball, HitResult result) {
+        if (fireball.level().isClientSide || !(result instanceof EntityHitResult hit)) {
+            return null;
+        }
+        float deflection = deflection(fireball, hit.getEntity());
+        return deflection <= 0 ? null : new Hit(hit.getEntity(), fireball.position(), fireball.getDeltaMovement(), deflection);
+    }
+
+    /**
+     * Called after a fireball or wither skull has hit, but before it explodes and is gone.
+     *
+     * @return {@code true} if a Deflection shield blocked it, so it flies back and must not explode here.
+     */
+    public static boolean afterFireballHit(AbstractHurtingProjectile fireball, @Nullable Hit hit) {
+        if (hit == null || fireball.isRemoved()) {
+            return false;
+        }
+        deflect(fireball, hit);
+        return true;
+    }
+
+    /** Deflection: the share of its speed a projectile keeps when the target's shield blocks it, 0 if it doesn't. */
+    private static float deflection(Projectile projectile, Entity target) {
         if (!(target instanceof LivingEntity living) || !living.isBlocking()) {
             return 0;
         }
@@ -115,38 +145,64 @@ public final class ProjectileHandler {
         if (share <= 0) {
             return 0;
         }
-        Entity shooter = arrow.getOwner();
-        boolean blocked = living.isDamageSourceBlocked(arrow.damageSources().arrow(arrow, shooter == null ? arrow : shooter));
+        Entity shooter = projectile.getOwner();
+        DamageSource source = projectile instanceof AbstractArrow arrow
+                ? arrow.damageSources().arrow(arrow, shooter == null ? arrow : shooter)
+                : projectile.damageSources().mobProjectile(projectile, shooter instanceof LivingEntity livingShooter ? livingShooter : null);
+        boolean blocked = living.isDamageSourceBlocked(source);
         // Never faster than it came, or two shields could speed an arrow up without end.
         return blocked ? Math.min(share, 1.0F) : 0;
     }
 
     /**
-     * Deflection: sends the arrow back to whoever shot it, or where it came from if there is nobody.
-     * It now belongs to the one with the shield, who gets the credit for what it hits. What the arrow
-     * does (Power, Flame, Freeze, Explosive Tip) comes from the bow that shot it, and stays the same.
+     * Deflection: sends the arrow or fireball back to whoever shot it, or where it came from if there is
+     * nobody. It now belongs to the one with the shield, who gets the credit for what it hits. What an
+     * arrow does (Power, Flame, Freeze, Explosive Tip) comes from the bow that shot it, and stays the same.
      */
-    private static void deflect(AbstractArrow arrow, Hit hit) {
-        Entity shooter = arrow.getOwner();
-        Vec3 velocity = shooter != null && shooter != hit.target() && shooter.isAlive() && shooter.level() == arrow.level()
-                ? aim(hit.impact(), shooter.getBoundingBox().getCenter(), hit.velocity().length() * hit.deflection())
-                : hit.velocity().scale(-hit.deflection());
+    private static void deflect(Projectile projectile, Hit hit) {
+        Entity shooter = projectile.getOwner();
+        double speed = hit.velocity().length() * hit.deflection();
+        boolean canAim = shooter != null && shooter != hit.target() && shooter.isAlive() && shooter.level() == projectile.level();
+        Vec3 target = canAim ? shooter.getBoundingBox().getCenter() : null;
+        if (projectile instanceof AbstractArrow arrow) {
+            Vec3 start = hit.impact();
+            sendArrow(arrow, start, target == null ? hit.velocity().scale(-hit.deflection()) : aim(start, target, speed));
+        } else if (projectile instanceof AbstractHurtingProjectile fireball) {
+            Vec3 direction = target == null ? hit.velocity().scale(-1.0) : target.subtract(fireball.getBoundingBox().getCenter());
+            sendFireball(fireball, direction.normalize(), speed, hit.deflection());
+        }
 
-        arrow.setPos(hit.impact());
+        if (projectile instanceof AbstractArrow arrow) {
+            // Taking over an arrow can make it one that can be picked up. It stays what it was, so nobody
+            // collects the arrows of skeletons or of Infinity bows this way.
+            AbstractArrow.Pickup pickup = arrow.pickup;
+            arrow.setOwner(hit.target());
+            arrow.pickup = pickup;
+        } else {
+            projectile.setOwner(hit.target());
+        }
+        // Counts as freshly shot, so it can't hit its new owner on the way out.
+        ((ProjectileAccessor) projectile).enchantmentEnhancements$setLeftOwner(false);
+    }
+
+    private static void sendArrow(AbstractArrow arrow, Vec3 start, Vec3 velocity) {
+        arrow.setPos(start);
         arrow.setDeltaMovement(velocity);
         arrow.setYRot((float) (Mth.atan2(velocity.x, velocity.z) * Mth.RAD_TO_DEG));
         arrow.setXRot((float) (Mth.atan2(velocity.y, velocity.horizontalDistance()) * Mth.RAD_TO_DEG));
         arrow.yRotO = arrow.getYRot();
         arrow.xRotO = arrow.getXRot();
         arrow.hasImpulse = true;
+    }
 
-        // Taking over an arrow can make it one that can be picked up. It stays what it was, so nobody
-        // collects the arrows of skeletons or of Infinity bows this way.
-        AbstractArrow.Pickup pickup = arrow.pickup;
-        arrow.setOwner(hit.target());
-        arrow.pickup = pickup;
-        // Counts as freshly shot, so it can't hit its new owner on the way out.
-        ((ProjectileAccessor) arrow).enchantmentEnhancements$setLeftOwner(false);
+    /** A fireball flies straight and keeps accelerating, so a slower one also has to accelerate less. */
+    private static void sendFireball(AbstractHurtingProjectile fireball, Vec3 direction, double speed, float deflection) {
+        fireball.setDeltaMovement(direction.scale(speed));
+        double power = Math.sqrt(fireball.xPower * fireball.xPower + fireball.yPower * fireball.yPower + fireball.zPower * fireball.zPower) * deflection;
+        fireball.xPower = direction.x * power;
+        fireball.yPower = direction.y * power;
+        fireball.zPower = direction.z * power;
+        fireball.hasImpulse = true;
     }
 
     /** The velocity that brings an arrow with this speed to the target, as far as it gets if the target is out of reach. */

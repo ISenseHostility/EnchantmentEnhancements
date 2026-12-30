@@ -19,6 +19,8 @@ public final class ModTags {
      * which are picked by hand and would be destroyed.
      */
     public static final TagKey<Block> SICKLE_IGNORES = block("sickle_ignores");
+    /** What the cap of a huge fungus is made of, by which Timber recognises one. Contains the wart blocks and shroomlight. */
+    public static final TagKey<Block> FUNGUS_CAPS = block("fungus_caps");
 
     /** Entities Paralysis and Freeze never root. Contains the Ender Dragon, the Wither and {@code #c:bosses}. */
     public static final TagKey<EntityType<?>> IMMUNE_TO_ROOTING = TagKey.create(Registries.ENTITY_TYPE, EnchantmentEnhancements.id("immune_to_rooting"));

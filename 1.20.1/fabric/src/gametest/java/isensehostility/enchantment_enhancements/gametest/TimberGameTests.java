@@ -5,10 +5,12 @@ import isensehostility.enchantment_enhancements.registry.ModEnchantments;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
@@ -19,6 +21,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -30,11 +33,13 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Timber, on every tree the game grows and on things that only look like trees.
+ * Timber, on every tree and huge fungus the game grows and on things that only look like trees.
  */
 public class TimberGameTests implements FabricGameTest {
     /** How many trees of each kind are felled, as no two are the same. */
     private static final int TREES_PER_KIND = 4;
+    /** More of these, as only one in 17 wild fungi has the thick stem. */
+    private static final int FUNGI_PER_KIND = 30;
     private static final int LIMIT = 128;
 
     private static FakePlayer lumberjack(GameTestHelper helper, String name, int damage) {
@@ -59,20 +64,33 @@ public class TimberGameTests implements FabricGameTest {
 
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400)
     public void timberFellsEveryKindOfTree(GameTestHelper helper) {
+        fellEveryKind(helper, "ee-timber", false);
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400)
+    public void timberFellsHugeFungi(GameTestHelper helper) {
+        fellEveryKind(helper, "ee-timber-fungi", true);
+    }
+
+    /** Grows a few of every kind of tree, or of every kind of huge fungus, and fells them. */
+    private static void fellEveryKind(GameTestHelper helper, String name, boolean fungi) {
         ServerLevel level = helper.getLevel();
         // High above the other tests, with room for the biggest trees.
         BlockPos ground = helper.absolutePos(new BlockPos(3, 0, 3)).above(80);
         AABB area = new AABB(ground.offset(-14, 0, -14), ground.offset(14, 48, 14));
         List<Holder.Reference<ConfiguredFeature<?, ?>>> kinds = level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).holders()
-                .filter(kind -> kind.value().feature() == Feature.TREE).toList();
-        helper.assertTrue(kinds.size() > 25, "Expected all vanilla trees, found " + kinds.size());
+                .filter(kind -> fungi ? isHugeFungus(kind.key()) : kind.value().feature() == Feature.TREE).toList();
+        helper.assertTrue(fungi ? kinds.size() == 4 : kinds.size() > 25, "Expected all vanilla trees or fungi, found " + kinds.size());
+        int rounds = fungi ? FUNGI_PER_KIND : TREES_PER_KIND;
 
-        FakePlayer player = lumberjack(helper, "ee-timber", 0);
+        FakePlayer player = lumberjack(helper, name, 0);
         List<String> problems = new ArrayList<>();
         for (Holder.Reference<ConfiguredFeature<?, ?>> kind : kinds) {
-            for (int i = 0; i < TREES_PER_KIND; i++) {
+            BlockState soil = !fungi ? Blocks.GRASS_BLOCK.defaultBlockState()
+                    : (kind.key().location().getPath().startsWith("crimson") ? Blocks.CRIMSON_NYLIUM : Blocks.WARPED_NYLIUM).defaultBlockState();
+            for (int i = 0; i < rounds; i++) {
                 clear(level, area);
-                BlockPos.betweenClosed(ground.offset(-4, 0, -4), ground.offset(4, 0, 4)).forEach(pos -> level.setBlock(pos, Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS));
+                BlockPos.betweenClosed(ground.offset(-4, 0, -4), ground.offset(4, 0, 4)).forEach(pos -> level.setBlock(pos, soil, Block.UPDATE_CLIENTS));
                 boolean grown = false;
                 for (int attempt = 0; attempt < 20 && !grown; attempt++) {
                     grown = kind.value().place(level, level.getChunkSource().getGenerator(), level.getRandom(), ground.above());
@@ -81,6 +99,10 @@ public class TimberGameTests implements FabricGameTest {
                 if (!grown || logs.isEmpty()) {
                     problems.add(kind.key().location() + " did not grow");
                     break;
+                }
+                // Under a stem, nylium turns into netherrack after a while.
+                if (fungi && i % 2 == 0) {
+                    BlockPos.betweenClosed(ground.offset(-4, 0, -4), ground.offset(4, 0, 4)).forEach(pos -> level.setBlock(pos, Blocks.NETHERRACK.defaultBlockState(), Block.UPDATE_CLIENTS));
                 }
                 // Chop the trunk one block up, as a player would, so the stump has to go too.
                 BlockPos bottom = logs.stream().min(Comparator.comparingInt(BlockPos::getY)).orElseThrow();
@@ -101,6 +123,10 @@ public class TimberGameTests implements FabricGameTest {
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
         helper.succeed();
+    }
+
+    private static boolean isHugeFungus(ResourceKey<?> feature) {
+        return feature.location().getPath().matches("(crimson|warped)_fungus(_planted)?");
     }
 
     private static void clear(ServerLevel level, AABB area) {
@@ -147,6 +173,55 @@ public class TimberGameTests implements FabricGameTest {
         helper.assertBlockPresent(Blocks.AIR, new BlockPos(6, 2, 6));
         helper.assertBlockPresent(Blocks.OAK_LOG, new BlockPos(6, 3, 6));
         helper.assertBlockPresent(Blocks.OAK_LOG, new BlockPos(6, 1, 6));
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        helper.succeed();
+    }
+
+    /** An upright stem on the given ground, with a cap of wart blocks around and on its top. */
+    private static void fungus(GameTestHelper helper, int x, int z, Block ground) {
+        helper.setBlock(x, 1, z, ground);
+        for (int y = 2; y <= 5; y++) {
+            helper.setBlock(x, y, z, Blocks.CRIMSON_STEM);
+        }
+        for (BlockPos side : List.of(new BlockPos(x - 1, 5, z), new BlockPos(x + 1, 5, z), new BlockPos(x, 5, z - 1), new BlockPos(x, 5, z + 1), new BlockPos(x, 6, z))) {
+            helper.setBlock(side, Blocks.NETHER_WART_BLOCK);
+        }
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void timberLeavesNetherBuildingsAlone(GameTestHelper helper) {
+        FakePlayer player = lumberjack(helper, "ee-timber-nether-buildings", 0);
+        BlockPos chopped = new BlockPos(3, 3, 3);
+        BlockPos above = new BlockPos(3, 4, 3);
+
+        // One that could have grown: the stem falls, the cap stays.
+        fungus(helper, 3, 3, Blocks.CRIMSON_NYLIUM);
+        player.gameMode.destroyBlock(helper.absolutePos(chopped));
+        for (int y = 2; y <= 5; y++) {
+            helper.assertBlockPresent(Blocks.AIR, new BlockPos(3, y, 3));
+        }
+        helper.assertBlockPresent(Blocks.NETHER_WART_BLOCK, new BlockPos(3, 6, 3));
+
+        // A pillar on a floor.
+        fungus(helper, 3, 3, Blocks.CRIMSON_PLANKS);
+        player.gameMode.destroyBlock(helper.absolutePos(chopped));
+        helper.assertBlockPresent(Blocks.AIR, chopped);
+        helper.assertBlockPresent(Blocks.CRIMSON_STEM, above);
+
+        // A pillar that holds up a beam.
+        fungus(helper, 3, 3, Blocks.CRIMSON_NYLIUM);
+        helper.setBlock(new BlockPos(4, 4, 3), Blocks.CRIMSON_STEM.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+        player.gameMode.destroyBlock(helper.absolutePos(chopped));
+        helper.assertBlockPresent(Blocks.CRIMSON_STEM, above);
+        helper.setBlock(new BlockPos(4, 4, 3), Blocks.AIR);
+
+        // A wall, wider than any stem.
+        fungus(helper, 3, 3, Blocks.CRIMSON_NYLIUM);
+        for (int x = 4; x <= 6; x++) {
+            helper.setBlock(x, 2, 3, Blocks.CRIMSON_STEM);
+        }
+        player.gameMode.destroyBlock(helper.absolutePos(chopped));
+        helper.assertBlockPresent(Blocks.CRIMSON_STEM, above);
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         helper.succeed();
     }

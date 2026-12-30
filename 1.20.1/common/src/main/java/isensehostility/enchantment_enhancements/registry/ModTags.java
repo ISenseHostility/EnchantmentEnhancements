@@ -32,6 +32,8 @@ public final class ModTags {
      * which are picked by hand and would be destroyed.
      */
     public static final TagKey<Block> SICKLE_IGNORES = create(Registries.BLOCK, "sickle_ignores");
+    /** What the cap of a huge fungus is made of, by which Timber recognises one. Contains the wart blocks and shroomlight. */
+    public static final TagKey<Block> FUNGUS_CAPS = create(Registries.BLOCK, "fungus_caps");
 
     /**
      * Enchantments mobs never spawn with and villagers never put on the gear they sell: Dodge,

@@ -9,6 +9,7 @@
   "entrypoints": {
     "fabric-gametest": [
       "isensehostility.enchantment_enhancements.gametest.EnchantmentGameTests",
+      "isensehostility.enchantment_enhancements.gametest.FireballGameTests",
       "isensehostility.enchantment_enhancements.gametest.TimberGameTests"
     ]
   },

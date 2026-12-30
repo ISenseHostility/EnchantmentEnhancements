@@ -10,6 +10,7 @@
     "EnchantmentHelperMixin",
     "EntityMixin",
     "ExplosionMixin",
+    "FireballMixin",
     "ItemEntityMixin",
     "LivingEntityAccessor",
     "LivingEntityMixin",
@@ -20,7 +21,8 @@
     "SkeletonTrapGoalMixin",
     "TargetGoalMixin",
     "ThrownTridentAccessor",
-    "ThrownTridentMixin"
+    "ThrownTridentMixin",
+    "WitherSkullMixin"
   ],
   "injectors": {
     "defaultRequire": 1

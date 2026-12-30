@@ -10,7 +10,9 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.SmallFireball;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -18,6 +20,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -25,11 +28,12 @@ import java.util.List;
 
 /**
  * Start-up check for CI: {@code ./gradlew :neoforge:runGameTestServer} starts a dedicated server with
- * the mod, runs this test and stops. A mixin that no longer applies stops the server before the
- * test runs; the test checks that the hooks work with NeoForge's own drop and loot handling.
+ * the mod, runs these tests and stops. A mixin that no longer applies stops the server before the
+ * tests run; the tests check that the hooks work with NeoForge's own drop, loot and
+ * shield handling.
  * <p>
  * NeoForge only runs game tests in development, and the jar leaves this package (and the empty
- * structure the test uses) out. The full test suite runs on Fabric.
+ * structure the tests use) out. The full test suite runs on Fabric.
  */
 @GameTestHolder(EnchantmentEnhancements.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -59,5 +63,34 @@ public class NeoForgeStartupGameTests {
         List<ItemStack> drops = Block.getDrops(Blocks.STONE.defaultBlockState(), level, helper.absolutePos(pos), null, null, pickaxe);
         helper.assertTrue(drops.size() == 1 && drops.get(0).is(Items.GOLD_NUGGET), "Midas should turn stone into a gold nugget, got " + drops);
         helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public void deflectionWorksOnNeoForge(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // Deflection on a fireball: NeoForge changes both how a shield blocks and how a projectile hits.
+        // High up, away from the other test. Without AI the husk doesn't fall.
+        Husk husk = helper.spawn(EntityType.HUSK, new BlockPos(1, 21, 1));
+        husk.setNoAi(true);
+        husk.setYRot(90);
+        husk.setYHeadRot(90);
+        husk.setYBodyRot(90);
+        husk.setItemInHand(InteractionHand.OFF_HAND, enchanted(level, Items.SHIELD, ModEnchantments.DEFLECTION, 2));
+        husk.startUsingItem(InteractionHand.OFF_HAND);
+        SmallFireball[] fireball = new SmallFireball[1];
+        helper.startSequence()
+                .thenExecuteAfter(8, () -> {
+                    helper.assertTrue(husk.isBlocking(), "The husk should hold up its shield");
+                    fireball[0] = new SmallFireball(level, husk.getX() - 2.5, husk.getY() + 1, husk.getZ(), new Vec3(1, 0, 0));
+                    fireball[0].setDeltaMovement(0.5, 0, 0);
+                    level.addFreshEntity(fireball[0]);
+                })
+                .thenExecuteAfter(8, () -> {
+                    helper.assertTrue(husk.getHealth() == husk.getMaxHealth(), "The shield should block the fireball, husk at " + husk.getHealth());
+                    helper.assertTrue(!fireball[0].isRemoved() && fireball[0].getOwner() == husk && fireball[0].getDeltaMovement().x < 0, "The fireball should fly back");
+                    fireball[0].discard();
+                    husk.discard();
+                })
+                .thenSucceed();
     }
 }

@@ -13,13 +13,17 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -32,13 +36,13 @@ public final class ProjectileHandler {
     /** How fast arrows start to fall, in blocks per tick per tick. */
     private static final double ARROW_GRAVITY = 0.05;
 
-    /** The last arrow that an entity blocked with a shield. Only looked at right after the hit, so it can't be an old one. */
-    private static @Nullable AbstractArrow blockedArrow;
+    /** The last projectile that an entity blocked with a shield. Only looked at right after the hit, so it can't be an old one. */
+    private static @Nullable Projectile blockedProjectile;
 
     /**
-     * An arrow that is about to hit an entity with a Deflection shield.
+     * An arrow or fireball that is about to hit an entity with a Deflection shield.
      *
-     * @param velocity   the arrow's velocity before the hit
+     * @param velocity   the projectile's velocity before the hit
      * @param deflection share of the speed with which the shield sends it back if it blocks it
      */
     public record Hit(LivingEntity target, Vec3 velocity, float deflection) {
@@ -52,14 +56,18 @@ public final class ProjectileHandler {
      * before the hit, as that can break the shield and slows down the arrow.
      */
     public static @Nullable Hit beforeArrowHitEntity(AbstractArrow arrow, Entity target) {
-        blockedArrow = null;
-        if (arrow.level().isClientSide() || !(target instanceof LivingEntity living) || !living.isBlocking()) {
+        return beforeHit(arrow, target);
+    }
+
+    private static @Nullable Hit beforeHit(Projectile projectile, Entity target) {
+        blockedProjectile = null;
+        if (projectile.level().isClientSide() || !(target instanceof LivingEntity living) || !living.isBlocking()) {
             return null;
         }
         EquipmentSlot hand = living.getUsedItemHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
         // Never faster than it came, or two shields could speed an arrow up without end.
         float deflection = Math.min(1.0F, EquipmentEffects.value(living, hand, ModEffects.ARROW_DEFLECTION));
-        return deflection <= 0 ? null : new Hit(living, arrow.getDeltaMovement(), deflection);
+        return deflection <= 0 ? null : new Hit(living, projectile.getDeltaMovement(), deflection);
     }
 
     /**
@@ -69,8 +77,8 @@ public final class ProjectileHandler {
      * instead, and can still explode or freeze whoever it hits next.
      */
     public static void afterArrowHitEntity(AbstractArrow arrow, @Nullable Hit hit) {
-        boolean blocked = blockedArrow == arrow;
-        blockedArrow = null;
+        boolean blocked = blockedProjectile == arrow;
+        blockedProjectile = null;
         // An arrow that got past the shield after all is used up.
         if (hit != null && blocked && !arrow.isRemoved()) {
             deflect(arrow, hit);
@@ -82,38 +90,80 @@ public final class ProjectileHandler {
         }
     }
 
+    /**
+     * Fireball or wither skull is about to hit something: null if it isn't an entity that holds up a
+     * Deflection shield. Asked before the hit, as that can break the shield.
+     */
+    public static @Nullable Hit beforeFireballHit(AbstractHurtingProjectile fireball, HitResult result) {
+        return result instanceof EntityHitResult hit ? beforeHit(fireball, hit.getEntity()) : null;
+    }
+
+    /**
+     * Called after a fireball or wither skull has hit, but before it explodes and is gone.
+     *
+     * @return {@code true} if a Deflection shield blocked it, so it flies back and must not explode here.
+     */
+    public static boolean afterFireballHit(AbstractHurtingProjectile fireball, @Nullable Hit hit) {
+        boolean blocked = blockedProjectile == fireball;
+        blockedProjectile = null;
+        if (hit == null || !blocked || fireball.isRemoved()) {
+            return false;
+        }
+        deflect(fireball, hit);
+        return true;
+    }
+
     /** Called when an entity's shield blocks something. */
     public static void onItemBlocked(DamageSource source) {
-        if (source.getDirectEntity() instanceof AbstractArrow arrow) {
-            blockedArrow = arrow;
+        if (source.getDirectEntity() instanceof Projectile projectile) {
+            blockedProjectile = projectile;
         }
     }
 
     /**
-     * Deflection: sends the arrow back to whoever shot it, or where it came from if there is nobody.
-     * It now belongs to the one with the shield, who gets the credit for what it hits. What the arrow
-     * does (Power, Flame, Freeze, Explosive Tip) comes from the bow that shot it, and stays the same.
+     * Deflection: sends the arrow or fireball back to whoever shot it, or where it came from if there is
+     * nobody. It now belongs to the one with the shield, who gets the credit for what it hits. What an
+     * arrow does (Power, Flame, Freeze, Explosive Tip) comes from the bow that shot it, and stays the same.
      */
-    private static void deflect(AbstractArrow arrow, Hit hit) {
-        Entity shooter = arrow.getOwner();
-        Vec3 velocity = shooter != null && shooter != hit.target() && shooter.isAlive() && shooter.level() == arrow.level()
-                ? aim(arrow.position(), shooter.getBoundingBox().getCenter(), hit.velocity().length() * hit.deflection())
-                : hit.velocity().scale(-hit.deflection());
+    private static void deflect(Projectile projectile, Hit hit) {
+        Entity shooter = projectile.getOwner();
+        double speed = hit.velocity().length() * hit.deflection();
+        boolean canAim = shooter != null && shooter != hit.target() && shooter.isAlive() && shooter.level() == projectile.level();
+        Vec3 target = canAim ? shooter.getBoundingBox().getCenter() : null;
+        if (projectile instanceof AbstractArrow arrow) {
+            sendArrow(arrow, target == null ? hit.velocity().scale(-hit.deflection()) : aim(arrow.position(), target, speed));
+        } else if (projectile instanceof AbstractHurtingProjectile fireball) {
+            Vec3 direction = target == null ? hit.velocity().scale(-1.0) : target.subtract(fireball.getBoundingBox().getCenter());
+            sendFireball(fireball, direction.normalize(), speed, hit.deflection());
+        }
 
+        if (projectile instanceof AbstractArrow arrow) {
+            // Taking over an arrow can make it one that can be picked up. It stays what it was, so nobody
+            // collects the arrows of skeletons or of Infinity bows this way.
+            AbstractArrow.Pickup pickup = arrow.pickup;
+            arrow.setOwner(hit.target());
+            arrow.pickup = pickup;
+        } else {
+            projectile.setOwner(hit.target());
+        }
+        // Counts as freshly shot, so it can't hit its new owner on the way out.
+        ((ProjectileAccessor) projectile).enchantmentEnhancements$setLeftOwner(false);
+    }
+
+    private static void sendArrow(AbstractArrow arrow, Vec3 velocity) {
         arrow.setDeltaMovement(velocity);
         arrow.setYRot((float) (Mth.atan2(velocity.x, velocity.z) * Mth.RAD_TO_DEG));
         arrow.setXRot((float) (Mth.atan2(velocity.y, velocity.horizontalDistance()) * Mth.RAD_TO_DEG));
         arrow.yRotO = arrow.getYRot();
         arrow.xRotO = arrow.getXRot();
         arrow.needsSync = true;
+    }
 
-        // Taking over an arrow can make it one that can be picked up. It stays what it was, so nobody
-        // collects the arrows of skeletons or of Infinity bows this way.
-        AbstractArrow.Pickup pickup = arrow.pickup;
-        arrow.setOwner(hit.target());
-        arrow.pickup = pickup;
-        // Counts as freshly shot, so it can't hit its new owner on the way out.
-        ((ProjectileAccessor) arrow).enchantmentEnhancements$setLeftOwner(false);
+    /** A fireball flies straight and keeps accelerating, so a slower one also has to accelerate less. */
+    private static void sendFireball(AbstractHurtingProjectile fireball, Vec3 direction, double speed, float deflection) {
+        fireball.setDeltaMovement(direction.scale(speed));
+        fireball.accelerationPower *= deflection;
+        fireball.needsSync = true;
     }
 
     /** The velocity that brings an arrow with this speed to the target, as far as it gets if the target is out of reach. */

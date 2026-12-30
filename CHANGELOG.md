@@ -3,6 +3,22 @@
 All notable changes to Enchantment Enhancements. When a version is published, the publishing
 workflow copies its section from this file into the CurseForge changelog.
 
+## [1.14.0]
+
+Two enchantments get better in the Nether, for every LTS version: Minecraft **1.20.1, 1.21.1, 26.1
+(26.1 to 26.1.2) and 26.4 (with 26.4.1)**.
+
+### Added
+
+- **Deflection** also sends back the fireballs of ghasts and blazes, and the skulls of withers. When
+  you block one, it flies back at whoever shot it, at 50% or 100% of its speed, and hits or explodes
+  there instead of on your shield. As with arrows, you get the credit for what it hits. Fireballs that
+  you don't block, such as from behind, still hit you.
+- **Timber** also fells huge crimson and warped fungi, up to 128 blocks of the stem. The cap stays.
+  Only upright stems, at most 3 blocks wide, that stand on nylium or netherrack and have a cap fall, so
+  walls, beams and pillars on a floor are safe. For data packs, the blocks of the cap are in the new
+  `enchantment_enhancements:fungus_caps` block tag.
+
 ## [1.13.0]
 
 More uses for two enchantments, for every LTS version: Minecraft **1.20.1, 1.21.1, 26.1 (26.1 to
