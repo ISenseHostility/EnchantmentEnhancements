@@ -57,11 +57,11 @@ before you pick that third option.
 
 | Enchantment | Max | Goes on | What it does |
 |---|:-:|---|---|
-| <img src="docs/images/enchantments/beheading.png" alt="" width="32" height="32" align="absmiddle"> **Beheading** | III | Swords, axes, tridents | Mobs and players you kill, in melee or with a thrown trident, have a 20% chance per level to drop their head. Wither skeletons get +3% per level on top of the normal skull chance, and the Ender Dragon drops its head 50% / 75% / 100% of the time. |
+| <img src="docs/images/enchantments/beheading.png" alt="" width="32" height="32" align="absmiddle"> **Beheading** | III | Swords, axes, tridents | Mobs and players you kill, in melee or with a thrown trident, have a 20% chance per level to drop their head. Wither skeletons get +3% per level on top of the normal skull chance, and the Ender Dragon drops its head at your feet 50% / 75% / 100% of the time. |
 | <img src="docs/images/enchantments/berserker.png" alt="" width="32" height="32" align="absmiddle"> **Berserker** | III | Swords, axes, tridents | While you are at half health or less, your melee hits deal ×1.2 / ×1.5 / ×1.8 damage. |
 | <img src="docs/images/enchantments/deflection.png" alt="" width="32" height="32" align="absmiddle"> **Deflection** | II | Shields | Arrows, ghast and blaze fireballs and wither skulls you block fly back at whoever shot them, at 50% / 100% of their speed. Explosive Tip and Freeze arrows keep their effect. No enchanting table takes shields, so put it on from a book in the anvil. |
 | <img src="docs/images/enchantments/dodge.png" alt="" width="32" height="32" align="absmiddle"> **Dodge** | II | Leggings | 15% chance per level to dodge an attack completely: no damage and no knockback. Never more than 60%, even at levels raised by commands or other mods. |
-| <img src="docs/images/enchantments/dropper.png" alt="" width="32" height="32" align="absmiddle"> **Dropper** | II | Chestplates | Mobs that hit you drop some of their loot: string from spiders, bones from skeletons, ender pearls from endermen, blaze powder from blazes, redstone from witches, emeralds from evokers and vindicators, and more. Level II drops extra items. At most once every 10 seconds. Can't be combined with Thorns. |
+| <img src="docs/images/enchantments/dropper.png" alt="" width="32" height="32" align="absmiddle"> **Dropper** | II | Chestplates | Mobs that hit you drop some of their loot: string from spiders, bones from skeletons, ender pearls from endermen, blaze powder from blazes, redstone from witches, emeralds from evokers and vindicators, honeycomb from bees, and more. Level II drops extra items. At most once every 10 seconds. Can't be combined with Thorns. |
 | <img src="docs/images/enchantments/enduring.png" alt="" width="32" height="32" align="absmiddle"> **Enduring** | I | Anything with durability: tools, weapons, armor, elytra, shields and more | The item never despawns when dropped, and fire, lava, explosions, cacti and lightning don't destroy it. A trident you throw doesn't vanish either. |
 | <img src="docs/images/enchantments/explosive_tip.png" alt="" width="32" height="32" align="absmiddle"> **Explosive&nbsp;Tip** | I | Bows, crossbows | Arrows explode where they land, after their normal hit, so Power, Punch, Flame and Freeze still work. Can't be combined with Infinity. |
 | <img src="docs/images/enchantments/freeze.png" alt="" width="32" height="32" align="absmiddle"> **Freeze** | I | Bows, crossbows | Arrows root their target for 5 seconds, covered in frost (for show: no freezing damage), at most once every 10 seconds per target. Bosses are immune. |
@@ -99,6 +99,11 @@ villagers don't sell gear that has them. They still come from the enchanting tab
 enchanted books.
 
 <img src="docs/images/headers/whats_new.gif" alt="What's new" width="100%">
+
+**1.15.0** brings better loot on every long-term support version. The Ender Dragon's head now drops at
+your feet instead of falling into the void or the exit portal, and Dropper has loot for llamas, pandas,
+dolphins, pufferfish and bees, and on 26.1 and newer for creakings and zombie nautiluses. See the
+[changelog](CHANGELOG.md#1150) for details.
 
 **1.14.0** adds to two enchantments on every long-term support version, both handy in the Nether.
 Deflection also sends back the fireballs of ghasts and blazes and the skulls of withers, instead of
@@ -192,13 +197,13 @@ Install the mod on the server **and** on every client that joins it.
 
 | Minecraft | Mod version | Fabric | Forge | NeoForge | Java |
 |---|---|:-:|:-:|:-:|:-:|
-| 26.4, 26.4.1 | **1.14.0 (LTS)** | ✅ | ✅ | ✅ | 25 |
+| 26.4, 26.4.1 | **1.15.0 (LTS)** | ✅ | ✅ | ✅ | 25 |
 | 26.3 | 1.8.0 (no longer updated) | ✅ | ✅ | ✅ | 25 |
 | 26.2 | 1.8.0 (no longer updated) | ✅ | ❌ | ✅ | 25 |
-| 26.1.1, 26.1.2 | **1.14.0 (LTS)** | ✅ | ✅ | ✅ | 25 |
-| 26.1 | **1.14.0 (LTS)** | ✅ | ❌ | ✅ | 25 |
-| 1.21.1 | **1.14.0 (LTS)** | ✅ | ✅ | ✅ | 21 |
-| 1.20.1 | **1.14.0 (LTS)** | ✅ | ✅ | ❌ | 17 |
+| 26.1.1, 26.1.2 | **1.15.0 (LTS)** | ✅ | ✅ | ✅ | 25 |
+| 26.1 | **1.15.0 (LTS)** | ✅ | ❌ | ✅ | 25 |
+| 1.21.1 | **1.15.0 (LTS)** | ✅ | ✅ | ✅ | 21 |
+| 1.20.1 | **1.15.0 (LTS)** | ✅ | ✅ | ❌ | 17 |
 | 1.19.4 | 1.6.1 (no longer updated) | ❌ | ✅ | ❌ | 17 |
 
 **LTS** (long-term support) versions get every new release: features, fixes and compatibility

@@ -30,6 +30,8 @@ ADDED_IN = {
     "bogged": "1.21.1",
     "breeze": "1.21.1",
     "parched": "26.1",
+    "creaking": "26.1",
+    "zombie_nautilus": "26.1",
     "frostbite": "26.4",
 }
 
@@ -74,6 +76,13 @@ DROPS = [
     (["silverfish"], ["minecraft:cobblestone"], ["minecraft:iron_nugget"]),
     (["endermite"], ["minecraft:chorus_fruit"], ["minecraft:ender_pearl"]),
     (["warden"], ["minecraft:sculk"], ["minecraft:sculk_catalyst"]),
+    (["creaking"], ["minecraft:resin_clump"], []),
+    (["zombie_nautilus"], ["minecraft:rotten_flesh"], []),
+    (["llama", "trader_llama"], ["minecraft:leather"], []),
+    (["panda"], ["minecraft:bamboo"], []),
+    (["dolphin"], ["minecraft:cod"], []),
+    (["pufferfish"], ["minecraft:pufferfish"], ["minecraft:bone_meal"]),
+    (["bee"], ["minecraft:honeycomb"], []),
 ]
 
 # format: "26.4" (single "condition" objects and "modifier" lists), "1.21" (the "conditions" and

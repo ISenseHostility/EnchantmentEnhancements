@@ -7,9 +7,15 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.Bee;
+import net.minecraft.world.entity.animal.Dolphin;
 import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.animal.Panda;
 import net.minecraft.world.entity.animal.PolarBear;
+import net.minecraft.world.entity.animal.Pufferfish;
+import net.minecraft.world.entity.animal.horse.Llama;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.monster.Creeper;
@@ -41,6 +47,7 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.Optional;
@@ -119,7 +126,12 @@ public final class MobLootHandler {
             new Fallback(Ravager.class, "ravager"),
             new Fallback(Silverfish.class, "silverfish"),
             new Fallback(Endermite.class, "endermite"),
-            new Fallback(Warden.class, "warden")
+            new Fallback(Warden.class, "warden"),
+            new Fallback(Llama.class, "llama"),
+            new Fallback(Panda.class, "panda"),
+            new Fallback(Dolphin.class, "dolphin"),
+            new Fallback(Pufferfish.class, "pufferfish"),
+            new Fallback(Bee.class, "bee")
     );
 
     private MobLootHandler() {
@@ -138,9 +150,21 @@ public final class MobLootHandler {
                     .withParameter(LootContextParams.LAST_DAMAGE_PLAYER, killer)
                     .withLuck(killer.getLuck())
                     .create(BEHEADING_PARAMS);
-            // Through spawnAtLocation, so Forge's drop event sees the head like any other drop.
-            lootTable(level, id).getRandomItems(params, victim::spawnAtLocation);
+            lootTable(level, id).getRandomItems(params, head -> dropHead(victim, killer, head));
         });
+    }
+
+    /**
+     * Drops a head where the victim is. The Ender Dragon's goes to the killer's feet instead: it dies above
+     * the exit portal or the void, and its head would fall in.
+     */
+    private static void dropHead(LivingEntity victim, Player killer, ItemStack head) {
+        // Through spawnAtLocation, so Forge's drop event sees the head like any other drop.
+        ItemEntity drop = victim.spawnAtLocation(head);
+        if (drop != null && victim instanceof EnderDragon && killer.isAlive() && killer.level() == victim.level()) {
+            drop.setPos(killer.position());
+            drop.setDeltaMovement(Vec3.ZERO);
+        }
     }
 
     /**

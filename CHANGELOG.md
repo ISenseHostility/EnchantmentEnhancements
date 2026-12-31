@@ -3,6 +3,22 @@
 All notable changes to Enchantment Enhancements. When a version is published, the publishing
 workflow copies its section from this file into the CurseForge changelog.
 
+## [1.15.0]
+
+Better loot from two enchantments, for every LTS version: Minecraft **1.20.1, 1.21.1, 26.1 (26.1 to
+26.1.2) and 26.4 (with 26.4.1)**.
+
+### Added
+
+- **Dropper** loot for more mobs: llamas and trader llamas (leather), pandas (bamboo), dolphins (cod),
+  pufferfish (a pufferfish, and bone meal at level II) and bees (honeycomb). On 26.1 and newer also
+  creakings (resin clumps) and zombie nautiluses (rotten flesh), which older versions don't have.
+
+### Fixed
+
+- **Beheading** dropped the Ender Dragon's head where the dragon was hit, so it could fall into the
+  void or into the exit portal. The head now drops at the feet of whoever killed the dragon.
+
 ## [1.14.0]
 
 Two enchantments get better in the Nether, for every LTS version: Minecraft **1.20.1, 1.21.1, 26.1

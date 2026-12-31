@@ -8,6 +8,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.SmallFireball;
@@ -15,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -47,6 +50,16 @@ public class ForgeStartupGameTests {
             helper.spawn(EntityType.ZOMBIE, pos).hurt(level.damageSources().playerAttack(player), 1000);
         }
         helper.assertItemEntityPresent(Items.ZOMBIE_HEAD, pos, 3);
+
+        // The Ender Dragon's head drops at the killer's feet, also when Forge captures the drops. Always at level III.
+        player.moveTo(helper.absoluteVec(new Vec3(1.5, 11, 1.5)));
+        EnderDragon dragon = helper.spawn(EntityType.ENDER_DRAGON, new BlockPos(1, 41, 1));
+        dragon.setNoAi(true);
+        dragon.hurt(level.damageSources().playerAttack(player), 10000);
+        dragon.discard();
+        List<ItemEntity> heads = level.getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(1), drop -> drop.getItem().is(Items.DRAGON_HEAD));
+        helper.assertTrue(heads.size() == 1, "The dragon's head should drop at the killer's feet, found " + heads.size());
+        heads.forEach(ItemEntity::discard);
 
         // Curse of Midas: Balm's loot modifier, which Forge runs as a global loot modifier.
         ItemStack pickaxe = new ItemStack(Items.DIAMOND_PICKAXE);

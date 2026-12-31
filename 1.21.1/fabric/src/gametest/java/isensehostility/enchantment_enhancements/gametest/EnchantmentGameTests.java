@@ -47,6 +47,7 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -288,6 +289,30 @@ public class EnchantmentGameTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY_STRUCTURE)
+    public void dragonHeadsDropAtTheKillersFeet(GameTestHelper helper) {
+        // A dragon dies over the exit portal or the void, where its head would be lost.
+        Player player = mockPlayer(helper);
+        player.moveTo(helper.absoluteVec(new Vec3(1.5, 1, 1.5)));
+        // Level III always drops the head.
+        ItemStack sword = enchanted(helper, Items.DIAMOND_SWORD, ModEnchantments.BEHEADING, 3);
+        ItemStack thrown = enchanted(helper, Items.TRIDENT, ModEnchantments.BEHEADING, 3);
+        for (boolean melee : new boolean[]{true, false}) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, melee ? sword : ItemStack.EMPTY);
+            DamageSource source = melee ? playerAttack(helper, player)
+                    : helper.getLevel().damageSources().trident(new ThrownTrident(helper.getLevel(), player, thrown), player);
+            EnderDragon dragon = helper.spawn(EntityType.ENDER_DRAGON, 6, 1, 6);
+            dragon.setNoAi(true);
+            dragon.hurt(source, 10000);
+            dragon.discard();
+            List<ItemEntity> heads = helper.getEntities(EntityType.ITEM).stream().filter(drop -> drop.getItem().is(Items.DRAGON_HEAD)).toList();
+            helper.assertTrue(heads.size() == 1, "The dragon should drop one head, got " + heads.size());
+            helper.assertTrue(heads.get(0).position().distanceTo(player.position()) < 0.1, "The head should be at the killer's feet, not at " + heads.get(0).position());
+            heads.forEach(ItemEntity::discard);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
     public void thrownTridentsCountForBeheadingParalysisAndFading(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         Player player = mockPlayer(helper);
@@ -507,6 +532,12 @@ public class EnchantmentGameTests implements FabricGameTest {
         record Expected(EntityType<? extends Mob> mob, List<Item> levelOne, List<Item> levelTwo) {
         }
         for (Expected expected : List.of(
+                new Expected(EntityType.LLAMA, List.of(Items.LEATHER), List.of(Items.LEATHER)),
+                new Expected(EntityType.TRADER_LLAMA, List.of(Items.LEATHER), List.of(Items.LEATHER)),
+                new Expected(EntityType.PANDA, List.of(Items.BAMBOO), List.of(Items.BAMBOO)),
+                new Expected(EntityType.DOLPHIN, List.of(Items.COD), List.of(Items.COD)),
+                new Expected(EntityType.PUFFERFISH, List.of(Items.PUFFERFISH), List.of(Items.PUFFERFISH, Items.BONE_MEAL)),
+                new Expected(EntityType.BEE, List.of(Items.HONEYCOMB), List.of(Items.HONEYCOMB)),
                 new Expected(EntityType.SHULKER, List.of(), List.of(Items.SHULKER_SHELL)),
                 new Expected(EntityType.PILLAGER, List.of(Items.ARROW), List.of(Items.ARROW)),
                 new Expected(EntityType.VINDICATOR, List.of(Items.EMERALD), List.of(Items.EMERALD)),
@@ -1409,7 +1440,8 @@ public class EnchantmentGameTests implements FabricGameTest {
         for (String mob : List.of("zombie", "zombified_piglin", "zoglin", "spider", "cave_spider", "skeleton", "wither_skeleton",
                 "enderman", "slime", "magma_cube", "iron_golem", "polar_bear", "hoglin", "phantom",
                 "blaze", "ghast", "guardian", "witch", "breeze", "creeper", "piglin", "shulker", "pillager", "vindicator", "evoker",
-                "ravager", "silverfish", "endermite", "warden")) {
+                "ravager", "silverfish", "endermite", "warden",
+                "llama", "trader_llama", "panda", "dolphin", "pufferfish", "bee")) {
             ResourceKey<LootTable> key = MobLootHandler.key(MobLootHandler.DROPPER, ResourceLocation.withDefaultNamespace(mob));
             helper.assertTrue(registries.getLootTable(key) != LootTable.EMPTY, "Missing loot table " + key.location());
         }
