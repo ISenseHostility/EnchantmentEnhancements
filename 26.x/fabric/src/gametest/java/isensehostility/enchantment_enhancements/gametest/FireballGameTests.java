@@ -4,27 +4,32 @@ package isensehostility.enchantment_enhancements.gametest;
 import isensehostility.enchantment_enhancements.handler.ProjectileHandler;
 import isensehostility.enchantment_enhancements.registry.ModEnchantments;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.monster.zombie.Husk;
+import net.minecraft.world.entity.projectile.ShulkerBullet;
 import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
 /**
- * Deflection on fireballs and wither skulls. The tests for arrows are in {@link EnchantmentGameTests}.
+ * Deflection on fireballs, wither skulls and shulker bullets. The tests for arrows are in {@link EnchantmentGameTests}.
  */
 public class FireballGameTests {
     @FunctionalInterface
@@ -161,5 +166,106 @@ public class FireballGameTests {
                     }
                 })
                 .thenSucceed();
+    }
+
+    /** A closed shulker, and the bullet it shoots at the husk. */
+    private static Shulker shulker(GameTestHelper helper) {
+        helper.setBlock(1, 0, 3, Blocks.STONE);
+        Shulker shulker = helper.spawn(EntityTypes.SHULKER, 1, 1, 3);
+        shulker.setNoAi(true);
+        return shulker;
+    }
+
+    private static ShulkerBullet shootBullet(GameTestHelper helper, LivingEntity shooter, Husk target) {
+        ShulkerBullet bullet = new ShulkerBullet(helper.getLevel(), shooter, target, Direction.Axis.Y);
+        helper.getLevel().addFreshEntity(bullet);
+        return bullet;
+    }
+
+    @GameTest(maxTicks = 300)
+    public void shulkerBulletsFlyBack(GameTestHelper helper) {
+        Shulker shulker = shulker(helper);
+        Husk husk = shieldBearer(helper, 2);
+        ShulkerBullet[] bullet = new ShulkerBullet[1];
+        helper.startSequence()
+                .thenExecuteAfter(8, () -> {
+                    helper.assertTrue(husk.isBlocking(), "The husk should hold up its shield");
+                    bullet[0] = shootBullet(helper, shulker, husk);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(bullet[0].isRemoved(), "The bullet is still flying"))
+                .thenExecute(() -> {
+                    helper.assertTrue(husk.getHealth() == husk.getMaxHealth() && !husk.hasEffect(MobEffects.LEVITATION), "The shield should block the bullet, husk at " + husk.getHealth());
+                    helper.assertTrue(shulker.getHealth() < shulker.getMaxHealth(), "The bullet should fly back and hurt the shulker, even a closed one");
+                    helper.assertTrue(shulker.getLastHurtByMob() == husk, "The one with the shield should get the credit");
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(maxTicks = 300)
+    public void shulkerBulletsNeedTheEnchantmentAndAShooter(GameTestHelper helper) {
+        Shulker shulker = shulker(helper);
+        Husk plain = shieldBearer(helper, 0);
+        ShulkerBullet[] bullet = new ShulkerBullet[1];
+        Husk[] enchanted = new Husk[1];
+        helper.startSequence()
+                .thenExecuteAfter(8, () -> bullet[0] = shootBullet(helper, shulker, plain))
+                .thenWaitUntil(() -> helper.assertTrue(bullet[0].isRemoved(), "The bullet is still flying"))
+                .thenExecute(() -> {
+                    helper.assertTrue(plain.getHealth() == plain.getMaxHealth(), "The shield should block the bullet");
+                    helper.assertTrue(shulker.getHealth() == shulker.getMaxHealth(), "A plain shield must not send bullets back");
+                    plain.discard();
+                    enchanted[0] = shieldBearer(helper, 2);
+                })
+                .thenExecuteAfter(8, () -> {
+                    bullet[0] = shootBullet(helper, shulker, enchanted[0]);
+                    shulker.discard();
+                })
+                .thenWaitUntil(() -> helper.assertTrue(bullet[0].isRemoved(), "Without its shulker, a blocked bullet should be gone"))
+                .thenExecute(() -> helper.assertTrue(enchanted[0].getHealth() == enchanted[0].getMaxHealth(), "The shield should block the bullet"))
+                .thenSucceed();
+    }
+
+    @GameTest(maxTicks = 100)
+    public void shulkerBulletSpeedDependsOnTheLevel(GameTestHelper helper) {
+        List<Husk> husks = List.of(shieldBearer(helper, 1), shieldBearer(helper, 2));
+        // As tall as the target, so the bullet flies back in a straight line.
+        Husk shooter = helper.spawn(EntityTypes.HUSK, 1, 1, 3);
+        shooter.setNoAi(true);
+        Vec3 inTheWay = husks.get(1).position();
+        husks.get(1).setPos(inTheWay.add(0, 5, 0));
+        helper.startSequence()
+                .thenExecuteAfter(8, () -> {
+                    double[][] speeds = new double[2][];
+                    for (int i = 0; i < 2; i++) {
+                        Husk husk = husks.get(i);
+                        husk.setPos(inTheWay);
+                        speeds[i] = speedOnTheWayBack(helper, shooter, husk);
+                        husk.discard();
+                    }
+                    for (int i = 0; i < 2; i++) {
+                        double slow = speeds[0][i], fast = speeds[1][i];
+                        helper.assertTrue(slow > 0.01 && Math.abs(fast / slow - 2.0) < 0.05,
+                                "Deflection I should send bullets back half as fast as II, got " + slow + " and " + fast);
+                    }
+                })
+                .thenSucceed();
+    }
+
+    /** How fast the bullet flies west right after the shield blocked it, and 8 ticks later. Ticked by hand, so every bullet flies the same way. */
+    private static double[] speedOnTheWayBack(GameTestHelper helper, Husk shooter, Husk husk) {
+        ShulkerBullet bullet = new ShulkerBullet(helper.getLevel(), shooter, husk, Direction.Axis.Y);
+        Vec3 start = helper.absoluteVec(new Vec3(5.2, 1.7, 3.5));
+        bullet.setPos(start.x, start.y, start.z);
+        for (int i = 0; i < 40 && bullet.getOwner() != husk; i++) {
+            bullet.tick();
+        }
+        helper.assertTrue(bullet.getOwner() == husk && !bullet.isRemoved(), "The bullet changes hands");
+        double atOnce = -bullet.getDeltaMovement().x;
+        for (int i = 0; i < 8; i++) {
+            bullet.tick();
+        }
+        double later = -bullet.getDeltaMovement().x;
+        bullet.discard();
+        return new double[]{atOnce, later};
     }
 }

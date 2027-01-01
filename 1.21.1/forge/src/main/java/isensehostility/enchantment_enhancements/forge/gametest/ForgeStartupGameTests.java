@@ -3,6 +3,7 @@ package isensehostility.enchantment_enhancements.forge.gametest;
 import isensehostility.enchantment_enhancements.EnchantmentEnhancements;
 import isensehostility.enchantment_enhancements.registry.ModEnchantments;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -14,11 +15,13 @@ import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ShulkerBullet;
 import net.minecraft.world.entity.projectile.SmallFireball;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -75,9 +78,19 @@ public class ForgeStartupGameTests {
         helper.succeed();
     }
 
+    /**
+     * The shots come from the west of the test. Tests start at random places, also right at the edge of a
+     * chunk, and nothing moves in the next chunk unless it is loaded as well.
+     */
+    private static void keepWestTicking(GameTestHelper helper) {
+        ChunkPos chunk = new ChunkPos(helper.absolutePos(new BlockPos(-4, 1, 1)));
+        helper.getLevel().setChunkForced(chunk.x, chunk.z, true);
+    }
+
     @GameTest(template = EnchantmentEnhancements.MOD_ID + ":empty", timeoutTicks = 60)
     public void deflectionWorksOnForge(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
+        keepWestTicking(helper);
         // Deflection on a fireball: Forge changes both how a shield blocks and how a projectile hits.
         // High up, away from the other test. Without AI the husk doesn't fall.
         Husk husk = helper.spawn(EntityType.HUSK, new BlockPos(1, 21, 1));
@@ -99,6 +112,37 @@ public class ForgeStartupGameTests {
                     helper.assertTrue(husk.getHealth() == husk.getMaxHealth(), "The shield should block the fireball, husk at " + husk.getHealth());
                     helper.assertTrue(!fireball[0].isRemoved() && fireball[0].getOwner() == husk && fireball[0].getDeltaMovement().x < 0, "The fireball should fly back");
                     fireball[0].discard();
+                    husk.discard();
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = EnchantmentEnhancements.MOD_ID + ":empty", timeoutTicks = 200)
+    public void deflectionOfShulkerBulletsWorksOnForge(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        keepWestTicking(helper);
+        // High up again, away from the other tests.
+        Husk shooter = helper.spawn(EntityType.HUSK, new BlockPos(-2, 31, 1));
+        shooter.setNoAi(true);
+        Husk husk = helper.spawn(EntityType.HUSK, new BlockPos(1, 31, 1));
+        husk.setNoAi(true);
+        husk.setYRot(90);
+        husk.setYHeadRot(90);
+        husk.setYBodyRot(90);
+        husk.setItemInHand(InteractionHand.OFF_HAND, enchanted(level, Items.SHIELD, ModEnchantments.DEFLECTION, 2));
+        husk.startUsingItem(InteractionHand.OFF_HAND);
+        ShulkerBullet[] bullet = new ShulkerBullet[1];
+        helper.startSequence()
+                .thenExecuteAfter(8, () -> {
+                    helper.assertTrue(husk.isBlocking(), "The husk should hold up its shield");
+                    bullet[0] = new ShulkerBullet(level, shooter, husk, Direction.Axis.Y);
+                    level.addFreshEntity(bullet[0]);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(bullet[0].isRemoved(), "The bullet is still flying"))
+                .thenExecute(() -> {
+                    helper.assertTrue(husk.getHealth() == husk.getMaxHealth(), "The shield should block the bullet, husk at " + husk.getHealth());
+                    helper.assertTrue(shooter.getHealth() < shooter.getMaxHealth(), "The bullet should fly back and hit the one who shot it");
+                    shooter.discard();
                     husk.discard();
                 })
                 .thenSucceed();

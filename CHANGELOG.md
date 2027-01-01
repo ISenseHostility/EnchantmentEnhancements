@@ -3,6 +3,23 @@
 All notable changes to Enchantment Enhancements. When a version is published, the publishing
 workflow copies its section from this file into the CurseForge changelog.
 
+## [1.16.0]
+
+Deflection works against shulkers, and a fix for Curse of Butterfingers, for every LTS version:
+Minecraft **1.20.1, 1.21.1, 26.1 (26.1 to 26.1.2) and 26.4 (with 26.4.1)**.
+
+### Added
+
+- **Deflection** also sends back the bullets of shulkers. When you block one, it turns around and homes
+  in on the shulker that shot it, at 50% or 100% of its speed. Unlike arrows, bullets also hurt a closed
+  shulker, and you get the credit. If that shulker is gone, the bullet just ends on your shield, as
+  before.
+
+### Fixed
+
+- **Curse of Butterfingers** dropped the item, but your own game still showed it in your hand until
+  something else updated that slot. The slot now empties right away.
+
 ## [1.15.0]
 
 Better loot from two enchantments, for every LTS version: Minecraft **1.20.1, 1.21.1, 26.1 (26.1 to

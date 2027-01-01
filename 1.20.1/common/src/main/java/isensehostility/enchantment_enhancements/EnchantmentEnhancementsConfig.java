@@ -85,7 +85,7 @@ public class EnchantmentEnhancementsConfig implements BalmConfigData {
     @Comment("Timber: how many logs of a tree fall at most, the chopped one included. Looks at 512 logs at most.")
     public int timberMaxLogs = 128;
 
-    @Comment("Deflection: how much of its speed a blocked arrow or fireball keeps when it flies back, in percent per level, at most 100.")
+    @Comment("Deflection: how much of its speed a blocked arrow, fireball or shulker bullet keeps when it flies back, in percent per level, at most 100.")
     public int deflectionSpeedPercentPerLevel = 50;
 
     @Comment("Sense: how long a mob glows when it starts hunting the wearer, in ticks per level.")

@@ -59,7 +59,7 @@ before you pick that third option.
 |---|:-:|---|---|
 | <img src="docs/images/enchantments/beheading.png" alt="" width="32" height="32" align="absmiddle"> **Beheading** | III | Swords, axes, tridents | Mobs and players you kill, in melee or with a thrown trident, have a 20% chance per level to drop their head. Wither skeletons get +3% per level on top of the normal skull chance, and the Ender Dragon drops its head at your feet 50% / 75% / 100% of the time. |
 | <img src="docs/images/enchantments/berserker.png" alt="" width="32" height="32" align="absmiddle"> **Berserker** | III | Swords, axes, tridents | While you are at half health or less, your melee hits deal ×1.2 / ×1.5 / ×1.8 damage. |
-| <img src="docs/images/enchantments/deflection.png" alt="" width="32" height="32" align="absmiddle"> **Deflection** | II | Shields | Arrows, ghast and blaze fireballs and wither skulls you block fly back at whoever shot them, at 50% / 100% of their speed. Explosive Tip and Freeze arrows keep their effect. No enchanting table takes shields, so put it on from a book in the anvil. |
+| <img src="docs/images/enchantments/deflection.png" alt="" width="32" height="32" align="absmiddle"> **Deflection** | II | Shields | Arrows, ghast and blaze fireballs, wither skulls and shulker bullets you block fly back at whoever shot them, at 50% / 100% of their speed. Explosive Tip and Freeze arrows keep their effect. No enchanting table takes shields, so put it on from a book in the anvil. |
 | <img src="docs/images/enchantments/dodge.png" alt="" width="32" height="32" align="absmiddle"> **Dodge** | II | Leggings | 15% chance per level to dodge an attack completely: no damage and no knockback. Never more than 60%, even at levels raised by commands or other mods. |
 | <img src="docs/images/enchantments/dropper.png" alt="" width="32" height="32" align="absmiddle"> **Dropper** | II | Chestplates | Mobs that hit you drop some of their loot: string from spiders, bones from skeletons, ender pearls from endermen, blaze powder from blazes, redstone from witches, emeralds from evokers and vindicators, honeycomb from bees, and more. Level II drops extra items. At most once every 10 seconds. Can't be combined with Thorns. |
 | <img src="docs/images/enchantments/enduring.png" alt="" width="32" height="32" align="absmiddle"> **Enduring** | I | Anything with durability: tools, weapons, armor, elytra, shields and more | The item never despawns when dropped, and fire, lava, explosions, cacti and lightning don't destroy it. A trident you throw doesn't vanish either. |
@@ -99,6 +99,12 @@ villagers don't sell gear that has them. They still come from the enchanting tab
 enchanted books.
 
 <img src="docs/images/headers/whats_new.gif" alt="What's new" width="100%">
+
+**1.16.0** adds to Deflection and fixes Curse of Butterfingers on every long-term support version.
+Deflection also sends shulker bullets back: they home in on the shulker that shot them and hurt it
+even while it is closed. When Curse of Butterfingers makes you drop an item, it no longer seems to
+stay in your hand. See the
+[changelog](CHANGELOG.md#1160) for details.
 
 **1.15.0** brings better loot on every long-term support version. The Ender Dragon's head now drops at
 your feet instead of falling into the void or the exit portal, and Dropper has loot for llamas, pandas,
@@ -197,13 +203,13 @@ Install the mod on the server **and** on every client that joins it.
 
 | Minecraft | Mod version | Fabric | Forge | NeoForge | Java |
 |---|---|:-:|:-:|:-:|:-:|
-| 26.4, 26.4.1 | **1.15.0 (LTS)** | ✅ | ✅ | ✅ | 25 |
+| 26.4, 26.4.1 | **1.16.0 (LTS)** | ✅ | ✅ | ✅ | 25 |
 | 26.3 | 1.8.0 (no longer updated) | ✅ | ✅ | ✅ | 25 |
 | 26.2 | 1.8.0 (no longer updated) | ✅ | ❌ | ✅ | 25 |
-| 26.1.1, 26.1.2 | **1.15.0 (LTS)** | ✅ | ✅ | ✅ | 25 |
-| 26.1 | **1.15.0 (LTS)** | ✅ | ❌ | ✅ | 25 |
-| 1.21.1 | **1.15.0 (LTS)** | ✅ | ✅ | ✅ | 21 |
-| 1.20.1 | **1.15.0 (LTS)** | ✅ | ✅ | ❌ | 17 |
+| 26.1.1, 26.1.2 | **1.16.0 (LTS)** | ✅ | ✅ | ✅ | 25 |
+| 26.1 | **1.16.0 (LTS)** | ✅ | ❌ | ✅ | 25 |
+| 1.21.1 | **1.16.0 (LTS)** | ✅ | ✅ | ✅ | 21 |
+| 1.20.1 | **1.16.0 (LTS)** | ✅ | ✅ | ❌ | 17 |
 | 1.19.4 | 1.6.1 (no longer updated) | ❌ | ✅ | ❌ | 17 |
 
 **LTS** (long-term support) versions get every new release: features, fixes and compatibility
@@ -337,7 +343,7 @@ vanilla's, and the list components also take `requirements`. To make Dodge 10% p
 | `enchantment_enhancements:despawn_explosion` | Curse of Detonation | `power` (level-based) of the explosion when the item, or a thrown trident, despawns. |
 | `enchantment_enhancements:crop_harvest_radius` | Sickle | How many blocks around the broken crop are harvested, at most 8. |
 | `enchantment_enhancements:max_felled_logs` | Timber | How many logs fall at most, the chopped one included. |
-| `enchantment_enhancements:arrow_deflection` | Deflection | Share (0 to 1) of its speed a blocked arrow or fireball keeps when it flies back. |
+| `enchantment_enhancements:arrow_deflection` | Deflection | Share (0 to 1) of its speed a blocked arrow, fireball or shulker bullet keeps when it flies back. |
 | `enchantment_enhancements:reveal_hunters` | Sense | How many seconds a mob glows when it starts hunting the wearer. |
 | `enchantment_enhancements:root_resistance` | Surefooted | Share (0 to 1) taken off the time Paralysis and Freeze root the wearer. |
 | `enchantment_enhancements:stuck_resistance` | Surefooted | Share (0 to 1) taken off the slowdown of cobwebs, berry bushes and the like. |
@@ -389,7 +395,7 @@ ticks (20 ticks = 1 second).
 | `weighingSlowdownPercent` | `15` | How much slower Curse of Weighing makes you, in percent. |
 | `sickleRadiusPerLevel` | `1` | How many blocks around the broken crop Sickle harvests, per level (at most 8). |
 | `timberMaxLogs` | `128` | How many logs Timber fells at most, the chopped one included. |
-| `deflectionSpeedPercentPerLevel` | `50` | How much of its speed a deflected arrow or fireball keeps, in percent per level (at most 100). |
+| `deflectionSpeedPercentPerLevel` | `50` | How much of its speed a deflected arrow, fireball or shulker bullet keeps, in percent per level (at most 100). |
 | `senseGlowTicksPerLevel` | `60` | How long Sense makes a hunting mob glow, per level. |
 | `surefootedRootReductionPercentPerLevel` | `25` | How much shorter Surefooted makes roots, in percent per level. |
 | `butterfingersDropChancePercent` | `1.0` | Curse of Butterfingers' chance to drop the item on each hit or mined block, in percent. |

@@ -15,6 +15,7 @@
     "PlayerMixin",
     "ProjectileAccessor",
     "ServerPlayerGameModeMixin",
+    "ShulkerBulletMixin",
     "TargetGoalMixin",
     "ThrownTridentMixin",
     "WitherSkullMixin"

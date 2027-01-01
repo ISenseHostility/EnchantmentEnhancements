@@ -17,6 +17,7 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -63,6 +64,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.entity.projectile.ThrownTrident;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerSynchronizer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -98,7 +101,9 @@ import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -1353,6 +1358,51 @@ public class EnchantmentGameTests implements FabricGameTest {
         player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(5, 1, 3)));
         ButterfingersHandler.tick(player);
         helper.assertTrue(player.getMainHandItem().isEmpty(), "A mined block should make the player drop the pickaxe");
+        helper.succeed();
+    }
+
+    /** What a player's client has been told about the slots of its inventory, as in the game. */
+    private static final class ClientInventory implements ContainerSynchronizer {
+        private final Map<Integer, ItemStack> slots = new HashMap<>();
+
+        @Override
+        public void sendInitialData(AbstractContainerMenu menu, NonNullList<ItemStack> items, ItemStack carried, int[] data) {
+            for (int slot = 0; slot < items.size(); slot++) {
+                slots.put(slot, items.get(slot).copy());
+            }
+        }
+
+        @Override
+        public void sendSlotChange(AbstractContainerMenu menu, int slot, ItemStack stack) {
+            slots.put(slot, stack.copy());
+        }
+
+        @Override
+        public void sendCarriedChange(AbstractContainerMenu menu, ItemStack stack) {
+        }
+
+        @Override
+        public void sendDataChange(AbstractContainerMenu menu, int id, int value) {
+        }
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void butterfingersTellsTheClient(GameTestHelper helper) {
+        ResourceKey<Enchantment> slippery = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath("enchantment_enhancements_test", "slippery"));
+        FakePlayer player = fakePlayer(helper, "ee-ghost-item");
+        player.moveTo(helper.absoluteVec(new Vec3(3.5, 1, 3.5)));
+        ClientInventory client = new ClientInventory();
+        player.containerMenu.setSynchronizer(client);
+        int slot = player.containerMenu.findSlot(player.getInventory(), player.getInventory().selected).orElseThrow();
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, enchanted(helper, Items.IRON_SWORD, slippery, 1));
+        player.containerMenu.broadcastChanges();
+        helper.assertTrue(client.slots.get(slot).is(Items.IRON_SWORD), "The client should see the sword");
+        ButterfingersHandler.onToolUsed(player);
+        ButterfingersHandler.tick(player);
+        player.containerMenu.broadcastChanges();
+        helper.assertTrue(player.getMainHandItem().isEmpty(), "The player should drop the sword");
+        helper.assertTrue(client.slots.get(slot).isEmpty(), "The client should see that the sword is gone, but still shows " + client.slots.get(slot));
         helper.succeed();
     }
 

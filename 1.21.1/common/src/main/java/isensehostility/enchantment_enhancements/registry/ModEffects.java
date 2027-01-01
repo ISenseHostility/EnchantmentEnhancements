@@ -75,7 +75,7 @@ public final class ModEffects {
     /** {@code enchantment_enhancements:max_felled_logs}: the most logs Timber fells at once, counting the one that was chopped. */
     public static final DataComponentType<LevelBasedValue> MAX_FELLED_LOGS = value();
 
-    /** {@code enchantment_enhancements:arrow_deflection}: share (0 to 1) of its speed with which an arrow or fireball blocked by the shield flies back. */
+    /** {@code enchantment_enhancements:arrow_deflection}: share (0 to 1) of its speed with which an arrow, fireball or shulker bullet blocked by the shield flies back. */
     public static final DataComponentType<LevelBasedValue> ARROW_DEFLECTION = value();
 
     /** {@code enchantment_enhancements:reveal_hunters}: seconds a mob glows for when it starts hunting the wearer. */

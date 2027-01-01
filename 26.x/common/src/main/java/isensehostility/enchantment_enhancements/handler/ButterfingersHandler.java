@@ -38,6 +38,9 @@ public final class ButterfingersHandler {
         }
         if (player.getRandom().nextFloat() < EquipmentEffects.value(player, EquipmentSlot.MAINHAND, ModEffects.DROP_CHANCE)) {
             player.drop(true);
+            // Dropping marks the slot as known to the player's client, as normally that is where the drop
+            // started. This one comes from the server, so the client has to hear that the item is gone.
+            player.containerMenu.sendAllDataToRemote();
         }
     }
 }

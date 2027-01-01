@@ -14,6 +14,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ShulkerBullet;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
 import net.minecraft.world.item.ItemStack;
@@ -40,7 +41,7 @@ public final class ProjectileHandler {
     private static @Nullable Projectile blockedProjectile;
 
     /**
-     * An arrow or fireball that is about to hit an entity with a Deflection shield.
+     * An arrow, fireball or shulker bullet that is about to hit an entity with a Deflection shield.
      *
      * @param velocity   the projectile's velocity before the hit
      * @param deflection share of the speed with which the shield sends it back if it blocks it
@@ -91,10 +92,10 @@ public final class ProjectileHandler {
     }
 
     /**
-     * Fireball or wither skull is about to hit something: null if it isn't an entity that holds up a
-     * Deflection shield. Asked before the hit, as that can break the shield.
+     * Fireball, wither skull or shulker bullet is about to hit something: null if it isn't an entity that
+     * holds up a Deflection shield. Asked before the hit, as that can break the shield.
      */
-    public static @Nullable Hit beforeFireballHit(AbstractHurtingProjectile fireball, HitResult result) {
+    public static @Nullable Hit beforeFireballHit(Projectile fireball, HitResult result) {
         return result instanceof EntityHitResult hit ? beforeHit(fireball, hit.getEntity()) : null;
     }
 
@@ -113,6 +114,18 @@ public final class ProjectileHandler {
         return true;
     }
 
+    /**
+     * Called after a shulker bullet has hit, but before it is gone. Bullets steer themselves, so there has
+     * to be somebody to fly back to.
+     *
+     * @return the one who shot it if a Deflection shield blocked it, so it must fly back to them, or null.
+     */
+    public static @Nullable Entity afterBulletHit(ShulkerBullet bullet, @Nullable Hit hit) {
+        boolean blocked = blockedProjectile == bullet;
+        blockedProjectile = null;
+        return hit == null || !blocked || bullet.isRemoved() ? null : shooterToHit(bullet, hit);
+    }
+
     /** Called when an entity's shield blocks something. */
     public static void onItemBlocked(DamageSource source) {
         if (source.getDirectEntity() instanceof Projectile projectile) {
@@ -126,25 +139,34 @@ public final class ProjectileHandler {
      * arrow does (Power, Flame, Freeze, Explosive Tip) comes from the bow that shot it, and stays the same.
      */
     private static void deflect(Projectile projectile, Hit hit) {
-        Entity shooter = projectile.getOwner();
+        Entity shooter = shooterToHit(projectile, hit);
         double speed = hit.velocity().length() * hit.deflection();
-        boolean canAim = shooter != null && shooter != hit.target() && shooter.isAlive() && shooter.level() == projectile.level();
-        Vec3 target = canAim ? shooter.getBoundingBox().getCenter() : null;
+        Vec3 target = shooter == null ? null : shooter.getBoundingBox().getCenter();
         if (projectile instanceof AbstractArrow arrow) {
             sendArrow(arrow, target == null ? hit.velocity().scale(-hit.deflection()) : aim(arrow.position(), target, speed));
         } else if (projectile instanceof AbstractHurtingProjectile fireball) {
             Vec3 direction = target == null ? hit.velocity().scale(-1.0) : target.subtract(fireball.getBoundingBox().getCenter());
             sendFireball(fireball, direction.normalize(), speed, hit.deflection());
         }
+        changeOwner(projectile, hit.target());
+    }
 
+    /** Who the projectile can be sent back to: the one who shot it, or null if they are gone. */
+    private static @Nullable Entity shooterToHit(Projectile projectile, Hit hit) {
+        Entity shooter = projectile.getOwner();
+        return shooter != null && shooter != hit.target() && shooter.isAlive() && shooter.level() == projectile.level() ? shooter : null;
+    }
+
+    /** Hands a projectile that flies back to the one with the shield. */
+    public static void changeOwner(Projectile projectile, LivingEntity owner) {
         if (projectile instanceof AbstractArrow arrow) {
             // Taking over an arrow can make it one that can be picked up. It stays what it was, so nobody
             // collects the arrows of skeletons or of Infinity bows this way.
             AbstractArrow.Pickup pickup = arrow.pickup;
-            arrow.setOwner(hit.target());
+            arrow.setOwner(owner);
             arrow.pickup = pickup;
         } else {
-            projectile.setOwner(hit.target());
+            projectile.setOwner(owner);
         }
         // Counts as freshly shot, so it can't hit its new owner on the way out.
         ((ProjectileAccessor) projectile).enchantmentEnhancements$setLeftOwner(false);
