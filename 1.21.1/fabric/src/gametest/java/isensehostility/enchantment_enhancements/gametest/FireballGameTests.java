@@ -168,16 +168,24 @@ public class FireballGameTests implements FabricGameTest {
                 .thenSucceed();
     }
 
-    /** A closed shulker, and the bullet it shoots at the husk. */
+    /** A closed shulker, 3 blocks from the husk. */
     private static Shulker shulker(GameTestHelper helper) {
-        helper.setBlock(1, 0, 3, Blocks.STONE);
-        Shulker shulker = helper.spawn(EntityType.SHULKER, 1, 1, 3);
+        helper.setBlock(3, 0, 3, Blocks.STONE);
+        Shulker shulker = helper.spawn(EntityType.SHULKER, 3, 1, 3);
         shulker.setNoAi(true);
         return shulker;
     }
 
-    private static ShulkerBullet shootBullet(GameTestHelper helper, LivingEntity shooter, Husk target) {
+    /** A bullet right in front of the target. Farther away, bullets make random turns now and then. */
+    private static ShulkerBullet bullet(GameTestHelper helper, LivingEntity shooter, Husk target) {
         ShulkerBullet bullet = new ShulkerBullet(helper.getLevel(), shooter, target, Direction.Axis.Y);
+        bullet.setPos(target.getX() - 1.3, target.getY() + 0.8, target.getZ());
+        bullet.setDeltaMovement(0.2, 0, 0);
+        return bullet;
+    }
+
+    private static ShulkerBullet shootBullet(GameTestHelper helper, LivingEntity shooter, Husk target) {
+        ShulkerBullet bullet = bullet(helper, shooter, target);
         helper.getLevel().addFreshEntity(bullet);
         return bullet;
     }
@@ -253,9 +261,7 @@ public class FireballGameTests implements FabricGameTest {
 
     /** How fast the bullet flies west right after the shield blocked it, and 8 ticks later. Ticked by hand, so every bullet flies the same way. */
     private static double[] speedOnTheWayBack(GameTestHelper helper, Husk shooter, Husk husk) {
-        ShulkerBullet bullet = new ShulkerBullet(helper.getLevel(), shooter, husk, Direction.Axis.Y);
-        Vec3 start = helper.absoluteVec(new Vec3(5.2, 1.7, 3.5));
-        bullet.setPos(start.x, start.y, start.z);
+        ShulkerBullet bullet = bullet(helper, shooter, husk);
         for (int i = 0; i < 40 && bullet.getOwner() != husk; i++) {
             bullet.tick();
         }

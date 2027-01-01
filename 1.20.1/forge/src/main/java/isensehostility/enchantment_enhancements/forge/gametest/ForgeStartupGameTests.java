@@ -142,6 +142,9 @@ public class ForgeStartupGameTests {
                 .thenExecuteAfter(8, () -> {
                     helper.assertTrue(husk.isBlocking(), "The husk should hold up its shield");
                     bullet[0] = new ShulkerBullet(level, shooter, husk, Direction.Axis.Y);
+                    // Right in front of the husk. Farther away, bullets make random turns now and then.
+                    bullet[0].setPos(husk.getX() - 1.3, husk.getY() + 0.8, husk.getZ());
+                    bullet[0].setDeltaMovement(0.2, 0, 0);
                     level.addFreshEntity(bullet[0]);
                 })
                 .thenWaitUntil(() -> helper.assertTrue(bullet[0].isRemoved(), "The bullet is still flying"))
